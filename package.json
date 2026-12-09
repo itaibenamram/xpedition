@@ -15,7 +15,8 @@
     "art": "node tools/build-art.mjs",
     "kit": "node kit/build.mjs",
     "desk": "node tools/build-desk.mjs",
-    "check": "npm run lint && npm test && node tools/build-art.mjs --check && npm run kit && npm run desk"
+    "check": "npm run lint && npm test && node tools/build-art.mjs --check && npm run kit && npm run desk && npm run site",
+    "site": "node tools/build-site.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10"
