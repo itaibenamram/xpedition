@@ -12,11 +12,13 @@
 <meta property="og:image" content="https://itaibenamram.github.io/xpedition/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@itaibenamram">
-<link rel="icon" href="../art/logo/xp_icon.png">
+<link rel="icon" type="image/png" sizes="52x52" href="../art/logo/xp_icon.png">
+<link rel="apple-touch-icon" href="../art/logo/xp_icon.png">
 <link rel="stylesheet" href="../kit/kit.css">
 <style>
 /* Landing page. Colors, fonts, radii and shadows come from kit/kit.css tokens only. Pixel art shows at whole-number scale. */
 .px { image-rendering: pixelated; }
+.logo-i { width: 18px; height: 18px; fill: currentColor; flex: none; }
 .shell { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 section { padding: 56px 0; }
 section h2 { font-size: var(--fs-h1); line-height: 1; color: var(--acc); margin-bottom: 8px; }
@@ -98,7 +100,7 @@ a.u { text-decoration: underline; text-underline-offset: 3px; }
 <div class="shell">
   <header class="top">
     <a href="./" aria-label="XPedition home"><img class="px" src="../art/logo/xpedition_wordmark.png" alt="XPedition"></a>
-    <a class="btn" href="https://github.com/itaibenamram/xpedition">GitHub</a>
+    <nav class="row"><a class="btn" href="https://x.com/itaibenamram" aria-label="@itaibenamram on X"><svg class="logo-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class="btn" href="https://github.com/itaibenamram/xpedition"><svg class="logo-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
   </header>
 
   <main>
@@ -150,7 +152,7 @@ a.u { text-decoration: underline; text-underline-offset: 3px; }
             <button type="button" data-g="male" aria-pressed="true">He</button>
             <button type="button" data-g="female" aria-pressed="false">She</button>
           </div>
-          <a class="btn primary" id="join" target="_blank" rel="noopener" href="https://x.com/intent/post">Join the first party on X</a>
+          <a class="btn primary" id="join" target="_blank" rel="noopener" href="https://x.com/intent/post"><svg class="logo-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span id="joinTxt">Join the first party on X</span></a>
           <p class="note" style="margin:0">Opens X with a post filled in. You decide whether to send it.</p>
         </div>
       </div>
@@ -194,7 +196,7 @@ git clone https://github.com/itaibenamram/xpedition.git
 cd xpedition
 npm install
 npm run desk</pre>
-          <a class="btn primary" href="https://github.com/itaibenamram/xpedition#set-up">Setup guide on GitHub</a>
+          <a class="btn primary" href="https://github.com/itaibenamram/xpedition#set-up"><svg class="logo-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Setup guide on GitHub</a>
         </div>
       </div>
       <p class="note">The Treg link is the author's referral link: signing up through it supports XPedition.</p>
@@ -211,8 +213,8 @@ npm run desk</pre>
       <h2>The first party is forming</h2>
       <p class="lede" style="margin:0 auto">Star the repo, pick a class, and grow alongside the people building it.</p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/itaibenamram/xpedition">Star on GitHub</a>
-        <a class="btn" href="https://x.com/itaibenamram">Follow @itaibenamram</a>
+        <a class="btn primary" href="https://github.com/itaibenamram/xpedition"><svg class="logo-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"/></svg>Star on GitHub</a>
+        <a class="btn" href="https://x.com/itaibenamram"><svg class="logo-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @itaibenamram</a>
       </div>
     </section>
   </main>
@@ -248,7 +250,7 @@ function show() {
   $('cMove').textContent = c.move;
   const text = `I picked the ${c.name} in XPedition, the open-source RPG for growing on X. Joining the first party.`;
   $('join').href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SITE)}&via=itaibenamram`;
-  $('join').textContent = `Join the first party as ${/^[AEIOU]/.test(c.name) ? 'an' : 'a'} ${c.name}`;
+  $('joinTxt').textContent = `Join the first party as ${/^[AEIOU]/.test(c.name) ? 'an' : 'a'} ${c.name}`;
 }
 function press(group, attr, value) {
   for (const b of document.querySelectorAll(`${group} button`)) b.setAttribute('aria-pressed', String(b.dataset[attr] === value));
