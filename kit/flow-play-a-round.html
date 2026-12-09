@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="approved">
+<meta name="kit:status" content="in development">
 <meta name="kit:version" content="1">
 <meta name="kit:epic" content="v1 loop">
 <title>Flow · Play a round of replies</title>
@@ -401,6 +401,7 @@ figcaption b { color: var(--ink); }
 @keyframes x-hit { 0% { background: var(--boss); } 100% { background: var(--panel); } }
 @keyframes x-open { 40% { transform: translateY(-6px) rotate(-6deg); } }
 </style>
+<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" xmlns:c2pa="http://c2pa.org/manifest">
@@ -451,7 +452,7 @@ figcaption b { color: var(--ink); }
 </div>
 <div class="page">
   <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#decisions">Decisions</a><a class="chip line" href="#architecture">Architecture</a><a class="chip line" href="#data-model">Data</a><a class="chip line" href="#contract">Contract</a><a class="chip line" href="#screens">Screens</a><a class="chip line" href="#edges">Edge cases</a><a class="chip line" href="#code-hygiene">Code</a></nav>
-  <div class="flow-head"><h1>Flow · Play a round of replies</h1><span class="grow"></span><span class="chip">kit v1.2 · flow 1</span><span class="chip ok">approved</span><span class="row kit-issues"><span class="chip line">epic v1 loop</span></span></div>
+  <div class="flow-head"><h1>Flow · Play a round of replies</h1><span class="grow"></span><span class="chip">kit v1.2 · flow 1</span><span class="chip warn">in development</span><span class="row kit-issues"><span class="chip line">epic v1 loop</span></span></div>
   <p class="story"><b>As a player,</b> I tap Next round and get a round of fresh posts worth replying to (5 on Easy, 10 on Medium, 20 on Hard), each with a draft in my voice. I open each one on X with the draft filled in, edit it if I want, post it myself, and mark it Posted or Skip. When the round ends I see what it earned, marked "checking" until the engine finds my replies on X, and how far I am toward today's target. Nothing ever posts for me.</p>
 
   <div class="ops" id="decisions">
@@ -528,7 +529,7 @@ figcaption b { color: var(--ink); }
       <div class="cap"><span class="num">1</span><div>
         <h3>Next round</h3>
         <p>The round header names the round and today's size. One skeleton per quest shows while the scripts rank the pool and Claude drafts. The pool was fetched 22 minutes ago, so no new search runs.</p>
-        <div class="checks"><span class="check" data-check="Q1.1">Q1.1 one Claude call and no new X searches when the pool is under 1 hour old · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.1" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.1 one Claude call and no new X searches when the pool is under 1 hour old · not started</span></div>
       </div></div>
     </section>
 
@@ -551,7 +552,7 @@ figcaption b { color: var(--ink); }
       <div class="cap"><span class="num">2</span><div>
         <h3>The round's quests</h3>
         <p>Ten quests on Medium, best first. Each shows the post, the draft, the reward, the confidence and why it was picked. Pool rules start from what works on Itai's desk today and live in <span class="mono">engine/rules.mjs</span>.</p>
-        <div class="checks"><span class="check" data-check="Q1.2">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · not started</span><span class="check" data-check="Q1.3">Q1.3 every draft shown passed the engine's lint · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.2" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · not started</span><span class="check" data-check="Q1.3" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.3 every draft shown passed the engine's lint · not started</span></div>
       </div></div>
     </section>
 
@@ -570,7 +571,7 @@ figcaption b { color: var(--ink); }
       <div class="cap"><span class="num">3</span><div>
         <h3>Reply on X, then Posted or Skip</h3>
         <p>Reply on X opens the X app with the draft filled in. The player edits and posts there. Back on the desk the card asks Posted or Skip instead of offering Reply again.</p>
-        <div class="checks"><span class="check" data-check="Q1.4">Q1.4 Reply on X is an intent link with the draft; nothing ever posts for the player · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.4" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.4 Reply on X is an intent link with the draft; nothing ever posts for the player · not started</span></div>
       </div></div>
     </section>
 
@@ -588,7 +589,7 @@ figcaption b { color: var(--ink); }
       <div class="cap"><span class="num">4</span><div>
         <h3>Posted: +10 checking</h3>
         <p>The card fades and its reward turns gold, marked "checking". Today's bar gets a gold tail. Skip fades the card with no reward; the skipped draft is kept so the next brief can learn from it.</p>
-        <div class="checks"><span class="check" data-check="Q1.5">Q1.5 Posted adds a pending action shown as "checking", never confirmed XP; Skip earns nothing and is kept for learning · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.5" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.5 Posted adds a pending action shown as "checking", never confirmed XP; Skip earns nothing and is kept for learning · not started</span></div>
       </div></div>
     </section>
 
@@ -608,7 +609,7 @@ figcaption b { color: var(--ink); }
       <div class="cap"><span class="num">5</span><div>
         <h3>Round end</h3>
         <p>What the round earned, all of it still checking, today's progress, and what the round cost. Next round is the only main action.</p>
-        <div class="checks"><span class="check" data-check="Q1.6">Q1.6 the round end shows its data cost and Claude calls · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.6" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.6 the round end shows its data cost and Claude calls · not started</span></div>
       </div></div>
     </section>
 
@@ -622,7 +623,7 @@ figcaption b { color: var(--ink); }
       <div class="cap"><span class="num">6</span><div>
         <h3>No fresh posts</h3>
         <p>An empty pool says when the next one is ready and makes no Claude call. A short pool (say 6 posts on Medium) plays a round of 6.</p>
-        <div class="checks"><span class="check" data-check="Q1.7">Q1.7 a short pool shows what it has; an empty pool makes no Claude call · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.7" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.7 a short pool shows what it has; an empty pool makes no Claude call · not started</span></div>
       </div></div>
     </section>
   </div>
