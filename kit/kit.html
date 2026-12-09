@@ -468,18 +468,20 @@ figcaption b { color: var(--ink); }
 .x-enc.back { animation-name: x-enc-back; } @keyframes x-enc-back { from { transform: translateX(-24px); opacity: 0; } }
 @media (max-width: 600px) { .x-encnav { grid-template-columns: minmax(0, 1fr); } .x-encnav .x-arrow { display: none; } }
 /* Patrons and the quest board (kit 1.6): post quests are visits from original patrons, one per post window. */
-.x-patron { width: 128px; height: 160px; background: no-repeat 0 0 / 512px 160px; image-rendering: pixelated; animation: x-patron-idle 1.2s steps(4) infinite; }
-@keyframes x-patron-idle { to { background-position-x: -512px; } }
-.x-stage .x-patron { position: absolute; bottom: 4%; left: 50%; z-index: 2; }
-.x-stage.visit .x-foe { opacity: .3; }
+.x-patron { --s: 1; width: calc(128px * var(--s)); height: calc(160px * var(--s)); background: no-repeat 0 0 / calc(512px * var(--s)) calc(160px * var(--s)); image-rendering: pixelated; animation: x-patron-idle 1.2s steps(4) infinite; }
+@keyframes x-patron-idle { to { background-position-x: calc(-512px * var(--s)); } }
+.x-stage .x-patron { --s: 2; position: absolute; bottom: 2%; right: 6%; z-index: 2; }  /* 2x on the stage: the patron stands as tall as the hero, where the boss stood */
+.x-stage.battle.visit { min-height: 340px; }
+.x-stage.visit .x-foe { display: none; }  /* the boss steps aside while a patron visits */
+@container (max-width: 600px) { .x-stage.visit .x-patron { right: -40px; } }
 .x-portrait { width: 128px; height: 128px; flex: none; image-rendering: pixelated; background: var(--track); border: 1px solid var(--track-edge); border-radius: var(--r); }
 .x-visit .who { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; align-items: center; }
 .x-visit .who b { font: 400 22px var(--font-display); display: block; }
 .x-timer { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-sm); background: var(--accb); color: var(--acc); font: 400 16px var(--font-display); }
 .x-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
 .x-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); font-size: 12px; color: var(--mute); text-align: center; line-height: 1.2; }
-.x-slot .face { width: 48px; height: 48px; background-repeat: no-repeat; image-rendering: pixelated; }
-.x-slot .mystery { width: 48px; height: 48px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: var(--r); font: 400 28px var(--font-display); color: var(--faint); }
+.x-slot .face { width: 64px; height: 64px; background: no-repeat -32px -6px; image-rendering: pixelated; border-radius: var(--r-sm); }  /* the whole face from the 128 portrait at 1x */
+.x-slot .mystery { width: 64px; height: 64px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: var(--r); font: 400 28px var(--font-display); color: var(--faint); }
 .x-slot.done { border-color: var(--xp); } .x-slot.now { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); color: var(--acc); }
 .x-slot.missed .face { filter: brightness(0); opacity: .45; } .x-slot.missed { color: var(--bad); }
 </style>
@@ -694,12 +696,12 @@ figcaption b { color: var(--ink); }
       <figcaption><span class="new">new</span> Six original patrons, one per post type. <b>Portraits 128x128 and idle strips of 4 frames (128x160) in <code>art/patrons/</code></b>, from the artist, shown at 1x only. A patron <b>faces left, toward the hero</b>; the face never changes between frames, only sparkles and the floating token move.</figcaption>
     </figure>
     <figure class="surface pad">
-      <div class="x-battle-wrap"><div class="x-stage battle visit" style="min-height:300px"><img class="x-hero idle" src="../art/px/builder_male.png" alt="Builder"><div class="x-patron" style="background-image:url(../art/patrons/inkwell_ama_idle.png)" role="img" aria-label="Inkwell Ama"></div><img class="x-foe" src="../art/bosses/25_echo_wisp.png" alt=""></div></div>
+      <div class="x-battle-wrap"><div class="x-stage battle visit"><img class="x-hero idle" src="../art/px/builder_male.png" alt="Builder"><div class="x-patron" style="background-image:url(../art/patrons/inkwell_ama_idle.png)" role="img" aria-label="Inkwell Ama"></div><img class="x-foe" src="../art/bosses/25_echo_wisp.png" alt=""></div></div>
       <figcaption><span class="new">new</span> A visit: the patron <b>steps onto the stage between hero and boss</b>, idling at 1x (1.2s loop, 4 steps); the boss <b>fades to 30%</b> while the patron is there.</figcaption>
     </figure>
     <figure class="surface pad">
       <div class="col">
-        <div class="x-board"><div class="x-slot done"><span class="face" style="background-image:url(../art/patrons/inkwell_ama_portrait.png);background-position:-40px -14px"></span>9-12<br>posted</div><div class="x-slot now"><span class="face" style="background-image:url(../art/patrons/lumen_okk_portrait.png);background-position:-40px -14px"></span>13-16<br>84 min</div><div class="x-slot missed"><span class="face" style="background-image:url(../art/patrons/twin_wren_portrait.png);background-position:-40px -14px"></span>17-20<br>moved on</div><div class="x-slot"><span class="mystery">?</span>21-24</div></div>
+        <div class="x-board"><div class="x-slot done"><span class="face" style="background-image:url(../art/patrons/inkwell_ama_portrait.png)"></span>9-12<br>posted</div><div class="x-slot now"><span class="face" style="background-image:url(../art/patrons/lumen_okk_portrait.png)"></span>13-16<br>84 min</div><div class="x-slot missed"><span class="face" style="background-image:url(../art/patrons/twin_wren_portrait.png)"></span>17-20<br>moved on</div><div class="x-slot"><span class="mystery">?</span>21-24</div></div>
         <div class="x-quest x-visit"><div class="who"><img class="x-portrait" src="../art/patrons/lumen_okk_portrait.png" alt=""><div><b>Lumen Okk</b><span class="xs mute">the Lensmaker · proof image</span><div style="margin-top:6px"><span class="x-timer">84 min left</span></div></div></div>
           <div class="x-moves"><span class="x-move on"><img class="x-ic" src="../art/icons/xp.png" alt="">+15 XP<span class="x-lockreq">on this image</span></span><span class="x-move"><img class="x-ic" src="../art/icons/replies.png" alt="">+2 XP<span class="x-lockreq">next 5 replies</span></span><span class="x-move"><img class="x-ic" src="../art/icons/streak.png" alt="">Shield<span class="x-lockreq">streak, 1 day</span></span></div>
           <div class="x-acts"><span class="btn x-go">Accept</span><span class="btn">Not now</span></div></div>
