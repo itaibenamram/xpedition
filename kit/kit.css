@@ -516,6 +516,8 @@ figcaption b { color: var(--ink); }
 .x-say::after { content: ""; position: absolute; bottom: -8px; width: 12px; height: 12px; background: inherit; border-right: 2px solid var(--say-ink); border-bottom: 2px solid var(--say-ink); transform: rotate(45deg); }
 .x-say.foe::after { right: 40px; } .x-say.me::after { left: 40px; }
 .x-say.me { background: var(--say-me); }
+.x-say .t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }  /* long posts: 4 lines, tap the bubble for the rest */
+.x-say.foe.short .t { -webkit-line-clamp: 1; }  /* while the hero speaks, the boss bubble shrinks to one line */
 .x-say .x-swipe { display: block; margin-top: 6px; font-size: 12px; opacity: .7; }
 .x-hand { position: absolute; left: 0; right: 0; bottom: 76px; z-index: 5; display: flex; justify-content: center; align-items: flex-end; gap: 8px; }
 .x-skillcard { position: relative; width: 84px; height: 112px; padding: 6px 4px; border-radius: var(--r); border: 2px solid var(--track-edge); background: linear-gradient(var(--sunk), var(--panel)); box-shadow: inset 0 1px 0 var(--line2), 0 3px 0 var(--track-edge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; font: 400 15px var(--font-display); line-height: 1.05; color: var(--ink); }
