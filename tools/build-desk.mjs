@@ -18,5 +18,5 @@ for (const dir of ['engine', 'providers']) {
     cpSync(join(dir, f), join(out, dir, f));
   }
 }
-for (const dir of ['art/px', 'art/bosses', 'art/logo']) cpSync(dir, join(out, dir), { recursive: true });
+for (const dir of ['art/px', 'art/bosses', 'art/logo', 'art/icons']) cpSync(dir, join(out, dir), { recursive: true });
 console.log(`desk built: ${out}`);
