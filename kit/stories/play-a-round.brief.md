@@ -10,7 +10,7 @@ sources: [Itai 2026-12-09 "we can start building", concept doc "Daily loop v1", 
 depends_on: []
 stores_data: yes
 epic: v1 loop
-status: for approval
+status: approved
 version: 1
 ---
 
@@ -78,13 +78,12 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 
 ## Decided
 
-- D-6 (2026-12-09) Itai: replies per round vary with the day's difficulty instead of a fixed 5.
+- D-6 (2026-12-09) Itai: replies per round vary with the day's difficulty: Easy 5, Medium 10, Hard 20 (sizes approved with the flow).
 - D-5 (2026-12-09) Itai: the round plays in a Claude artifact desk, like today's desk. Posted and Skip taps save to the artifact's database; the engine reads them from there.
 
 ## Open
 
 - How does `xp` reach Treg without passing raw JSON through Claude? Proposed: Treg's HTTP API with the player's key; if there is none, Claude calls the Treg tool and pipes its result straight to a file.
-- Round sizes 5, 10 and 20 make a day 3 rounds on Easy and 5 on Medium or Hard. Keep them? Proposed: yes.
 
 ## History
 

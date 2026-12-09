@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="for approval">
+<meta name="kit:status" content="approved">
 <meta name="kit:version" content="1">
 <meta name="kit:epic" content="v1 loop">
 <title>Flow · Play a round of replies</title>
@@ -451,7 +451,7 @@ figcaption b { color: var(--ink); }
 </div>
 <div class="page">
   <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#decisions">Decisions</a><a class="chip line" href="#architecture">Architecture</a><a class="chip line" href="#data-model">Data</a><a class="chip line" href="#contract">Contract</a><a class="chip line" href="#screens">Screens</a><a class="chip line" href="#edges">Edge cases</a><a class="chip line" href="#code-hygiene">Code</a></nav>
-  <div class="flow-head"><h1>Flow · Play a round of replies</h1><span class="grow"></span><span class="chip">kit v1.2 · flow 1</span><span class="chip warn">for your approval</span><span class="row kit-issues"><span class="chip line">epic v1 loop</span></span></div>
+  <div class="flow-head"><h1>Flow · Play a round of replies</h1><span class="grow"></span><span class="chip">kit v1.2 · flow 1</span><span class="chip ok">approved</span><span class="row kit-issues"><span class="chip line">epic v1 loop</span></span></div>
   <p class="story"><b>As a player,</b> I tap Next round and get a round of fresh posts worth replying to (5 on Easy, 10 on Medium, 20 on Hard), each with a draft in my voice. I open each one on X with the draft filled in, edit it if I want, post it myself, and mark it Posted or Skip. When the round ends I see what it earned, marked "checking" until the engine finds my replies on X, and how far I am toward today's target. Nothing ever posts for me.</p>
 
   <div class="ops" id="decisions">
@@ -671,17 +671,16 @@ package.json              changed  "bin": { "xp": "bin/xp.mjs" }</pre>
     <h2 class="sec-hd">Decided</h2>
     <ol class="decided">
       <li><b>D-5</b> The round plays in a Claude artifact desk, like today's desk. Posted and Skip taps save to the artifact's database.</li>
-      <li><b>D-6</b> Replies per round vary with the day's difficulty: Easy 5, Medium 10, Hard 20.</li>
+      <li><b>D-6</b> Replies per round vary with the day's difficulty: Easy 5, Medium 10, Hard 20. Itai approved these sizes with the flow.</li>
     </ol>
   </section>
 
   <section id="open">
     <h2 class="sec-hd">Open for you</h2>
     <ol class="open-q">
-      <li>Approve this flow, or mark changes on it.</li>
+      <li>Approved.</li>
       <li>How does <span class="mono">xp</span> reach Treg without passing raw JSON through Claude? Proposed: Treg's HTTP API with the player's key; if there is none, Claude calls the Treg tool and pipes its result straight to a file.</li>
-      <li>Round sizes 5, 10 and 20 make a day 3 rounds on Easy and 5 on Medium or Hard. Keep them? Proposed: yes.</li>
-    </ol>
+          </ol>
   </section>
 </div>
 <script>/* kitflow-runtime */
