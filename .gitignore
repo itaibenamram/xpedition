@@ -3,3 +3,6 @@ node_modules/
 # Player data never goes in this repo: saves live in the player's own private repo.
 save.json
 *.local.*
+# Keys stay on the player's machine, never in this repo.
+.env
+.env.*
