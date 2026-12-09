@@ -328,6 +328,13 @@ figcaption b { color: var(--ink); }
 .x-stat { display: grid; grid-template-columns: 4.6em minmax(0,1fr) 2em; gap: 8px; align-items: center; font-size: var(--fs-sm); }
 .x-stat .x-track { height: 10px; border-width: 1px; }
 .x-stat b { font-family: var(--font-display); text-align: right; }
+button.x-stat { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; width: 100%; }
+button.x-stat { position: relative; }
+.x-stat .tip { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: min(240px, 90vw); padding: 8px 10px; background: var(--panel); border: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line2), 0 2px 0 var(--track-edge); border-radius: var(--r); font-size: 12px; color: var(--ink); line-height: 1.3; pointer-events: none; }  /* floats over the content, never pushes it */
+.x-stat.open .tip { display: block; }
+@media (hover: hover) { .x-stat:hover .tip { display: block; } }
+.x-info { position: absolute; top: 6px; right: 6px; width: var(--tap, 44px); height: var(--tap, 44px); display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+.x-info img { width: 32px; height: 32px; image-rendering: pixelated; }
 
 /* Difficulty + goal coach + round */
 .x-diff { display: flex; gap: 6px; }
