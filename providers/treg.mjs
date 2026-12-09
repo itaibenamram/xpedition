@@ -16,7 +16,7 @@ export function searchCalls(topics, now = new Date()) {
     endpoint_id: SEARCH,
     params: {
       keyword: `${topic} since_time:${since} until_time:${until} lang:en -filter:replies`,
-      search_type: 'Latest',
+      search_type: 'Top',
     },
   }));
 }
@@ -32,3 +32,6 @@ export const payload = (result) => {
 /** Read follower handles from a followers response. */
 export const followerHandles = (response) =>
   (response?.data?.followers ?? response?.followers ?? []).map((u) => u.screen_name).filter(Boolean);
+
+/** The real follower count (the list can be a page short of it). */
+export const followerCount = (response) => response?.data?.followers_count ?? response?.followers_count ?? null;

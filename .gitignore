@@ -6,3 +6,5 @@ save.json
 # Keys stay on the player's machine, never in this repo.
 .env
 .env.*
+# Built desk, published as the artifact (npm run desk).
+dist/
