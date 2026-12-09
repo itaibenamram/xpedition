@@ -62,7 +62,7 @@ Token efficiency is the design rule: scripts do the searching, ranking and scori
 You need:
 
 - A Claude account with Claude Code and artifacts.
-- A [Treg](https://treg.to/?ref=itaybenamram-5vkzv) account, added to Claude as a connector named **Treg**. That is how the desk reads X. Your key stays in your connector, never in this repo. (The Treg links here are the author's referral link: signing up through them supports XPedition at no cost to you.)
+- A [Treg](https://treg.to/?ref=itaybenamram-5vkzv) account, added to Claude as a connector named **Treg**. That is how the desk reads X. Your key stays in your connector, never in this repo. (The Treg links here are the author's referral link: signing up through them supports XPedition.)
 - Node 20 or newer.
 
 Then:
