@@ -8,8 +8,8 @@
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="in development">
-<meta name="kit:version" content="1">
+<meta name="kit:status" content="for approval">
+<meta name="kit:version" content="2">
 <meta name="kit:epic" content="v1 loop">
 <title>Flow · Play a round of replies</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
@@ -452,44 +452,49 @@ figcaption b { color: var(--ink); }
 </div>
 <div class="page">
   <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#decisions">Decisions</a><a class="chip line" href="#architecture">Architecture</a><a class="chip line" href="#data-model">Data</a><a class="chip line" href="#contract">Contract</a><a class="chip line" href="#screens">Screens</a><a class="chip line" href="#edges">Edge cases</a><a class="chip line" href="#code-hygiene">Code</a></nav>
-  <div class="flow-head"><h1>Flow · Play a round of replies</h1><span class="grow"></span><span class="chip">kit v1.2 · flow 1</span><span class="chip warn">in development</span><span class="row kit-issues"><span class="chip line">epic v1 loop</span></span></div>
+  <div class="flow-head"><h1>Flow · Play a round of replies</h1><span class="grow"></span><span class="chip">kit v1.2 · flow 1 · v2</span><span class="chip warn">for your approval</span><span class="row kit-issues"><span class="chip line">epic v1 loop</span></span></div>
   <p class="story"><b>As a player,</b> I tap Next round and get a round of fresh posts worth replying to (5 on Easy, 10 on Medium, 20 on Hard), each with a draft in my voice. I open each one on X with the draft filled in, edit it if I want, post it myself, and mark it Posted or Skip. When the round ends I see what it earned, marked "checking" until the engine finds my replies on X, and how far I am toward today's target. Nothing ever posts for me.</p>
 
   <div class="ops" id="decisions">
     <div class="ops-tile"><div class="k">Where it plays</div><div class="v">Claude artifact desk, taps saved in its database (D-5)</div></div>
     <div class="ops-tile"><div class="k">Round size</div><div class="v">Easy 5 · Medium 10 · Hard 20 (D-6)</div></div>
-    <div class="ops-tile"><div class="k">Claude's job</div><div class="v">Read brief.md, write drafts.json. Nothing else.</div></div>
+    <div class="ops-tile"><div class="k">Where the round runs</div><div class="v">In the desk page: Treg via your connector, engine in the page (D-7)</div></div>
+    <div class="ops-tile"><div class="k">Claude's job</div><div class="v">One call: brief in, drafts out. Nothing else.</div></div>
     <div class="ops-tile"><div class="k">Cost per round</div><div class="v mono">1 Claude call · ≤ $0.004 data</div></div>
   </div>
 
   <section class="module" id="architecture">
     <h2 class="sec-hd">Architecture</h2>
     <div class="diagram">
-      <svg viewBox="0 0 860 200" role="img" aria-label="Next round runs xp round (fetch if stale, rank, brief); Claude reads brief.md and writes drafts.json; xp apply lints and writes the round; the desk shows it and saves taps">
-        <rect class="box" x="10" y="70" width="140" height="60" rx="6"/><text x="26" y="96">Desk</text><text x="26" y="116">Next round</text>
-        <path class="ln" d="M150 100h40" marker-end="url(#a)"/>
-        <rect class="box acc" x="190" y="20" width="220" height="160" rx="6"/><text x="206" y="46">xp round (scripts)</text><text x="206" y="72">fetch, only if pool &gt; 1 h old</text><text x="206" y="96">rank: fresh, not a follower,</text><text x="206" y="116">not seen, top N for today</text><text x="206" y="142">brief: writes brief.md</text><text x="206" y="166">0 tokens</text>
-        <path class="ln" d="M410 100h40" marker-end="url(#a)"/>
-        <rect class="box" x="450" y="60" width="160" height="80" rx="6"/><text x="466" y="88">Claude</text><text x="466" y="108">brief.md in</text><text x="466" y="128">drafts.json out</text>
-        <path class="ln" d="M610 100h40" marker-end="url(#a)"/>
-        <rect class="box acc" x="650" y="50" width="200" height="100" rx="6"/><text x="666" y="78">xp apply (scripts)</text><text x="666" y="100">lint, intent links,</text><text x="666" y="122">round into the save</text><text x="666" y="142">desk re-renders</text>
+      <svg viewBox="0 0 860 210" role="img" aria-label="Next round in the desk page: Treg search through the player's connector if the pool is stale, engine ranks and writes the brief, one Claude call returns drafts, engine lints and saves the round to the desk database">
+        <rect class="box" x="10" y="75" width="130" height="60" rx="6"/><text x="24" y="101">Next round</text><text x="24" y="121">tap in the desk</text>
+        <path class="ln" d="M140 105h30" marker-end="url(#a)"/>
+        <rect class="box acc" x="170" y="10" width="500" height="190" rx="6"/><text x="186" y="34">The desk page (Claude artifact)</text>
+        <rect class="box" x="186" y="50" width="150" height="64" rx="6"/><text x="198" y="74">Treg search</text><text x="198" y="94">your connector, mcp</text>
+        <rect class="box" x="352" y="50" width="150" height="64" rx="6"/><text x="364" y="74">engine/ in page</text><text x="364" y="94">rank, brief, lint</text>
+        <rect class="box" x="518" y="50" width="140" height="64" rx="6"/><text x="530" y="74">Claude, once</text><text x="530" y="94">sample: drafts</text>
+        <path class="ln" d="M336 82h16" marker-end="url(#a)"/><path class="ln" d="M502 82h16" marker-end="url(#a)"/>
+        <text x="186" y="146">Pool younger than an hour: Treg is skipped.</text><text x="186" y="170">Search data stays in the page, never in Claude's context.</text>
+        <path class="ln" d="M670 105h30" marker-end="url(#a)"/>
+        <rect class="box" x="700" y="65" width="150" height="80" rx="6"/><text x="714" y="91">Desk database</text><text x="714" y="111">save, quests, taps</text><text x="714" y="131">voice, learnings</text>
         <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 9 5 0 9z" fill="currentColor"/></marker></defs>
       </svg>
     </div>
-    <p class="mute sm" style="margin-top:8px">Raw X data stays in <span class="mono">cache/</span> on disk; Claude never reads it. The desk is the player's artifact (D-5): Claude writes the round into its database once, and reads back the Posted and Skip taps at the start of the next round.</p>
+    <p class="mute sm" style="margin-top:8px">No API key and no cloud session: the page uses the player's own claude.ai connectors (D-7). The <span class="mono">xp</span> command and the skill run the same engine for scheduled rounds from Claude Code.</p>
   </section>
 
   <section class="module" id="data-model">
     <h2 class="sec-hd">Data model</h2>
-<div class="erd-wrap"><svg class="erd" width="1076" height="246" viewBox="0 0 1076 246" role="img" aria-label="Data model: day has round; round has quest; quest replies to pool post; quest makes when posted pending action."><defs><marker id="erd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs><path d="M176 58 L256 58" marker-end="url(#erd-arrow)"/><text class="e" x="216" y="51" text-anchor="middle">has</text><path d="M481 58 L561 58" marker-end="url(#erd-arrow)"/><text class="e" x="521" y="51" text-anchor="middle">has</text><path d="M670.5 86 L670.5 170" marker-end="url(#erd-arrow)"/><text class="e" x="678.5" y="132" text-anchor="start">replies to</text><path d="M780 58 L906 58" marker-end="url(#erd-arrow)"/><text class="e" x="843" y="51" text-anchor="middle">makes when posted</text><g><rect x="20" y="30" width="156" height="56" rx="8"/><text class="t" x="32" y="53">Day</text><text class="s" x="32" y="72">difficulty · round size</text></g><g class="key"><rect x="256" y="30" width="225" height="56" rx="8"/><text class="t" x="268" y="53">Round</text><text class="s" x="268" y="72">number · size · cost · Claude calls</text></g><g class="key"><rect x="561" y="30" width="219" height="56" rx="8"/><text class="t" x="573" y="53">Quest</text><text class="s" x="573" y="72">draft · confidence · why · status</text></g><g><rect x="561" y="170" width="219" height="56" rx="8"/><text class="t" x="573" y="193">Pool post</text><text class="s" x="573" y="212">author · followers · age · replies</text></g><g><rect x="906" y="30" width="150" height="56" rx="8"/><text class="t" x="918" y="53">Pending action</text><text class="s" x="918" y="72">quest id · posted at</text></g></svg></div>
+<div class="erd-wrap"><svg class="erd" width="1093" height="246" viewBox="0 0 1093 246" role="img" aria-label="Data model: player briefs round; day has round; round has quest; quest replies to pool post; quest makes when posted pending action."><defs><marker id="erd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs><path d="M193 198 L385.5 198 L385.5 86" marker-end="url(#erd-arrow)"/><text class="e" x="393.5" y="146" text-anchor="start">briefs</text><path d="M193 58 L273 58" marker-end="url(#erd-arrow)"/><text class="e" x="233" y="51" text-anchor="middle">has</text><path d="M498 58 L578 58" marker-end="url(#erd-arrow)"/><text class="e" x="538" y="51" text-anchor="middle">has</text><path d="M687.5 86 L687.5 170" marker-end="url(#erd-arrow)"/><text class="e" x="695.5" y="132" text-anchor="start">replies to</text><path d="M797 58 L923 58" marker-end="url(#erd-arrow)"/><text class="e" x="860" y="51" text-anchor="middle">makes when posted</text><g><rect x="20" y="30" width="173" height="56" rx="8"/><text class="t" x="32" y="53">Day</text><text class="s" x="32" y="72">difficulty · round size</text></g><g class="key"><rect x="273" y="30" width="225" height="56" rx="8"/><text class="t" x="285" y="53">Round</text><text class="s" x="285" y="72">number · size · cost · Claude calls</text></g><g class="key"><rect x="578" y="30" width="219" height="56" rx="8"/><text class="t" x="590" y="53">Quest</text><text class="s" x="590" y="72">draft · confidence · why · status</text></g><g><rect x="578" y="170" width="219" height="56" rx="8"/><text class="t" x="590" y="193">Pool post</text><text class="s" x="590" y="212">author · followers · age · replies</text></g><g><rect x="923" y="30" width="150" height="56" rx="8"/><text class="t" x="935" y="53">Pending action</text><text class="s" x="935" y="72">quest id · posted at</text></g><g><rect x="20" y="170" width="173" height="56" rx="8"/><text class="t" x="32" y="193">Player</text><text class="s" x="32" y="212">voice · topics · learnings</text></g></svg></div>
     <table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
       <tr><td>Day</td><td>Today's difficulty and round size</td><td>Medium until story 2 lets the player pick</td></tr>
       <tr><td>Round</td><td>Number, size, start time, data cost, Claude calls</td><td>Size is 5, 10 or 20 from <span class="mono">DIFFICULTY</span>; fewer only when the pool is short</td></tr>
       <tr><td>Quest</td><td>Draft, confidence, why, intent link, status open, posted or skipped</td><td>Only drafts that passed lint; unsettled quests carry into the next round and count toward its size</td></tr>
       <tr><td>Pool post</td><td>A post the engine found and ranked</td><td>Under 60 minutes old, not by a follower, never in a past round</td></tr>
       <tr><td>Pending action</td><td>What Posted creates</td><td>Story 5 turns it into XP or drops it after 24 h</td></tr>
+      <tr><td>Player</td><td>Voice, topics, latest learnings</td><td>Lives in the desk database so the page can write the brief</td></tr>
     </table>
-    <p class="xs mute">In code: <span class="mono">save.day</span>, <span class="mono">save.rounds[]</span>, <span class="mono">rounds[].quests[]</span>, <span class="mono">cache/pool.json</span>, <span class="mono">save.pending[]</span> (from <span class="mono">engine/score.mjs</span>).</p>
+    <p class="xs mute">In code: <span class="mono">save.day</span>, <span class="mono">save.rounds[]</span>, <span class="mono">rounds[].quests[]</span>, <span class="mono">cache/pool.json</span>, <span class="mono">save.pending[]</span> (from <span class="mono">engine/score.mjs</span>). In the desk database: <span class="mono">save/main</span>, <span class="mono">pool/current</span>, <span class="mono">player/main</span>.</p>
   </section>
 
   <section class="module" id="contract">
@@ -652,10 +657,11 @@ engine/rank.mjs           NEW  pure: filter pool (age, followers, seen ids), sco
 engine/brief.mjs          NEW  pure: pool + voice + learnings -> brief.md text
 engine/apply.mjs          NEW  pure: lint drafts.json, intent links, round into the save
 engine/fixtures/*.json    NEW  a real pool, a follower list, good and bad drafts
-providers/treg.mjs        NEW  I/O: searches and follower list to cache/
+providers/treg.mjs        NEW  Treg endpoint ids and search calls (page and xp share them)
+desk/round.js             NEW  I/O in the page: mcp (Treg), sample (drafts), db (save, pool, player)
 bin/xp.mjs                NEW  I/O: `xp round` (fetch if stale, rank, brief), `xp apply`
 skills/xpedition/SKILL.md NEW  the round in under 40 lines: xp round, read brief.md, write drafts.json, xp apply
-desk/index.html           changed  round header, posted/skip state, round end, empty pool
+desk/index.html           changed  round header, posted/skip state, round end, empty pool; renders from the save
 package.json              changed  "bin": { "xp": "bin/xp.mjs" }</pre>
     <p class="sm mute">No schema change to an existing file: <span class="mono">save.rounds[]</span> and <span class="mono">save.day</span> are new keys. Tests: one per check, named for it (<span class="mono">rank.test.mjs › Q1.2 …</span>, <span class="mono">apply.test.mjs › Q1.3 …</span>, Q1.5 already covered by <span class="mono">score.test.mjs</span>); a run-log test proves Q1.1, Q1.6 and Q1.7 on fixtures with a fake provider.</p>
   </section>
@@ -668,9 +674,18 @@ package.json              changed  "bin": { "xp": "bin/xp.mjs" }</pre>
     <tr><td class="mono">Q1.4, Q1.5</td><td>Intent links, Posted or Skip, "checking" XP</td><td><span class="chip warn">partly</span></td></tr>
   </table>
 
+  <section id="changed">
+    <h2 class="sec-hd">Changed</h2>
+    <table class="tbl"><tr><th>Was (v1)</th><th>Now (v2)</th><th>Why</th></tr>
+      <tr><td>Next round runs <span class="mono">xp round</span> in Claude Code; Claude saves Treg results to files</td><td>Next round runs in the desk page: Treg via the player's connector, engine in the page, one Claude call for drafts (D-7)</td><td>Itai: "Next round should trigger the agent to do the workflow/loop... through an artifact". The code must add <span class="mono">desk/round.js</span> and move voice, topics and learnings into the desk database.</td></tr>
+      <tr><td>Open: how <span class="mono">xp</span> reaches Treg without a key in Claude's context</td><td>Settled by D-7: the page uses the connector, no key exists</td><td>Itai: "Github is a public repo, not gonna post it online."</td></tr>
+    </table>
+  </section>
+
   <section id="decided">
     <h2 class="sec-hd">Decided</h2>
     <ol class="decided">
+      <li><b>D-7</b> Next round runs the round inside the desk page: Treg through the player's connector, engine in the page, one Claude call for drafts. No API key, no cloud session.</li>
       <li><b>D-5</b> The round plays in a Claude artifact desk, like today's desk. Posted and Skip taps save to the artifact's database.</li>
       <li><b>D-6</b> Replies per round vary with the day's difficulty: Easy 5, Medium 10, Hard 20. Itai approved these sizes with the flow.</li>
     </ol>
@@ -679,9 +694,9 @@ package.json              changed  "bin": { "xp": "bin/xp.mjs" }</pre>
   <section id="open">
     <h2 class="sec-hd">Open for you</h2>
     <ol class="open-q">
-      <li>Approved.</li>
-      <li>How does <span class="mono">xp</span> reach Treg without passing raw JSON through Claude? Proposed: Treg's HTTP API with the player's key; if there is none, Claude calls the Treg tool and pipes its result straight to a file.</li>
-          </ol>
+      <li>Approve this flow, or mark changes on it.</li>
+      <li>First Next round asks the player to allow Treg and Claude for the page (a one-time consent). Fine? Proposed: yes, the desk explains it once.</li>
+                </ol>
   </section>
 </div>
 <script>/* kitflow-runtime */

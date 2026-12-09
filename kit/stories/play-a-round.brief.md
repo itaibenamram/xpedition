@@ -10,9 +10,9 @@ sources: [Itai 2026-12-09 "we can start building", concept doc "Daily loop v1", 
 depends_on: []
 stores_data: yes
 epic: v1 loop
-status: in development
+status: for approval
 prs: [2]
-version: 1
+version: 2
 ---
 
 ## Story
@@ -42,6 +42,7 @@ Checks:
 ## Data model
 
 - **Pool post**: a post the engine found and ranked (id, author, followers, age, reply count, summary). Refreshed at most once an hour.
+- **Player**: voice, topics and learnings, kept in the desk database so the page can build the brief.
 - **Round**: number, started at, difficulty, size (5, 10 or 20), its quests, data cost, Claude calls.
 - **Quest**: one pool post plus a draft, confidence, why, intent link, and a status (open, posted, skipped).
 - **Pending action**: what Posted creates (from `engine/score.mjs`): quest id, kind `questReply`, posted at. Story 5 turns it into XP.
@@ -53,15 +54,16 @@ Added (all pure unless marked, each with a test on fixture JSON in `engine/fixtu
 - `engine/rank.mjs`: pool rules (age, reply count, followers, seen ids), score, top N for today's round size.
 - `engine/brief.mjs`: writes `brief.md` (the round's posts, voice rules, 3 newest learnings, last edits). Claude reads only this.
 - `engine/apply.mjs`: lints `drafts.json`, builds intent links, writes the round into the save.
-- `providers/treg.mjs` (I/O, outside the pure engine): fetch searches and the follower list to `cache/`; raw JSON never enters Claude's context.
+- `providers/treg.mjs`: Treg endpoint ids and search calls, shared by the page and `xp`.
+- `desk/round.js` (I/O, in the page): Treg through the `mcp` capability, drafts through `sample`, the save in the `db` capability.
 - `bin/xp.mjs` (I/O): `xp round` runs fetch (if the pool is stale), rank, brief; `xp apply` takes drafts.json.
 - `skills/xpedition/SKILL.md`: the round in under 40 lines: run `xp round`, read brief.md, write drafts.json, run `xp apply`.
 Changed: `engine/rules.mjs` gains the pool rules and lint limits. Gates: `npm run check`.
 
 ## Modules
 
-- **Key decisions**: Claude writes drafts only; everything else is a script. The desk is the only UI.
-- **Architecture**: Next round → `xp round` (fetch → rank → brief) → Claude → `xp apply` → desk re-renders from the save.
+- **Key decisions**: Claude writes drafts only; everything else is engine code running in the desk page (D-7). The desk is the only UI.
+- **Architecture**: Next round → page: Treg search via the player's connector (only if the pool is over an hour old) → rank → brief → one Claude call for drafts → lint and start the round → save to the desk database. The `xp` command and skill stay for scheduled runs from Claude Code.
 - **Contract**: `drafts.json` = `[{ postId, draft, confidence, why, shape }]`. Anything else is rejected by `apply`.
 - **Edge cases**: low data balance (stop before fetching, say so); a post deleted before Posted (card says so, no XP); Posted tapped twice (counts once, Q1.5 via `claim`).
 
@@ -79,14 +81,15 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 
 ## Decided
 
+- D-7 (2026-12-09) Itai: Next round runs the round inside the desk page. The page calls Treg through the player's own connector, runs engine/ in the page, and asks Claude only for the drafts. No API key, no cloud session.
 - D-6 (2026-12-09) Itai: replies per round vary with the day's difficulty: Easy 5, Medium 10, Hard 20 (sizes approved with the flow).
 - D-5 (2026-12-09) Itai: the round plays in a Claude artifact desk, like today's desk. Posted and Skip taps save to the artifact's database; the engine reads them from there.
 
 ## Open
 
-- How does `xp` reach Treg without passing raw JSON through Claude? Proposed: Treg's HTTP API with the player's key; if there is none, Claude calls the Treg tool and pipes its result straight to a file.
 
 ## History
 
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
+| v1 | 2026-12-09 | in development | Itai: "Next round should trigger the agent to do the workflow/loop... through an artifact" (D-7: the round runs in the page) | |

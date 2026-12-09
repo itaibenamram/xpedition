@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { brief } from './brief.mjs';
 import { normalize, rank } from './rank.mjs';
-import { intentUrl, lintDraft, openQuests, settle, startRound } from './round.mjs';
+import { compact, intentUrl, lintDraft, openQuests, settle, startRound } from './round.mjs';
 import { newSave, pendingXp } from './score.mjs';
 
 const now = new Date('2026-12-09T10:00:00Z');
@@ -92,4 +92,17 @@ test('the brief lists every post with its pool, and only three learnings', () =>
   const md = brief({ posts, voice: 'Short, casual.', learnings: ['a', 'b', 'c', 'd'] });
   for (const p of posts) assert.ok(md.includes(`- ${p.id} @${p.author}`));
   assert.ok(md.includes('- c') && !md.includes('- d'));
+});
+
+test('compact keeps the latest rounds only', () => {
+  let save = newSave();
+  for (let i = 0; i < 12; i++) save = startRound(save, { posts: [], drafts: [], size: 5, now }).save;
+  assert.equal(compact(save).rounds.length, 10);
+  assert.equal(compact(save).rounds.at(-1).n, 12);
+});
+
+test('round numbers keep counting after compact', () => {
+  let save = newSave();
+  for (let i = 0; i < 12; i++) save = compact(startRound(save, { posts: [], drafts: [], size: 5, now }).save);
+  assert.equal(save.rounds.at(-1).n, 12);
 });
