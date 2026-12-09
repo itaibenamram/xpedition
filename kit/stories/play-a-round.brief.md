@@ -10,9 +10,9 @@ sources: [Itai 2026-12-09 "we can start building", concept doc "Daily loop v1", 
 depends_on: []
 stores_data: yes
 epic: v1 loop
-status: in development
+status: for approval
 prs: [2, 16]
-version: 6
+version: 7
 ---
 
 ## Story
@@ -21,15 +21,16 @@ As a player, I tap Next round and get a round of fresh posts worth replying to (
 
 ## Screens
 
-Starts from: Desk › Today panel › Next round (today's difficulty already set; Medium until story 2 ships)
+Starts from: Desk › Battle › Next round (today's difficulty already set; Medium until story 2 ships)
 
-1. Next round: the round header says "Round 2 of 5" and one card skeleton per quest shows while the engine builds the round (Q1.1)
-2. The round's encounters (5, 10 or 20 by difficulty), one at a time with a pip per encounter (D-10; red when skipped), arrows beside the card on wide screens and swipe on phones. The light card shows author, follower count, post age and the post, then three skill buttons (names centred) (the unlocked skills that fit this post best, at least one from the class) and the next locked skill as a silhouette with its unlock, for example "CHARM 30". Class skills show "+5", an ultimate "+15" and a charge pip (Q1.2, Q1.8)
-3. Pick a skill: its draft swaps in (no confidence or why line); Reply on X opens X with that draft filled in; back on the desk the card asks Posted or Skip (Q1.3, Q1.4)
-4. Posted: the hero plays its attack, "+10 XP" (+15 with a class skill, +25 with the ultimate) pops over the boss marked "checking", the combo counter goes up (x2, x3...), the pip turns mint and the next encounter slides in (Q1.5, Q1.9)
-5. Round end: a loot chest drops and opens: XP earned (pending), best combo, skills used, the round's cost, and Next round (Q1.6, Q1.10)
-6. No fresh posts: the round says when the next pool is ready and makes no Claude call (Q1.7)
-7. Skill tree (Classes tab): the class's 4 skills and the 2 basics, each with its rule in one line; unlocked ones lit, locked ones as silhouettes with their level or stat lock and progress; the six stats with how each is measured (Q1.11, Q1.12)
+1. Next round: the battle shows skeletons in the boss's bubble and the three cards while the engine builds the round (Q1.1)
+2. The boss says the post: the battle fills the phone; encounters one at a time with pips (D-10, red when skipped); the boss speaks the post (author, followers, age) in a speech bubble; the skills are a hand of cards (3 best-fit unlocked, class skills +5, the next locked skill face down with its lock); swipe the bubble to move between encounters (Q1.2, Q1.8)
+3. Lift a card: the hero says that skill's draft in a mint bubble; swipe the card up or tap Reply on X to open X with it; back on the desk, Posted or Skip (Q1.3, Q1.4)
+4. Posted: hero attack, "+15 XP checking", combo, mint pip, the next challenger's post in the boss's bubble (Q1.5, Q1.9)
+5. Round end: a loot chest with XP (pending), best combo, skills used, cost, Next round (Q1.6, Q1.10)
+6. No fresh posts: when the next pool is ready, no Claude call (Q1.7)
+7. Your hero: the hero button in the bottom bar opens face, level, XP, boss HP, stats, then Skills (class tree) and Chronicle (flow 4) (Q1.11, Q1.12)
+8. Desktop Arena: wide stage with the boss's bubble, the three drafts side by side, Reply on X names the skill, side rail with round, patron, progress, hero, loot, chronicle (Q1.3, Q1.8)
 
 Checks:
 - Q1.1 A round spends one Claude call and no new X searches when the pool is under 1 hour old. Proof: run log (`claudeCalls: 1`, `searches: 0`).
@@ -103,6 +104,8 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 
 ## Decided
 
+- D-11 (2026-12-09) Itai: phone = Card hand, desktop = Arena; the boss says the post; hero info and analytics behind a hero button in the bottom bar.
+
 - D-10 (2026-12-09) Itai: encounters come one at a time, not as a list ("so it's more meaningful"), on a lighter card.
 - D-9 (2026-12-09) Itai: post types become quest types (posts 3-4h apart, proof images, quote, video, weekly Article and review) in their own story, "Daily quest board", right after this version. Difficulty sets the board.
 - D-7 (2026-12-09) Itai: Next round runs the round inside the desk page. The page calls Treg through the player's own connector, runs engine/ in the page, and asks Claude only for the drafts. No API key, no cloud session.
@@ -120,6 +123,7 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
+| v6 | 2026-12-09 | in development | Itai: "the screen layout is missing the main game and interaction between the characters and the posting action"; picked Card hand (phone) and Arena (desktop), "making the boss talk the post is kinda genius", hero button in the bottom bar | |
 | v5 | 2026-12-09 | in development | Itai: "I am missing arrows to move between posts... on mobile it needs to be a swipe action"; "skipping a post needs to mark the square a different color" | |
 | v4 | 2026-12-09 | in development | Itai on the page: "this feels heavy, I need it a bit lighter... interactions needs to come one by one, not as a list"; "text needs to be centered" | |
 | v3 | 2026-12-09 | for approval | Itai: "make it a bit more RPG like: certain skills are locked based on user stats. personalize it based on characters... lets go all the way"; "match the skill name to the class" | |
