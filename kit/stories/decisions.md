@@ -6,3 +6,4 @@
 - **D-4** (2026-12-09) Itai: the UI looked lower-resolution than the 192x256 sprites. Display font changed from Pixelify Sans to Jersey 15 (finer 16-bit pixel steps), outlines thinned to 1px dark + 1px inner highlight like the sprites' shading, radii 8/6/2px, 2px drop shadows, finer bar stripes.
 - **D-5** (2026-12-09) Itai: a round plays in a Claude artifact desk (taps saved in the artifact's database), not in chat or a local page. Players need the artifacts connector.
 - **D-6** (2026-12-09) Itai: replies per round vary with the day's difficulty (Easy 5, Medium 10, Hard 20) instead of a fixed 5.
+- **D-7** (2026-12-09) Itai: Next round runs the round inside the desk page (Treg via the player's connector, engine in the page, one Claude call via sample for drafts). No API key, no cloud session.

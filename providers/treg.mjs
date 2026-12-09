@@ -2,23 +2,32 @@
 // fetching happens outside the engine and lands as raw JSON files in the player's cache/.
 import { POOL } from '../engine/rules.mjs';
 
-/** Search endpoint ($0.001 per call, about 20 posts). */
+/** Search endpoint, about 20 posts per call. */
 export const SEARCH = 'tikhub.x.twitter-web-fetch-search-timeline';
+export const SEARCH_USD = 0.001;
 /** Follower list endpoint, newest first ($0.001). */
 export const FOLLOWERS = 'tikhub.x.twitter-web-fetch-user-followers';
 
-/** One search per topic over the pool window, newest first. */
+/** One search per topic over the pool window. Top, not Latest: Latest is mostly posts nobody sees. */
 export function searchCalls(topics, now = new Date()) {
   const until = Math.floor(now.getTime() / 1000);
   const since = until - POOL.maxAgeMin * 60;
   return topics.map((topic) => ({
-    endpoint: SEARCH,
+    endpoint_id: SEARCH,
     params: {
       keyword: `${topic} since_time:${since} until_time:${until} lang:en -filter:replies`,
       search_type: 'Latest',
     },
   }));
 }
+
+/** Treg relays the provider's answer unchanged; through a connector it can arrive as JSON text. */
+export const payload = (result) => {
+  const p = result?.payload ?? result;
+  if (typeof p === 'string') return JSON.parse(p);
+  if (Array.isArray(p) && typeof p[0]?.text === 'string') return JSON.parse(p[0].text);
+  return p;
+};
 
 /** Read follower handles from a followers response. */
 export const followerHandles = (response) =>

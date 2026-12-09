@@ -37,3 +37,11 @@ test('reach posts rank by views per minute, follow posts fill their share', () =
 test('the round never holds more than its size', () => {
   assert.equal(rank(posts, { now, size: 2 }).length, 2);
 });
+
+test('skip words match whole words and cashtags only', () => {
+  const base = { ...posts[0], id: 'x', bio: '' };
+  const pass = rank([{ ...base, text: 'My method for shipping agents' }], { now, size: 5 });
+  const skip = rank([{ ...base, text: 'Long $BTC into the close' }], { now, size: 5 });
+  assert.equal(pass.length, 1);
+  assert.equal(skip.length, 0);
+});

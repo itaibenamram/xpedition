@@ -73,7 +73,7 @@ export function startRound(save, { posts, drafts, size, now, costUsd = 0, search
     quests: r.quests.filter((q) => q.status !== 'open'),
   }));
   const round = {
-    n: rounds.length + 1,
+    n: (rounds.at(-1)?.n ?? 0) + 1,
     at: now.toISOString(),
     size,
     costUsd,
@@ -100,3 +100,11 @@ export function settle(save, postId, status, at = new Date()) {
   const next = { ...save, rounds };
   return status === 'posted' ? claim(next, { id: postId, kind: 'questReply', at: at.toISOString() }) : next;
 }
+
+/** Keep the save under the database's document cap: the latest rounds and pending actions only. */
+export const KEEP_ROUNDS = 10;
+export const compact = (save) => ({
+  ...save,
+  rounds: (save.rounds ?? []).slice(-KEEP_ROUNDS),
+  seen: save.seen.slice(-500),
+});
