@@ -88,6 +88,7 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 
 ## Decided
 
+- D-9 (2026-12-09) Itai: post types become quest types (posts 3-4h apart, proof images, quote, video, weekly Article and review) in their own story, "Daily quest board", right after this version. Difficulty sets the board.
 - D-7 (2026-12-09) Itai: Next round runs the round inside the desk page. The page calls Treg through the player's own connector, runs engine/ in the page, and asks Claude only for the drafts. No API key, no cloud session.
 - D-6 (2026-12-09) Itai: replies per round vary with the day's difficulty: Easy 5, Medium 10, Hard 20 (sizes approved with the flow).
 - D-5 (2026-12-09) Itai: the round plays in a Claude artifact desk, like today's desk. Posted and Skip taps save to the artifact's database; the engine reads them from there.
@@ -96,7 +97,6 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 
 - Does the combo change XP? Proposed: no, it is only shown (x2, x3, best combo in the chest), so XP stays a plain count of verified replies.
 - Class bonus size? Proposed: +5 XP per Posted with the class move, pending like all XP.
-- Quest types (Itai, 14:16, from a creator's daily routine: posts 3-4h apart, 80 comments, proof images, 1 quote, 1 video a day, Articles weekly, weekly analytics, repurpose winners). Proposed: its own story, "Daily quest board", right after this one. Each post type is a quest type with its own XP in `engine/rules.mjs`, verified the same way (the from: search tells reply, post, quote, image and video apart). Difficulty sets the board: Easy 15 replies + 1 post + 1 proof image; Medium 50 replies + 2-3 posts + 1 image + 1 quote; Hard 80 replies + 4-6 posts 3-4h apart + 1-3 images + 1 quote + 1 video. Weekly: 1 Article and a review that turns your best reply into a post quest (repurpose) and names what to drop. Posts get drafts in the same single Claude call; images and videos get an idea, you make them.
 - Should the encounters show one at a time (carousel) in this version? Proposed: no, keep the list; encounters and "while you were away" are the next version.
 
 
