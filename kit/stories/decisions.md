@@ -1,0 +1,6 @@
+# Decisions
+
+- **D-1** (2026-12-09) KitFlow pages load no web fonts, so Pixelify Sans and Rubik (both OFL) are bundled: base64 @font-face in kit.css, and as files in assets/fonts/ for the game.
+- **D-2** (2026-12-09) The kit has one theme (dark). Every token is light-dark() with the same value on both sides, so the base kit stays valid.
+- **D-3** (2026-12-09) Itai: the kit read as generic. The base kit chrome is skinned as the game (display font on headings, buttons, chips and tabs; 2px edges; 4px pixel drop shadows; starfield ground; pixel clouds on the hero stage), so every story inherits the mockup's look.
+- **D-4** (2026-12-09) Itai: the UI looked lower-resolution than the 192x256 sprites. Display font changed from Pixelify Sans to Jersey 15 (finer 16-bit pixel steps), outlines thinned to 1px dark + 1px inner highlight like the sprites' shading, radii 8/6/2px, 2px drop shadows, finer bar stripes.

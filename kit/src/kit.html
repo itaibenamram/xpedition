@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="kit:type" content="kit">
+<meta name="kit:version" content="1.1">
+<title>XPedition design kit · v1.1</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <b class="x-num">XPedition design kit</b><span class="chip line">v1.1 · mobile-first</span>
+  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#hero">Hero</a><a href="#progress">Level, XP, boss</a><a href="#stats">Stats, streak</a><a href="#today">Today</a><a href="#quests">Quests</a><a href="#loot">Loot</a><a href="#classes">Classes</a><a href="#ladder">Boss ladder</a><a href="#share">Share card</a><a href="#overlays">Overlays</a><a href="#states">States</a><a href="#motion">Motion</a><a href="#frames">Frames</a></nav>
+</div>
+<div class="page">
+  <h1 class="x-num">XPedition design kit · v1.1</h1>
+  <p class="lede">A pocket RPG menu you open once a day: a night-violet world with a sky-blue hero stage and your class art standing in it. Jersey 15 for names and numbers, Rubik for text at 16px, 44px touch targets, 14px panels. Motion is the reward: every verified gain animates, and nothing else moves. Game rules live in the concept doc; this kit only covers how they look.</p>
+
+  <h2 id="foundations">Foundations</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="row" style="align-items:end;gap:16px;flex-wrap:wrap"><img class="x-logo" src="../art/logo/xpedition_wordmark.png" alt="XPedition"><img class="x-logo icon" src="../art/logo/xp_icon.png" alt="XP"></div>
+      <figcaption><span class="new">new</span> Wordmark 156x52 and icon 52x52, native pixels. <b>Show them at whole-number scale only</b> (1x, 2x, 3x) with pixelated rendering; the icon stands in where the wordmark won't fit, such as the share card corner and the app icon.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="swatches">
+        <div class="sw"><i style="background:var(--bg)"></i><b>bg</b>the world</div>
+        <div class="sw"><i style="background:var(--panel)"></i><b>panel</b>cards, sheets</div>
+        <div class="sw"><i style="background:var(--acc)"></i><b>gold</b>progress you earned</div>
+        <div class="sw"><i style="background:var(--xp)"></i><b>mint</b>XP gained</div>
+        <div class="sw"><i style="background:var(--boss)"></i><b>coral</b>the boss</div>
+        <div class="sw"><i style="background:var(--sky1)"></i><b>sky</b>hero stage only</div>
+        <div class="sw"><i style="background:var(--bad)"></i><b>bad</b>errors only</div>
+      </div>
+      <figcaption>Each colour has <b>one job</b>. Gold is never a button for an unearned action, mint is only XP, coral is only the boss. Sky appears only behind the hero.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col">
+        <span class="x-num" style="font-size:var(--fs-h1)">Lv 5</span>
+        <span class="x-num" style="font-size:var(--fs-title)">Builder · @yourhandle</span>
+        <span>Replies earned 13 followers this week.</span>
+        <span class="sm mute">Stats come from your last 14 days on X.</span>
+      </div>
+      <figcaption><b>Four sizes only</b> (44, 22, 16, 14). Numbers and names use the display face and <b>never wrap</b>; sentences are Rubik in sentence case. Nothing below 13px.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="controls">Controls</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="row wrap"><span class="btn x-go">Reply on X</span><span class="btn primary">Claim +100</span><span class="btn">Skip</span><span class="btn" aria-disabled="true" style="opacity:.45">Next round</span><span class="ib" title="Undo"><svg class="i"><use href="#i-refresh"/></svg></span></div>
+      <figcaption><b>One main button per screen</b>: mint "Reply on X" or "Post on X" opens X with the draft filled in and never posts by itself. Gold "Claim" appears only for verified loot. Everything else is a plain button.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="x-diff" role="group" aria-label="Today's difficulty"><button aria-pressed="false">Easy</button><button aria-pressed="true">Medium</button><button aria-pressed="false">Hard</button></div>
+      <div class="row" style="margin-top:12px"><span class="seg"><span class="on">Quests</span><span>Loot</span><span>Classes</span><span>Bosses</span></span></div>
+      <figcaption>The difficulty picker is the <b>only gold control</b>, because it sets today's target. Tabs use the plain segmented control.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="hero">Hero stage and class</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="x-stage"><div class="x-tags"><span class="x-pill cls">Builder</span><span class="x-pill">Tier 2</span></div><div class="x-streak"><span class="x-num">2</span><small>day streak</small></div><img class="x-hero idle" src="../art/px/builder_male.png" alt="Builder"><img class="x-foe" src="../art/bosses/25_echo_wisp.png" alt="Echo Wisp"></div>
+      <figcaption>The stage shows <b>exactly one hero, the player's class art</b>, standing on the ground line. The art keeps its ratio and is never cropped, tinted or replaced with an icon. Streak and class sit in the corners, clear of the hero. <span class="new">new</span> <b>The boss you are fighting stands bottom right at 1x</b>, smaller than the hero.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="progress">Level, XP and boss</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="x-level"><div><span class="x-num" style="font-size:var(--fs-title)">@yourhandle</span><div class="sm mute">Builder · 14 followers</div></div><span class="x-num lv">5</span></div>
+      <div class="x-bar" style="margin-top:12px"><div class="hd"><span>XP to level 6</span><b>390 / 550<span class="x-pend">+30 checking</span></b></div><div class="x-track"><i class="xp" style="width:64%"></i><i class="pend" style="width:6%"></i></div></div>
+      <div class="x-bar" style="margin-top:12px"><div class="hd"><span>Boss: Echo Wisp</span><b>14 / 25</b></div><div class="x-track"><i class="boss" style="width:56%"></i></div></div>
+      <figcaption><b>Pending XP is a gold tail marked "checking"</b> and only turns mint when the engine finds the action on X. The boss bar is real followers against the next rung, never XP.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="stats">Stats and streak</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="x-stats">
+        <div class="x-stat"><span class="x-num">REACH</span><div class="x-track"><i class="gold" style="width:31%"></i></div><b>31</b></div>
+        <div class="x-stat"><span class="x-num">CHARM</span><div class="x-track"><i class="gold" style="width:48%"></i></div><b>48</b></div>
+        <div class="x-stat"><span class="x-num">PULL</span><div class="x-track"><i class="gold" style="width:37%"></i></div><b>37</b></div>
+      </div>
+      <figcaption>v1 shows <b>three stats only</b>: REACH (median views per reply), CHARM (share of authors who reply back) and PULL (followers per 10 replies). Each is 0-99 over the last 14 days. A stat with no data shows a dash, never 0.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="today">Today: difficulty, coach and round</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="x-diff"><button aria-pressed="false">Easy</button><button aria-pressed="true">Medium</button><button aria-pressed="false">Hard</button></div>
+      <p class="x-coach" style="margin-top:8px">36 followers to go in 12 days at 1.5 per 10 replies: about 20 replies a day.</p>
+      <div class="x-bar" style="margin-top:10px"><div class="hd"><span>Replies today</span><b>23 / 50</b></div><div class="x-track"><i class="xp" style="width:46%"></i></div></div>
+      <div class="x-bar" style="margin-top:8px"><div class="hd"><span>Posts today</span><b>1 / 2</b></div><div class="x-track"><i class="gold" style="width:50%"></i></div></div>
+      <div class="row" style="margin-top:12px"><span class="btn x-go">Next round</span><span class="sm mute">Round 5 of 10</span></div>
+      <figcaption>The coach line <b>states one number the player can act on</b> (replies a day), derived from PULL and the goal. Progress counts only verified actions plus the ones checking.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="quests">Quests and drafts</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="x-quest"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">@mayabuilds · 3.1k · 22 min · 4 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">86% sure</span></div></div>
+        <p class="sm mute">Shipping my side project after the kids sleep. What do you cut first when time is short?</p>
+        <p class="x-draft">Same boat, two kids and a day job. I cut features, never the daily ship.</p>
+        <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
+      <figcaption>A reply quest shows <b>the post, the draft, the reward and the confidence</b>, and nothing else. Post age and reply count are shown because they decide whether it is worth replying.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="x-quest post"><div class="top"><span class="x-av">P</span><div><b>Original post</b><div class="xs mute">Unlocked after round 1</div></div><div class="x-reward"><span class="x-num">+20 XP</span></div></div>
+        <p class="x-draft">Day 3 of building a game that turns growing on X into an RPG. Replies earned 13 followers so far, posts earned 0.</p>
+        <div class="x-acts"><span class="btn x-go">Post on X</span><span class="btn">Skip</span></div></div>
+      <figcaption>A post quest has a <b>gold edge and no target post</b>. Drafts only use facts the player has stated.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="loot">Loot</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="col">
+        <div class="x-loot"><span class="x-chest"></span><div><b>@mayabuilds followed you</b><span class="x-conf direct">direct</span><p class="sm mute">You replied to her post about shipping after bedtime.</p></div><span class="btn primary">Claim +100</span></div>
+        <div class="x-loot"><span class="x-chest"></span><div><b>@quietbuilder followed you</b><span class="x-conf other">other</span><p class="sm mute">Found you another way.</p></div><span class="xs mute">+25 claimed</span></div>
+      </div>
+      <figcaption>Every follower is labelled <b>direct, likely or other</b> and the label is never upgraded without evidence. The reason line names the thread that earned them.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="classes">Classes</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="col">
+        <div class="x-class on"><img src="../art/px/builder_male.png" alt=""><div><h3>Builder · yours</h3><p class="sm mute">Starter. Shows the thing you made.</p></div></div>
+        <div class="x-class lock"><img src="../art/px/wizard_female.png" alt=""><div><h3>Wizard</h3><p class="sm mute">Locked. 10 authors reply to you (7/10).</p><div class="x-track" style="height:10px;margin-top:6px"><i class="gold" style="width:70%"></i></div></div></div>
+      </div>
+      <figcaption>Builder and Archer are starters (each in a male or female version); Wizard, Jester and Knight <b>show as silhouettes with their unlock and progress</b>. The unlock is always a countable action from the player's own replies.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="ladder">Boss ladder</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="col">
+        <div class="x-boss dead"><div><img src="../art/bosses/10_the_first_ten.png" alt=""><span class="x-num">10</span></div><div><b>The First Ten</b><div class="xs mute">Unlocks: mantle</div></div><span class="xs mute">Defeated</span></div>
+        <div class="x-boss now"><div><img src="../art/bosses/25_echo_wisp.png" alt=""><span class="x-num">25</span></div><div><b>Echo Wisp · fighting now</b><div class="xs mute">Unlocks: daily quests x2</div></div><span class="x-num" style="font-size:var(--fs-sm);color:var(--ink)">14/25</span></div>
+        <div class="x-boss"><div><img src="../art/bosses/500_the_creator_gate.png" alt=""><span class="x-num">500</span></div><div><b>The Creator Gate</b><div class="xs mute">Real X unlock: Creator Subscriptions</div></div><span class="xs mute">Locked</span></div>
+      </div>
+      <figcaption><span class="new">new</span> Each v1 rung has a 128x128 boss: 1x on the stage, half size in the list, and <b>a locked boss shows only its silhouette</b> so the next fight stays a reveal. v1 ladder is 10, 25, 50, 100, 250, 500. <b>Only 500 claims a real X unlock</b>; every other rung names a game unlock. Bosses below the player's starting count show "cleared before you joined" with no XP.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="share">Share card</h2>
+  <div class="spec">
+    <figure class="full surface pad">
+      <div class="x-card"><div class="x-stage"><img class="x-hero" src="../art/px/builder_male.png" alt=""></div><div class="txt"><span class="sm mute">@yourhandle · Builder</span><span class="big">Level 6</span><span>13 followers from replies this week · 2 day streak</span><span class="xs mute">XPedition, open source</span></div></div>
+      <figcaption>The card is <b>a 1200x675 image the engine renders</b> for the player to post. It shows class art, one headline number and one line of proof. Never another person's handle or words.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="overlays">Overlays and feedback</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="sheet"><div class="hd">Change today to Hard?<span class="grow"></span><span class="ib" title="Close"><svg class="i"><use href="#i-close"/></svg></span></div><div class="bd sm">Target goes from 50 to 100 replies. Your streak is safe if you reach 15.</div><div class="ft"><span class="btn">Keep Medium</span><span class="btn strong">Go Hard</span></div></div>
+      <figcaption>A sheet appears <b>only when a choice changes today's target</b>, and it states the streak consequence.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <span class="toast"><svg class="i"><use href="#i-check"/></svg>3 replies confirmed · +30 XP<span class="act">See</span></span>
+      <figcaption>A toast reports <b>verification results</b>, never encouragement.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="states">Empty, error, loading</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="empty"><b>No fresh posts right now</b><span class="sm">Next pool in 18 min. Your topics found 0 posts under 60 minutes old.</span><span class="btn">Change topics</span></div>
+      <figcaption>An empty round <b>says when more posts will come and why</b>, with one fix.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="alert"><svg class="i"><use href="#i-warn"/></svg><span class="sm">X search didn't answer. Your 4 pending replies stay "checking" and are retried in 1 hour.</span></div>
+      <figcaption>Errors <b>never drop pending XP</b>; they say what is retried and when.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col"><div class="x-quest"><div class="top"><span class="sk o"></span><div class="col grow" style="gap:6px"><span class="sk l" style="width:120px"></span><span class="sk t" style="width:70%"></span></div></div><span class="sk t" style="width:90%"></span><span class="sk t" style="width:60%"></span></div></div>
+      <figcaption>Skeletons are <b>shaped like quest cards</b> while Claude drafts the round.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="motion">Motion</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="row wrap" style="gap:24px"><span class="x-float">+10 XP</span><span class="x-lvup">Level 6</span><span class="x-chest open"></span></div>
+      <figcaption>Six animations, each tied to a verified change: <b>XP float (1s)</b> on confirm, <b>bar fill (0.6s)</b>, <b>level-up pop (0.5s, held 2s)</b>, <b>boss hit flash (0.4s)</b> when a follower lands, <b>chest open (0.5s)</b> on Claim, and the <b>checking shimmer (1.2s loop)</b> on pending XP. The hero idles with a 2s bob until 2-frame sprites exist. All show their end state under reduced motion.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="frames">Frames</h2>
+  <div class="spec">
+    <figure class="full surface pad">
+      <div class="frame phone"><div class="status"><span>9:41</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="x-stage" style="min-height:260px"><div class="x-tags"><span class="x-pill cls">Builder</span></div><div class="x-streak"><span class="x-num">2</span><small>day streak</small></div><img class="x-hero idle" src="../art/px/builder_male.png" alt="Builder"></div>
+          <div class="x-level"><div><span class="x-num" style="font-size:var(--fs-title)">@yourhandle</span><div class="sm mute">14 followers</div></div><span class="x-num lv">5</span></div>
+          <div class="x-bar"><div class="hd"><span>XP to level 6</span><b>390 / 550</b></div><div class="x-track"><i class="xp" style="width:70%"></i></div></div>
+          <div class="x-diff"><button aria-pressed="false">Easy</button><button aria-pressed="true">Medium</button><button aria-pressed="false">Hard</button></div>
+          <div class="x-bar"><div class="hd"><span>Replies today</span><b>23 / 50</b></div><div class="x-track"><i class="xp" style="width:46%"></i></div></div>
+          <span class="btn x-go">Next round</span>
+        </div>
+        <div class="tabbar"><span class="on"><svg class="i"><use href="#i-home"/></svg>Today</span><span><svg class="i"><use href="#i-list"/></svg>Quests</span><span><svg class="i"><use href="#i-download"/></svg>Loot</span><span><svg class="i"><use href="#i-user"/></svg>Hero</span></div>
+      </div>
+      <figcaption>Target frames: <b>390x844 phone first</b>, 1280x800 laptop. The hero, level, today's target and the next action fit the first phone screen.</figcaption>
+    </figure>
+  </div>
+</div>
+</body>
+</html>
