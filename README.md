@@ -39,6 +39,7 @@ Small accounts grow by replying, not by posting into the void. But finding fresh
 |---|---|
 | **Bosses** | 10, 25, 50, 100, 250 and 500 followers. Boss HP is the followers you still need. 500 is X's real Creator Subscriptions unlock. |
 | **Difficulty** | Easy: 15 replies and 1 post a day, 5 quests a round. Medium: 50 and 2, 10 a round. Hard: 100 and 3, 20 a round. |
+| **Patrons** | Posts aren't a list. Each post window (Easy 1, Medium 2, Hard 3, plus a Sunday Article) a patron drops by at a random minute for 90 minutes and offers a boon. Accept and Claude drafts that one post. Miss them and they move on. |
 | **XP** | Reply 10, original post 20, author replies back 25, new follower 25 to 100 (more when they came from your reply). Pending until verified, dropped after 24 hours. |
 | **Streaks** | Play days in a row for the 3, 7 and 30-day badges. |
 
