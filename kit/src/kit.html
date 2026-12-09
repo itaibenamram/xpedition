@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.5">
+<meta name="kit:version" content="1.6">
 <title>XPedition design kit · v1.4</title>
 <style>/*KIT_CSS*/</style>
 </head>
@@ -168,6 +168,27 @@
         <div class="x-skill lock ult"><img class="x-ic" src="../art/icons/xp.png" alt=""><div><b>Ship Log</b><p>Ultimate, once a round.</p><div class="x-track"><i class="gold" style="width:50%"></i></div></div><span class="tag">Lv 10 · PULL 40</span></div>
       </div>
       <figcaption><span class="new">new</span> A skill tree row states the skill's <b>one-line rule</b>. Locked rows are <b>dashed silhouettes with the lock and progress</b>; the ultimate has a gold edge. A stat that is not tracked yet says so instead of showing progress.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="patrons">Patrons and the quest board</h2>
+  <div class="spec">
+    <figure class="full surface pad">
+      <div class="x-icons" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/inkwell_ama_portrait.png" alt=""><b class="sm">Inkwell Ama</b><span class="xs mute">Text post</span></div><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/lumen_okk_portrait.png" alt=""><b class="sm">Lumen Okk</b><span class="xs mute">Proof image</span></div><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/twin_wren_portrait.png" alt=""><b class="sm">Twin Wren</b><span class="xs mute">Quote post</span></div><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/reel_ranger_juno_portrait.png" alt=""><b class="sm">Reel Ranger Juno</b><span class="xs mute">Video</span></div><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/old_thalor_portrait.png" alt=""><b class="sm">Old Thalor</b><span class="xs mute">Article, weekly</span></div><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/cinder_moth_portrait.png" alt=""><b class="sm">Cinder Moth</b><span class="xs mute">Repurpose a winner</span></div></div>
+      <figcaption><span class="new">new</span> Six original patrons, one per post type. <b>Portraits 128x128 and idle strips of 4 frames (128x160) in <code>art/patrons/</code></b>, from the artist, shown at 1x only. A patron <b>faces left, toward the hero</b>; the face never changes between frames, only sparkles and the floating token move.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="x-battle-wrap"><div class="x-stage battle visit" style="min-height:300px"><img class="x-hero idle" src="../art/px/builder_male.png" alt="Builder"><div class="x-patron" style="background-image:url(../art/patrons/inkwell_ama_idle.png)" role="img" aria-label="Inkwell Ama"></div><img class="x-foe" src="../art/bosses/25_echo_wisp.png" alt=""></div></div>
+      <figcaption><span class="new">new</span> A visit: the patron <b>steps onto the stage between hero and boss</b>, idling at 1x (1.2s loop, 4 steps); the boss <b>fades to 30%</b> while the patron is there.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col">
+        <div class="x-board"><div class="x-slot done"><span class="face" style="background-image:url(../art/patrons/inkwell_ama_portrait.png);background-position:-40px -14px"></span>9-12<br>posted</div><div class="x-slot now"><span class="face" style="background-image:url(../art/patrons/lumen_okk_portrait.png);background-position:-40px -14px"></span>13-16<br>84 min</div><div class="x-slot missed"><span class="face" style="background-image:url(../art/patrons/twin_wren_portrait.png);background-position:-40px -14px"></span>17-20<br>moved on</div><div class="x-slot"><span class="mystery">?</span>21-24</div></div>
+        <div class="x-quest x-visit"><div class="who"><img class="x-portrait" src="../art/patrons/lumen_okk_portrait.png" alt=""><div><b>Lumen Okk</b><span class="xs mute">the Lensmaker · proof image</span><div style="margin-top:6px"><span class="x-timer">84 min left</span></div></div></div>
+          <div class="x-moves"><span class="x-move on"><img class="x-ic" src="../art/icons/xp.png" alt="">+15 XP<span class="x-lockreq">on this image</span></span><span class="x-move"><img class="x-ic" src="../art/icons/replies.png" alt="">+2 XP<span class="x-lockreq">next 5 replies</span></span><span class="x-move"><img class="x-ic" src="../art/icons/streak.png" alt="">Shield<span class="x-lockreq">streak, 1 day</span></span></div>
+          <div class="x-acts"><span class="btn x-go">Accept</span><span class="btn">Not now</span></div></div>
+      </div>
+      <figcaption><span class="new">new</span> The <b>board</b> shows today's post windows: <b>mint posted, gold here now with minutes left, red moved on, "?" not yet</b> (who comes is a surprise). Faces are <b>1x crops</b> of the portrait, never scaled. The <b>visit card</b> leads with the 128px portrait and the timer; three <b>boons</b> use the skill buttons; Accept is the one main action.</figcaption>
     </figure>
   </div>
 

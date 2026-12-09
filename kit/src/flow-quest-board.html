@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="blueprint">
+<meta name="kit:status" content="for approval">
+<meta name="kit:version" content="1">
+<meta name="kit:epic" content="v1 loop">
+<title>Flow · Daily quest board with patrons</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>XPedition</b></a><span class="chip line">kit v1.6 · flow 3 · blueprint</span>
+  <nav><a href="#decisions">Decisions</a><a href="#data-model">Data</a><a href="#contract">Contract</a><a href="#screens">Screens</a><a href="#edges">Edge cases</a><a href="#code-hygiene">Code</a></nav>
+  <span class="grow"></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · Daily quest board with patrons</h1><span class="grow"></span><span class="chip">kit v1.6 · flow 3 · v1</span><span class="chip warn">for your approval</span></div>
+  <p class="story"><b>As a player,</b> my day has a quest board set by my difficulty. Replies come in rounds; posts never sit in a list. Instead, at a random moment inside each post window, a patron steps onto my stage, one per post type, and offers a post quest and three boons. I pick a boon and accept, Claude drafts the post in that patron's type, I post it myself on X and tap Posted. If I don't open the desk within 90 minutes, the patron moves on and the window is missed, so my posts spread across the day.</p>
+
+  <div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k">Posts are visits</div><div class="v">A patron per post type, at a random minute in each window, for 90 minutes (D-9)</div></div>
+    <div class="ops-tile"><div class="k">Windows</div><div class="v">Easy 1 · Medium 2 · Hard 3, plus Sunday's Article</div></div>
+    <div class="ops-tile"><div class="k">Fair surprise</div><div class="v">Visit times are seeded by date and handle: reloading never rerolls</div></div>
+    <div class="ops-tile"><div class="k">Claude's job</div><div class="v">One call on Accept: the post in the patron's type. Nothing before.</div></div>
+    <div class="ops-tile"><div class="k">Cost per post</div><div class="v mono">1 Claude call (~150 tokens out) · $0 data</div></div>
+  </div>
+
+  <section class="module" id="data-model">
+    <h2 class="sec-hd">Data model</h2>
+<pre class="model">
+Day | difficulty · time zone | 0,1
+*Window | start · end · post type | 1,1
+*Visit | appears · leaves · status · boon | 2,1
+Patron | name · post type · art · boons | 3,1
+Post quest | draft · quoted post · intent link | 2,2
+Pending action | kind post · posted at · boon | 3,2
+Player | handle · voice · facts | 0,2
+Day -> Window : opens 1-3
+Window -> Visit : gets one
+Visit -> Patron : from
+Visit -> Post quest : makes on Accept
+Post quest -> Pending action : makes when posted
+Player -> Post quest : briefs
+</pre>
+    <table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
+      <tr><td>Day</td><td>Difficulty, the player's time zone, today's windows</td><td>Window count from <span class="mono">DIFFICULTY.posts</span></td></tr>
+      <tr><td>Window</td><td>Start, end, post type</td><td>Spread across the day; Sunday adds the Article window from Medium up</td></tr>
+      <tr><td>Visit</td><td>Patron, appears at, leaves at, status coming, here, accepted, posted or missed, boon</td><td>Minute seeded by date, window and handle; leaves 90 minutes later</td></tr>
+      <tr><td>Patron</td><td>Name, post type, art, three boons</td><td>Lives in <span class="mono">engine/rules.mjs</span> (<span class="mono">PATRONS</span>)</td></tr>
+      <tr><td>Post quest</td><td>Draft, quoted post for a quote, intent link</td><td>Made only on Accept; stays postable the rest of the day</td></tr>
+      <tr><td>Pending action</td><td>Kind <span class="mono">post</span> (20 XP) plus the boon</td><td>Pending until the post is found on X (story 5)</td></tr>
+      <tr><td>Player</td><td>Handle, voice, facts</td><td>The handle seeds the visits; voice and facts brief the draft</td></tr>
+    </table>
+    <p class="xs mute">In code: <span class="mono">save.board</span> = <span class="mono">{ date, windows: [{ start, end, type, patron, appearsAt, leavesAt, status, boon, quest }] }</span>, in the desk database's <span class="mono">save/main</span>.</p>
+  </section>
+
+  <section class="module" id="contract">
+    <h2 class="sec-hd">Data and contract</h2>
+    <div class="grid2">
+<pre class="code">post.json  (Claude writes, one per Accept)
+{ "visit": "2026-12-09/1", "type": "text",
+  "draft": "Built a pixel RPG that turns replying on X into encounters…",
+  "confidence": 84 }
+image: + "shot": "today's build, the boss fight"
+quote: + "quote": "1866012345678901234"
+video: + "hook", "beats": [3]
+article: + "title", "outline": [5]</pre>
+<pre class="code">save.json › board  (engine writes)
+{ "date": "2026-12-09", "tz": "Asia/Jerusalem",
+  "windows": [
+    { "start": "09:00", "end": "12:00", "type": "text",
+      "patron": "inkwell-ama", "appearsAt": "10:12", "leavesAt": "11:42",
+      "status": "posted", "boon": "postXp" },
+    { "start": "13:00", "end": "16:00", "type": "quote",
+      "patron": "twin-wren", "appearsAt": "13:52", "status": "missed" } ] }</pre>
+    </div>
+  </section>
+
+  <h2 class="sec-hd" id="screens">Screens</h2>
+  <div class="steps row">
+    <section class="step" data-from="Desk › Today panel">
+      <div class="frame phone" style="height:420px"><div class="status"><span>9:05</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="x-bar"><div class="hd"><span>Replies today · Hard</span><b>12 / 100</b></div><div class="x-track"><i class="xp" style="width:12%"></i></div></div>
+          <div class="row"><b class="x-num">Posts today</b><span class="grow"></span><span class="sm mute">Hard · 3 windows</span></div>
+          <div class="x-board"><div class="x-slot "><span class="mystery">?</span>9-12</div><div class="x-slot "><span class="mystery">?</span>13-16</div><div class="x-slot "><span class="mystery">?</span>18-21</div><div class="x-slot "><span class="mystery">?</span>Sun<br>Article</div></div>
+          <p class="sm mute">A patron may appear any time in an open window and stays 90 minutes. Open the desk to meet them.</p>
+        </div>
+      </div>
+      <div class="cap"><span class="num">1</span><div>
+        <h3>The quest board</h3>
+        <p>Under the replies bar, today's post windows: Hard has three (9-12, 13-16, 18-21) plus Sunday's Article. Every slot is "?" until its patron comes: who and when is a surprise. Nothing is drafted yet, so nothing is spent.</p>
+        <div class="checks"><span class="check" data-check="Q3.1">Q3.1 windows by difficulty, plus the weekly Article from Medium up · not started</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="frame phone" style="height:760px"><div class="status"><span>10:18</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="x-battle-wrap"><div class="x-stage battle visit" style="min-height:280px"><img class="x-hero idle" src="../art/px/builder_male.png" alt="Builder"><div class="x-patron" style="background-image:url(../art/patrons/inkwell_ama_idle.png)" role="img" aria-label="patron"></div><img class="x-foe" src="../art/bosses/25_echo_wisp.png" alt=""></div></div>
+          <div class="x-board"><div class="x-slot now"><span class="face" style="background-image:url(../art/patrons/inkwell_ama_portrait.png);background-position:-40px -14px"></span>84 min</div><div class="x-slot "><span class="mystery">?</span>13-16</div><div class="x-slot "><span class="mystery">?</span>18-21</div><div class="x-slot "><span class="mystery">?</span>Sun</div></div>
+          <div class="x-quest x-visit"><div class="who"><img class="x-portrait" src="../art/patrons/inkwell_ama_portrait.png" alt=""><div><b>Inkwell Ama</b><span class="xs mute">the Scribe · text post</span><div style="margin-top:6px"><span class="x-timer">84 min left</span></div></div></div>
+            
+            <div class="x-acts"><span class="btn x-go">Meet her</span></div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">2</span><div>
+        <h3>A patron appears</h3>
+        <p>At 10:12, a seeded minute inside 9-12, Inkwell Ama steps onto the stage between hero and boss, idling and facing the hero; the boss fades. Her slot turns gold with the minutes left, and the visit card leads with her portrait and offer: a text post.</p>
+        <div class="checks"><span class="check" data-check="Q3.2">Q3.2 random minute, same on every reload; one visit per window · not started</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="frame phone" style="height:520px"><div class="status"><span>10:19</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="x-quest x-visit"><div class="who"><img class="x-portrait" src="../art/patrons/inkwell_ama_portrait.png" alt=""><div><b>Inkwell Ama</b><span class="xs mute">the Scribe · text post</span><div style="margin-top:6px"><span class="x-timer">83 min left</span></div></div></div>
+            <div class="x-moves"><span class="x-move on"><img class="x-ic" src="../art/icons/xp.png" alt="">+10 XP<span class="x-lockreq">on this post</span></span><span class="x-move"><img class="x-ic" src="../art/icons/replies.png" alt="">+2 XP<span class="x-lockreq">next 5 replies</span></span><span class="x-move"><img class="x-ic" src="../art/icons/streak.png" alt="">Shield<span class="x-lockreq">streak, 1 day</span></span></div>
+            <p class="sm">"Tell them what you shipped today, in your own words."</p>
+            <div class="x-acts"><span class="btn x-go">Accept</span><span class="btn">Not now</span></div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">3</span><div>
+        <h3>Pick a boon, Accept</h3>
+        <p>Three boons, pick one: XP on this post, +2 XP on the next 5 replies, or a 1-day streak shield. Accept is the only moment Claude is called: one call drafts Ama's text post from your voice and facts.</p>
+        <div class="checks"><span class="check" data-check="Q3.4">Q3.4 no Claude call before Accept; exactly one on Accept · not started</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="frame phone" style="height:600px"><div class="status"><span>10:26</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="x-quest x-visit"><div class="who"><img class="x-portrait" src="../art/patrons/inkwell_ama_portrait.png" alt=""><div><b>Inkwell Ama</b><span class="xs mute">the Scribe · text post</span><div style="margin-top:6px"><span class="x-timer">+10 XP boon</span></div></div></div>
+            
+            <p class="x-draft">Built a pixel RPG that turns replying on X into encounters. Today posts got their own characters: patrons who show up at random and offer you a boon.</p>
+            <div class="x-acts"><span class="btn x-go">Post on X</span><span class="btn">Posted</span></div></div>
+          <div class="row"><span class="grow"></span><span class="x-float">+30 XP</span></div>
+          <div class="x-board"><div class="x-slot done"><span class="face" style="background-image:url(../art/patrons/inkwell_ama_portrait.png);background-position:-40px -14px"></span>posted</div><div class="x-slot "><span class="mystery">?</span>13-16</div><div class="x-slot "><span class="mystery">?</span>18-21</div><div class="x-slot "><span class="mystery">?</span>Sun</div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">4</span><div>
+        <h3>Post on X, Posted</h3>
+        <p>The draft opens like a reply draft; Post on X fills X's composer, the player edits and posts there. Back on the desk, Posted: Ama bows out, "+30 XP checking" (20 for the post, +10 boon) floats up, and her slot turns mint.</p>
+        <div class="checks"><span class="check" data-check="Q3.5">Q3.5 pending post XP plus the chosen boon, one boon per visit · not started</span><span class="check" data-check="Q3.6">Q3.6 Post on X is an intent link; nothing posts for the player · not started</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="frame phone" style="height:420px"><div class="status"><span>15:31</span><span>XPedition</span></div>
+        <div class="phone-body">
+<div class="x-board"><div class="x-slot done"><span class="face" style="background-image:url(../art/patrons/inkwell_ama_portrait.png);background-position:-40px -14px"></span>posted</div><div class="x-slot missed"><span class="face" style="background-image:url(../art/patrons/twin_wren_portrait.png);background-position:-40px -14px"></span>moved on</div><div class="x-slot "><span class="mystery">?</span>18-21</div><div class="x-slot "><span class="mystery">?</span>Sun</div></div>
+          <div class="x-quest"><div class="row"><span class="x-av">W</span><div><b>Twin Wren moved on</b><div class="xs mute">Came 13:52, left 15:22</div></div></div><p class="sm mute">Next window 18:00-21:00. A patron may appear.</p></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">5</span><div>
+        <h3>Moved on</h3>
+        <p>The desk was closed from 13:40 to 15:30. Twin Wren came at 13:52 and left at 15:22, so the slot is red, "moved on", and nothing in it can be accepted. The card names the next window. No other cost: the streak counts replies only.</p>
+        <div class="checks"><span class="check" data-check="Q3.3">Q3.3 90 minutes, then moved on; nothing can be claimed · not started</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="frame phone" style="height:1000px"><div class="status"><span>Sun 11:00</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="x-quest x-visit"><div class="who"><img class="x-portrait" src="../art/patrons/lumen_okk_portrait.png" alt=""><div><b>Lumen Okk</b><span class="xs mute">Proof image</span><p class="sm" style="margin:6px 0 0">A caption plus what to screenshot (a shot of today's build)</p></div></div></div>
+          <div class="x-quest x-visit"><div class="who"><img class="x-portrait" src="../art/patrons/twin_wren_portrait.png" alt=""><div><b>Twin Wren</b><span class="xs mute">Quote post</span><p class="sm" style="margin:6px 0 0">Picks one post from your reply pool to quote, plus your take</p></div></div></div>
+          <div class="x-quest x-visit"><div class="who"><img class="x-portrait" src="../art/patrons/reel_ranger_juno_portrait.png" alt=""><div><b>Reel Ranger Juno</b><span class="xs mute">Video (Hard)</span><p class="sm" style="margin:6px 0 0">A hook, 3 beats under 30 seconds, and the caption</p></div></div></div>
+          <div class="x-quest x-visit"><div class="who"><img class="x-portrait" src="../art/patrons/old_thalor_portrait.png" alt=""><div><b>Old Thalor</b><span class="xs mute">Article, Sundays</span><p class="sm" style="margin:6px 0 0">A title and a 5-point outline for an X Article</p></div></div></div>
+          <div class="x-quest x-visit"><div class="who"><img class="x-portrait" src="../art/patrons/cinder_moth_portrait.png" alt="" style="filter:brightness(0);opacity:.45"><div><b>Cinder Moth</b><span class="xs mute">Repurpose a winner · locked</span><p class="sm" style="margin:6px 0 0">Turns your best verified reply of the week into a post. Unlocks when replies are checked on X.</p></div></div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">6</span><div>
+        <h3>The other patrons</h3>
+        <p>Each patron drafts its own post type in the same single call. Twin Wren's quote carries the quoted post's link in the intent; image and video posts open the composer with the text and the player attaches the media. Cinder Moth stays a silhouette until replies are verified (story 5).</p>
+        <div class="checks"><span class="check" data-check="Q3.6">Q3.6 a quote carries the quoted link; media is attached by the player · not started</span><span class="check" data-check="Q3.7">Q3.7 Cinder Moth locked until verification, and says so · not started</span></div>
+      </div></div>
+    </section>
+  </div>
+
+  <section class="module" id="edges">
+    <h2 class="sec-hd">Edge cases</h2>
+    <table class="tbl"><tr><th>When</th><th>What happens</th></tr>
+      <tr><td>The desk stays closed all window</td><td>The slot turns red, "moved on"; no other cost</td></tr>
+      <tr><td>Accept at minute 89</td><td>The visit is claimed; the draft stays postable for the rest of the day</td></tr>
+      <tr><td>Reload or another device</td><td>Same visit minute (seeded), same patron</td></tr>
+      <tr><td>Difficulty changes mid-day</td><td>Windows already passed stay; the rest follow the new count</td></tr>
+      <tr><td>Posted tapped twice</td><td>Counts once (<span class="mono">claim</span> ignores a known id)</td></tr>
+      <tr><td>Next-5-replies boon with no replies today</td><td>It waits for the next 5 Posted replies, then ends</td></tr>
+    </table>
+  </section>
+
+  <section class="module" id="code-hygiene">
+    <h2 class="sec-hd">Code hygiene</h2>
+    <p>Follows <span class="mono">CLAUDE.md</span>: every number in <span class="mono">engine/rules.mjs</span>, <span class="mono">engine/</span> pure and tested, posting stays manual.</p>
+<pre class="code">engine/rules.mjs        changed  PATRONS (type, art, boons), BOARD (window hours, visit 90 min, Article day)
+engine/board.mjs        NEW      pure: windows(day, difficulty), seeded visits, state at a time, boon effects
+engine/post-brief.mjs   NEW      pure: the one-patron brief (voice, facts, type rule; 3 pool posts for a quote)
+engine/score.mjs        changed  post claims carry a boon; next-replies boon adds to questReply claims
+desk/round.js           changed  Accept: one sample call with the post brief; Posted writes the save
+desk/index.html         changed  board slots, patron on the stage, visit card, boons, post draft card
+tools/build-desk.mjs    changed  copies art/patrons
+art/patrons/*.png       NEW      6 portraits 128x128 + idle strips 512x160, from the artist</pre>
+    <p class="sm mute">Migration: new key <span class="mono">save.board</span> only; a save without it starts today's board. Tests: one per check, named for it (<span class="mono">board.test.mjs › Q3.1 …</span>).</p>
+  </section>
+
+  <h2 class="sec-hd">What this flow needs</h2>
+  <table class="needs">
+    <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+    <tr><td class="mono">Q3.1, Q3.2, Q3.3</td><td>Windows by difficulty, seeded visits, moved on after 90 minutes</td><td><span class="chip">not started</span></td></tr>
+    <tr><td class="mono">Q3.4, Q3.5, Q3.6</td><td>One call on Accept, pending post XP and boon, intent links</td><td><span class="chip">not started</span></td></tr>
+    <tr><td class="mono">Q3.7</td><td>Cinder Moth locked until verification</td><td><span class="chip">not started</span></td></tr>
+  </table>
+
+  <section id="decided">
+    <h2 class="sec-hd">Decided</h2>
+    <ol class="decided">
+      <li><b>D-9</b> Post types become quest types in their own story after play-a-round; posts are random encounters with original patrons (Itai, 16:54).</li>
+    </ol>
+  </section>
+
+  <section id="open">
+    <h2 class="sec-hd">Open for you</h2>
+    <ol class="open-q">
+      <li>Approve this flow, or mark changes on it.</li>
+      <li>Window hours: Easy 12-15; Medium 10-13 and 17-20; Hard 9-12, 13-16, 18-21 (your local time). Fine? Proposed: yes.</li>
+      <li>Should the player see who is coming next? Proposed: no, "?" until the patron appears.</li>
+      <li>Boons: one shared set (XP on this post, +2 XP on the next 5 replies, a 1-day streak shield) in v1; each patron's unique boons later, once verification ships. Fine? Proposed: yes.</li>
+      <li>A missed visit costs nothing but the slot. Proposed: yes.</li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>
