@@ -143,6 +143,28 @@ nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px
 .q.fin .said{margin:0;color:var(--mut);font-size:14px;border-left:2px solid var(--line);padding-left:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fin-acts{display:flex;gap:16px;justify-content:flex-end;font-size:14px}.fin-acts a{color:var(--mut)}
 .link{background:none;border:0;padding:4px 0;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:32px}
+/* Stage art: one stage per boss, 3 layers of 320x160, tiled sideways, 3x on desktop and 2x on phones. Ground line y=136 (24 native px from the bottom). */
+.stage{--px:3;height:calc(160px*var(--px));min-height:0!important}
+.layer{position:absolute;inset:0;background-repeat:repeat-x;background-position:center bottom;background-size:calc(320px*var(--px)) calc(160px*var(--px));image-rendering:pixelated}
+.stage.art .bgs{display:none}.stage.art{background:#000}
+.stage .hero{bottom:calc(24px*var(--px) - 8px)}.stage .foe{bottom:calc(18px*var(--px))}
+@media(max-width:760px){.stage{--px:2}.stage .tag,#heroPlate{display:none}.stage .streak{top:10px!important;bottom:auto}}  /* phones: the hero fills the left; name and class show in the sheet below */
+/* Feet on the ground line: each sprite's empty rows below its feet (measured) are pushed under the line. Pixel shadows sit on the line. */
+.stage .hero{bottom:calc(24px*var(--px) - 12px)}
+.stage .foe{bottom:calc((24 - var(--pad,8) + var(--hover,0)) * var(--px) * 1px)}
+.shadow-box{position:absolute;bottom:calc(21.5px*var(--px));height:calc(5px*var(--px));z-index:0;pointer-events:none}
+#heroShadow{left:24%;width:192px;transform:translateX(-50%)}
+.shadow-box i{position:absolute;top:0;bottom:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 4' shape-rendering='crispEdges' preserveAspectRatio='none'%3E%3Cpath fill='%23140c2a' fill-opacity='.5' d='M4 0h8v1H4zM1 1h14v2H1zM4 3h8v1H4z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+#heroShadow i{left:54px;width:96px}
+.foe-pos{right:6%;width:384px}
+@media(max-width:760px){#heroShadow{left:30%}.foe-pos{right:-56px;width:256px}}
+/* Animations: artist strips of 4 frames (heroes 192x256 at 1x, bosses 128x128 at the stage scale), played with steps, never smoothed. */
+.anim-hero{width:192px;height:256px;background:no-repeat 0 0/768px 256px;image-rendering:pixelated;animation:f4h .8s steps(4,jump-none) infinite}
+.anim-boss{--fw:calc(128px*var(--px));height:var(--fw)!important;background:no-repeat 0 0/calc(4*var(--fw)) var(--fw);image-rendering:pixelated;animation:f4b 1s steps(4,jump-none) infinite!important}
+.anim-hero.once{animation:f4h .5s steps(4,jump-none) 1 forwards}.anim-boss.once{animation:f4b .6s steps(4,jump-none) 1 forwards!important}
+.anim-hero.hold{animation:f4h .9s steps(4,jump-none) 1 forwards}.anim-boss.hold{animation:f4b 1.2s steps(4,jump-none) 1 forwards!important}
+@keyframes f4h{to{background-position-x:-576px}}@keyframes f4b{to{background-position-x:calc(-3*var(--fw))}}
+.hero img{transform:none}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -152,10 +174,12 @@ nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px
   <div class="sheet">
     <div class="stage" id="stageBox">
       <svg class="bgs" id="bgs" aria-hidden="true"></svg>
+      <div class="layer" id="lfar"></div><div class="layer" id="lmid"></div><div class="layer" id="lground"></div>
       <div class="tag"><span class="pill cl" id="clsPill"></span><span class="pill" id="tierPill"></span></div>
       <div class="streak"><span class="num" id="streak"></span><small>day streak</small></div>
       <div class="hero" id="hero" role="img" aria-label="Your character"></div>
-      <img class="foe" id="foe" alt="">
+      <div class="shadow-box" id="heroShadow" aria-hidden="true"><i></i></div><div class="shadow-box foe-pos" id="foeShadow" aria-hidden="true"><i></i></div>
+      <div class="foe foe-pos anim-boss" id="foe" role="img" aria-label=""></div>
       <div class="plate" id="heroPlate"><b id="heroName"></b><small id="heroLv"></small></div>
       <div class="plate" id="bossPlate"><b id="bossPlateName"></b><small id="bossHpTxt"></small><div class="tr"><i id="bossHp" style="--c:var(--boss)"></i></div></div>
     </div>
@@ -187,6 +211,8 @@ const CLASSES=[
  {id:'jester',name:'Jester',col:'#ff5a6e',unlock:'One reply with 20+ likes',have:12,need:20,style:'Funny, relatable, a bit self-roasting.',move:'Out-like the post\'s median reply'},
  {id:'duelist',name:'Knight',col:'#4cc3ff',unlock:'5 replies that drew a counter-reply',have:2,need:5,style:'Picks a side on polls and debates, no hedging.',move:'Take a side and get a counter-reply'}];
 const BOSSES=[[10,'The First Ten','Guild invites'],[25,'Echo Wisp','Daily quests x2'],[50,'Half Hundred','Goal coach'],[100,'Hundred Club Golem','Original-post quests'],[250,'The Mute Wall','Rival matches'],[500,'The Creator Gate','Real X unlock: Creator Subscriptions'],[1000,'The Thousand','Mentor badge'],[2500,'Signal Tower','Prestige gear'],[5000,'The Algorithm','Legend title'],[10000,'Blue Dragon','Prestige: the ladder restarts at x2']];
+/* Measured from the art: empty rows under the feet, and the feet's span (x from, x to) in the 128px frame. Echo Wisp floats. */
+const BOSS_FOOT={10:[5,13,114],25:[11,54,101],50:[5,30,102],100:[5,35,101],250:[5,28,94],500:[5,36,84]};
 const BOSS_ART={10:'10_the_first_ten',25:'25_echo_wisp',50:'50_half_hundred',100:'100_hundred_club_golem',250:'250_the_mute_wall',500:'500_the_creator_gate'};
 const bossImg=n=>BOSS_ART[n]?`../art/bosses/${BOSS_ART[n]}.png`:'';
 const GEAR=[[3,'Mantle','lv','mantle'],[6,'Banner','lv','banner'],[10,'Badge','f','badge'],[50,'Golden aura','f','aura']];
@@ -250,11 +276,11 @@ function sky(){const s=$('bgs'),W=s.clientWidth||400,H=s.clientHeight||360,u=4;l
  s.innerHTML=o}
 function sheet(){const c=cls(),lv=lvOf(S.xp),nx=xpFor(lv+1),cur=lv===1?0:xpFor(lv);
  document.documentElement.style.setProperty('--cls',c.col);
- $('hero').innerHTML=sprite(c.id,lv,S.followers,heroScale());$('clsPill').textContent=c.name;
+ {const k=heroStrip('idle');if($('hero').dataset.k!==k){$('hero').dataset.k=k;$('hero').innerHTML=heroAnim()}}$('clsPill').textContent=c.name;
  const tier=1+GEAR.filter(g=>g[2]==='lv'?lv>=g[0]:S.followers>=g[0]).length;$('tierPill').textContent='Tier '+tier;
  $('streak').innerHTML=`${icon('streak')} ${S.streak}`;$('handle').textContent=S.handle;$('title').innerHTML=`<span class="ico-row">${icon('followers','s')}${S.followers} followers</span>`;
  $('lv').textContent=lv;$('nlv').textContent=lv+1;$('xpTxt').innerHTML=`${S.xp-cur} / ${nx-cur}${S.pending?`<span class="pend">+${S.pending} checking</span>`:''}`;$('xpBar').style.width=Math.max(0,Math.min(100,(S.xp-cur)/(nx-cur)*100))+'%';
- const b=BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);$('bossName').textContent=b[1];$('bossTxt').textContent=`${S.followers} / ${b[0]}`;$('bossBar').style.width=Math.min(100,S.followers/b[0]*100)+'%';{const f=$('foe'),src=bossImg(b[0]);f.hidden=!src;if(src){f.src=src;f.alt=b[1]}const prev=(BOSSES[BOSSES.indexOf(b)-1]?.[0])??0,hp=Math.max(0,b[0]-S.followers);$('bossPlateName').textContent=b[1];$('bossHpTxt').innerHTML=`${icon('hp','s')} ${hp}`;$('bossHp').style.width=Math.min(100,hp/(b[0]-prev)*100)+'%';$('heroName').textContent=S.handle;$('heroLv').textContent='Lv '+lv}
+ const b=BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);$('bossName').textContent=b[1];$('bossTxt').textContent=`${S.followers} / ${b[0]}`;$('bossBar').style.width=Math.min(100,S.followers/b[0]*100)+'%';{const f=$('foe'),src=bossImg(b[0]);f.hidden=!src;if(src&&!f.dataset.busy){f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;f.className='foe foe-pos anim-boss';f.setAttribute('aria-label',b[1])}const prev=(BOSSES[BOSSES.indexOf(b)-1]?.[0])??0,hp=Math.max(0,b[0]-S.followers);$('bossPlateName').textContent=b[1];stageArt(b[0]);{const ft=BOSS_FOOT[b[0]],f=$('foe'),sh=$('foeShadow');sh.hidden=!ft;if(ft){f.style.setProperty('--pad',ft[0]);f.style.setProperty('--hover',ft[3]||0);const i=sh.firstChild;i.style.left=(ft[1]-4)/1.28+'%';i.style.width=(ft[2]-ft[1]+8)/1.28+'%'}}$('bossHpTxt').innerHTML=`${icon('hp','s')} ${hp}`;$('bossHp').style.width=Math.min(100,hp/(b[0]-prev)*100)+'%';$('heroName').textContent=S.handle;$('heroLv').textContent='Lv '+lv}
  $('gear').innerHTML=GEAR.map(g=>{const got=g[2]==='lv'?lv>=g[0]:S.followers>=g[0];return `<span class="bd ${got?'got':''}" title="${g[1]}: ${g[2]==='lv'?'reach level '+g[0]:g[0]+' followers'}">${icon(g[3],'l')}${got?g[1]:(g[2]==='lv'?'Lv '+g[0]:g[0]+' fol.')}</span>`}).join('');
  $('statsBox').hidden=!S.stats;if(!S.stats)return;$('stats').innerHTML=Object.entries(S.stats).map(([k,v])=>`<div class="st" title="${SD[k]}"><span>${k}</span><div class="tr"><i style="width:${v}%;--c:${k==='GRIT'?'var(--gold)':'var(--cls)'}"></i></div><b>${v}</b></div>`).join('')}
 const CH='<svg class="chest" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="4" width="10" height="7" fill="#9a6b3f"/><rect x="1" y="3" width="10" height="3" fill="#b5824f"/><rect x="1" y="6" width="10" height="1" fill="#1a1226"/><rect x="5" y="5" width="2" height="3" fill="#ffd23f"/></svg>';
@@ -294,6 +320,19 @@ function today(){const D=DIFF[S.diff],T=S.today,need=S.goal.n-S.followers,perDay
  <div><div class="bar" style="margin:0"><div class="bh"><span class="ico-row">${icon('replies','s')}Replies today · ${D.n}</span><b>${T.replies} / ${D.r}</b></div><div class="tr"><i style="width:${Math.min(100,T.replies/D.r*100)}%;--c:var(--xp)"></i></div></div><div class="bar"><div class="bh"><span class="ico-row">${icon('posts','s')}Posts today</span><b>${T.posts} / ${D.p}</b></div><div class="tr"><i style="width:${Math.min(100,T.posts/D.p*100)}%;--c:var(--gold)"></i></div></div></div>
  <div style="text-align:center"><button class="btn pri" data-round="1">Next round</button><div class="meta" style="margin-top:6px">${T.round?`Round ${T.round} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} quests</div></div>`}
 function settings(open){const el=$('settings');el.hidden=!open;if(!open)return;el.innerHTML=`<div class="setbox" role="dialog" aria-modal="true" aria-label="Settings"><h2>${icon('settings')}Settings</h2><b>Daily difficulty</b><div class="seg" role="group" aria-label="Daily difficulty" style="margin-top:8px">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('')}</div><p>${icon('replies','s')} ${DIFF[S.diff].r} replies and ${icon('posts','s')} ${DIFF[S.diff].p} posts a day, ${DIFF[S.diff].size} quests a round.</p><button class="btn pri" data-set="0" style="width:100%">Done</button></div>`}
+function stageArt(n){const has=!!BOSS_ART[n];$('stageBox').classList.toggle('art',has);for(const l of ['far','mid','ground'])$('l'+l).style.backgroundImage=has?`url(../art/stages/stage_${n}_${l}.png)`:''}
+const ANIM_CLS={builder:'builder',scout:'archer',sage:'wizard',jester:'jester',duelist:'knight'};
+const heroStrip=k=>`../art/anim/${ANIM_CLS[cls().id]||'builder'}/${S.look||'male'}/${k}.png`;
+function heroAnim(){return `<div class="anim-hero" id="heroSpr" style="background-image:url(${heroStrip('idle')})"></div>`}
+/* Play one strip once, then return to idle (or hold the last frame). */
+function play(el,url,idle,mode='once'){if(!el)return Promise.resolve();return new Promise(res=>{el.dataset.busy='1';const base=el.className.replace(/ (once|hold)/g,'');el.className=base;void el.offsetWidth;el.style.backgroundImage=`url(${url})`;el.className=base+' '+mode;
+ el.addEventListener('animationend',()=>{if(mode==='once'){el.className=base;el.style.backgroundImage=`url(${idle})`}delete el.dataset.busy;res()},{once:true})})}
+const heroDo=k=>play($('heroSpr'),heroStrip(k),heroStrip('idle'),k==='victory'?'hold':'once');
+const bossDo=k=>{const f=$('foe'),a=f.dataset.art;return a?play(f,`../art/anim/bosses/${a}_${k}.png`,`../art/anim/bosses/${a}_idle.png`,k==='defeat'?'hold':'once'):Promise.resolve()};
+/* Since your last visit: each new follower is a hit on the boss; crossing a milestone defeats it. */
+async function awayReport(prev){if(prev==null||S.followers<=prev)return;const gained=S.followers-prev,b=BOSSES.find(x=>x[0]>prev);fx($('foe'),`+${gained} follower${gained>1?'s':''}`);
+ await heroDo('attack');await bossDo('hit');if(b&&S.followers>=b[0]){await bossDo('defeat');await heroDo('victory');setTimeout(()=>{delete $('foe').dataset.busy;render()},1200)}}
+window.xpAway=awayReport;
 function coachLive(){const b=BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);return `Next boss: ${b[1]} at ${b[0]} followers. ${b[0]-S.followers} to go.`}
 function render(){sheet();today();tabs();panel()}
 function fx(el,txt){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx';f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
@@ -303,7 +342,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-set],[data
  if(t.dataset.set){settings(t.dataset.set==='1');return}
  if(t.dataset.t){tab=t.dataset.t}
  else if(t.dataset.ask){S.asked[t.dataset.ask]=1}
- else if(t.dataset.posted){const q=S.quests.find(x=>x.id===t.dataset.posted);S.done[q.id]='posted';S.pending+=q.xp;if(q.post===true)S.today.posts++;else S.today.replies++;tap(q.id,'posted')}
+ else if(t.dataset.posted){const q=S.quests.find(x=>x.id===t.dataset.posted);S.done[q.id]='posted';S.pending+=q.xp;setTimeout(()=>heroDo('attack'),50);if(q.post===true)S.today.posts++;else S.today.replies++;tap(q.id,'posted')}
  else if(t.dataset.diff){S.diff=t.dataset.diff;settings(true)}
  else if(t.dataset.round){tab='quests';if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render()}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';$('today').insertAdjacentHTML('beforeend',`<p class="why">Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</p>`)});return}S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={}}
  else if(t.dataset.skip){S.done[t.dataset.skip]='skipped';tap(t.dataset.skip,'skipped')}
@@ -323,7 +362,7 @@ function live(player,save){const day=new Date().toISOString().slice(0,10),rounds
   log:(player.learnings??[]).map(t=>['Voice',t]),today:{round:todays.at(-1)?.n??0,replies:todays.flatMap(r=>r.quests).filter(q=>q.status==='posted').length,posts:0}});
  CLASSES.forEach(c=>{if(!c.starter)c.have=0});$('sampleNote').hidden=true}
 window.xpShow=show;
-function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.guild)S.guild=START.guild;if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;sky();render();const ro=new ResizeObserver(()=>{sky();$('hero').innerHTML=sprite(cls().id,lvOf(S.xp),S.followers,heroScale())});ro.observe($('stageBox'))}
+function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.guild)S.guild=START.guild;if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;sky();render();const ro=new ResizeObserver(()=>{sky()});ro.observe($('stageBox'))}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
@@ -335,7 +374,16 @@ const live = await connect();
 if (live.db) {
   if (live.mcp && live.sample) window.xpLive = { next: () => nextRound(live), tap: (id, status) => tap(live.db, id, status) };
   const [save, player] = await Promise.all([loadSave(live.db), loadPlayer(live.db)]);
-  if (player.handle) window.xpShow(save, player);
+  if (player.handle) {
+    window.xpShow(save, player);
+    // The follower count you last saw lives in this browser; the first visit only records it.
+    let seen = null;
+    try {
+      seen = localStorage.getItem('xp.seenFollowers');
+      localStorage.setItem('xp.seenFollowers', String(player.followerCount ?? 0));
+    } catch {}
+    window.xpAway(seen == null ? null : Number(seen));
+  }
 }
 </script>
 </body></html>
