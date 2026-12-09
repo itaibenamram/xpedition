@@ -196,7 +196,11 @@ export function settle(save, postId, status, at = new Date(), move = 0) {
     fresh: (save.fresh ?? 0) + (hit.fresh ? 1 : 0),
     days: [...new Set([...(save.days ?? []), today])].slice(-30),
   };
-  return claim(counted, { id: postId, kind: 'questReply', at: at.toISOString(), bonus: hit.bonus });
+  // A patron's next-replies boon adds to each Posted reply while it lasts (flow 3).
+  const boost = save.boost?.left ? save.boost : null;
+  if (boost) counted.boost = boost.left > 1 ? { ...boost, left: boost.left - 1 } : undefined;
+  const bonus = hit.bonus + (boost ? boost.xp : 0);
+  return claim(counted, { id: postId, kind: 'questReply', at: at.toISOString(), bonus });
 }
 
 /** Keep the save under the database's document cap: the latest rounds and pending actions only. */
