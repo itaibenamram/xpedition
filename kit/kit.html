@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.3">
-<title>XPedition design kit · v1.3</title>
+<meta name="kit:version" content="1.5">
+<title>XPedition design kit · v1.4</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -402,10 +402,10 @@ figcaption b { color: var(--ink); }
 .x-ic { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; }
 .x-ic.s { width: 16px; height: 16px; } .x-ic.l { width: 48px; height: 48px; }
 .x-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
-.x-icons span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-sm, 13px); color: var(--mut); }
+.x-icons span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-sm, 13px); color: var(--mute); }
 .x-icons .x-ic { width: 48px; height: 48px; }
 .x-badges { display: flex; gap: 10px; margin-top: 12px; }
-.x-badges span { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; font-size: 12px; color: var(--mut); border: 1px dashed var(--line); border-radius: var(--r-sm, 6px); padding: 4px 0; }
+.x-badges span { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; font-size: 12px; color: var(--mute); border: 1px dashed var(--line); border-radius: var(--r-sm, 6px); padding: 4px 0; }
 .x-badges span.got { color: var(--gold); border: 1px solid var(--gold); }
 .x-badges span:not(.got) img { filter: brightness(0); opacity: .45; }
 .x-gear { width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--r-md, 6px); border: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line2); background: var(--pn); }
@@ -416,9 +416,57 @@ figcaption b { color: var(--ink); }
 .x-stage.battle .x-streak { top: auto; bottom: 10px; left: 12px; right: auto; }
 .x-plate { position: absolute; top: 48px; z-index: 2; min-width: 160px; padding: 6px 10px; border-radius: var(--r-md, 6px); background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line2); }
 .x-plate.me { left: 12px; } .x-plate.foe { right: 12px; top: 12px; }
-.x-plate small { margin-left: 6px; color: var(--mut); } .x-plate .x-track { margin-top: 4px; height: 10px; }
+.x-plate small { margin-left: 6px; color: var(--mute); } .x-plate .x-track { margin-top: 4px; height: 10px; }
 .x-battle-wrap { container-type: inline-size; }
 @container (max-width: 600px) { .x-stage.battle .x-foe { width: 256px; height: 256px; right: -56px; } .x-stage.battle .x-hero { left: 30%; } }
+/* Moves, combo and round chest (kit 1.4) */
+.x-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.x-move { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 6px; min-height: var(--tap, 44px); border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); box-shadow: inset 0 1px 0 var(--line2); font: 400 16px var(--font-display); color: var(--ink); }
+.x-move.on { border-color: var(--xp); box-shadow: inset 0 0 0 1px var(--xp); }
+.x-move.cls { border-color: var(--acc); }
+.x-move .x-bonus { position: absolute; top: -9px; right: -4px; padding: 0 4px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 14px var(--font-display); line-height: 16px; }
+.x-combo { display: inline-flex; align-items: center; gap: 4px; font: 400 24px var(--font-display); color: var(--warn); line-height: 1; }
+.x-combo small { font-size: 14px; color: var(--mute); }
+.x-roundchest { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 16px; background: var(--panel); border: 1px solid var(--acc); border-radius: var(--r-lg); box-shadow: inset 0 1px 0 var(--line2); }
+.x-roundchest .x-ic { width: 64px; height: 64px; }
+.x-roundchest .x-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.x-roundchest .x-stats span { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--mute); }
+.x-roundchest .x-stats b { font: 400 22px var(--font-display); color: var(--ink); }
+/* Phone steps side by side: captions and check chips wrap inside their step (they overflowed into the next step) */
+.steps.row .step { width: min-content; }
+.steps.row .cap > div { min-width: 0; }
+.steps.row .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
+/* Skill slots and skill tree (kit 1.4) */
+.x-move.lock { color: var(--mute); border-style: dashed; background: transparent; box-shadow: none; }
+.x-move.lock img { filter: brightness(0); opacity: .45; }
+.x-move .x-lockreq { font: 400 12px var(--font); color: var(--mute); }
+.x-move .x-pip { position: absolute; top: 4px; left: 4px; width: 6px; height: 6px; background: var(--acc); box-shadow: 0 0 0 1px var(--acc-ink); }
+.x-moves.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.x-tree { display: grid; gap: 8px; }
+.x-skill { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); }
+.x-skill b { font: 400 18px var(--font-display); }
+.x-skill p { font-size: 12px; color: var(--mute); margin: 0; }
+.x-skill .tag { font: 400 14px var(--font-display); color: var(--acc); }
+.x-skill.lock { border-style: dashed; background: transparent; color: var(--mute); }
+.x-skill.lock img { filter: brightness(0); opacity: .45; }
+.x-skill.ult { border-color: var(--acc); }
+.x-skill .x-track { height: 6px; margin-top: 4px; }
+/* One encounter at a time (kit 1.5): centred skill names, round pips, a single lighter card that slides in */
+.x-move { justify-content: center; text-align: center; line-height: 1.1; }
+.x-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.x-pips i { width: 10px; height: 10px; border-radius: var(--r-sm); background: var(--track); border: 1px solid var(--track-edge); }
+.x-pips i.done { background: var(--xp); } .x-pips i.skip { background: var(--line); } .x-pips i.now { background: var(--acc); }
+.x-enc { width: 100%; max-width: 560px; margin-inline: auto; animation: x-enc-in .25s ease-out; }
+@keyframes x-enc-in { from { transform: translateX(24px); opacity: 0; } }
+/* Encounter navigation (kit 1.5): arrows beside the card on wide screens, swipe on phones. Skipped pips are red; the shown encounter gets a ring. */
+.x-pips i.skip { background: var(--bad); } .x-pips i.at { outline: 2px solid var(--ink); outline-offset: 1px; }
+.x-pips i { width: 12px; height: 12px; }
+.x-encnav { display: grid; grid-template-columns: var(--tap, 44px) minmax(0, 560px) var(--tap, 44px); justify-content: center; gap: 8px; align-items: center; }
+.x-arrow { width: var(--tap, 44px); height: var(--tap, 44px); display: grid; place-items: center; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--panel); box-shadow: inset 0 1px 0 var(--line2); color: var(--ink); font: 400 28px var(--font-display); line-height: 1; cursor: pointer; }
+.x-arrow:disabled { opacity: .35; cursor: default; }
+.x-encnav > :nth-child(2) { touch-action: pan-y; }
+.x-enc.back { animation-name: x-enc-back; } @keyframes x-enc-back { from { transform: translateX(-24px); opacity: 0; } }
+@media (max-width: 600px) { .x-encnav { grid-template-columns: minmax(0, 1fr); } .x-encnav .x-arrow { display: none; } }
 </style>
 </head>
 <body>
@@ -464,12 +512,12 @@ figcaption b { color: var(--ink); }
 <metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmNGJlMTdjMC1hYzJiLTRiNGUtYjBjZS1hZDg1ZjRlMGEyYWIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaBoDJnLtS6b0IUao3yTmJOAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxZTM2MDljZi1iZjhkLTQzMTktOGU1NC03YmEyYWMzMzQxMjVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNocPLcyC6c0UZrSb33fz1ybwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg3X3H7vBHjyvH3UP5w+7F5Xya6n5AWi1Is6KTHl/M69mkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKslHGv8+XKn19B+cCleJuUAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINA2px/odjAVkjdXMyDYELC5nnEdMhZrFDJPidrW1qeyZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRJOZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY0YmUxN2MwLWFjMmItNGI0ZS1iMGNlLWFkODVmNGUwYTJhYi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjUzNDgyMzUxLTJiYmItNDE5Ny04YmM1LTBmYzE0MWMxMGUzMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDdfcfu8EePK8fdQ/nD7sXlfJrqfkBaLUizopMeX8zr2aJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggWpHkSeTtDC/eFb8rTVGxnxCmCQcayFMGW/KGtTkuVdyiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg6NuzQUa3FqPnZmPIwolTtOXrvwOV5jOOb2x/U0l1aM10Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQK2XAu0c/DnXfL5t9ZvDWG8iPkP8N9zr9CGKJ20hTyXYhn5BKVSgeKqSOHzouOiRlgjRwdcQBbRoZffG4+fz1uo=</c2pa:manifest></metadata></svg>
 
 <div class="kit-bar">
-  <b class="x-num">XPedition design kit</b><span class="chip line">v1.3 · mobile-first</span>
+  <b class="x-num">XPedition design kit</b><span class="chip line">v1.4 · mobile-first</span>
   <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#icons">Icons</a><a href="#hero">Hero</a><a href="#progress">Level, XP, boss</a><a href="#stats">Stats, streak</a><a href="#today">Today</a><a href="#quests">Quests</a><a href="#loot">Loot</a><a href="#classes">Classes</a><a href="#ladder">Boss ladder</a><a href="#share">Share card</a><a href="#overlays">Overlays</a><a href="#states">States</a><a href="#motion">Motion</a><a href="#frames">Frames</a></nav>
 </div>
 <div class="page">
   <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#icons">Icons</a><a class="chip line" href="#hero">Hero</a><a class="chip line" href="#progress">Level, XP, boss</a><a class="chip line" href="#stats">Stats, streak</a><a class="chip line" href="#today">Today</a><a class="chip line" href="#quests">Quests</a><a class="chip line" href="#loot">Loot</a><a class="chip line" href="#classes">Classes</a><a class="chip line" href="#ladder">Boss ladder</a><a class="chip line" href="#share">Share card</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">States</a><a class="chip line" href="#motion">Motion</a><a class="chip line" href="#frames">Frames</a></nav>
-  <h1 class="x-num">XPedition design kit · v1.3</h1>
+  <h1 class="x-num">XPedition design kit · v1.4</h1>
   <p class="lede">A pocket RPG menu you open once a day: a night-violet world with a sky-blue hero stage and your class art standing in it. Jersey 15 for names and numbers, Rubik for text at 16px, 44px touch targets, 14px panels. Motion is the reward: every verified gain animates, and nothing else moves. Game rules live in the concept doc; this kit only covers how they look.</p>
 
   <h2 id="foundations">Foundations</h2>
@@ -517,8 +565,8 @@ figcaption b { color: var(--ink); }
   <h2 id="icons">Icons</h2>
   <div class="spec">
     <figure class="surface pad">
-      <div class="x-icons"><span><img class="x-ic" src="../art/icons/quests.png" alt="">quests</span><span><img class="x-ic" src="../art/icons/loot.png" alt="">loot</span><span><img class="x-ic" src="../art/icons/achievements.png" alt="">badges</span><span><img class="x-ic" src="../art/icons/classes.png" alt="">classes</span><span><img class="x-ic" src="../art/icons/bosses.png" alt="">bosses</span><span><img class="x-ic" src="../art/icons/log.png" alt="">learned</span><span><img class="x-ic" src="../art/icons/settings.png" alt="">settings</span><span><img class="x-ic" src="../art/icons/replies.png" alt="">replies</span><span><img class="x-ic" src="../art/icons/posts.png" alt="">posts</span><span><img class="x-ic" src="../art/icons/followers.png" alt="">followers</span><span><img class="x-ic" src="../art/icons/xp.png" alt="">xp</span><span><img class="x-ic" src="../art/icons/hp.png" alt="">hp</span><span><img class="x-ic" src="../art/icons/streak.png" alt="">streak</span><span><img class="x-ic" src="../art/icons/mantle.png" alt="">mantle</span><span><img class="x-ic" src="../art/icons/banner.png" alt="">banner</span><span><img class="x-ic" src="../art/icons/badge.png" alt="">badge</span><span><img class="x-ic" src="../art/icons/aura.png" alt="">aura</span></div>
-      <figcaption><span class="new">new</span> 17 pixel icons, 16px masters in <code>art/src/icons/</code>. <b>Shown at 1x, 2x or 3x only</b>, pixelated, and <b>paired with a word wherever there is room</b>; on phones the tab bar shows icons alone with the word as its label. A locked badge is the same icon as a dark silhouette, never a different picture.</figcaption>
+      <div class="x-icons"><span><img class="x-ic" src="../art/icons/quests.png" alt="">quests</span><span><img class="x-ic" src="../art/icons/loot.png" alt="">loot</span><span><img class="x-ic" src="../art/icons/achievements.png" alt="">badges</span><span><img class="x-ic" src="../art/icons/classes.png" alt="">classes</span><span><img class="x-ic" src="../art/icons/bosses.png" alt="">bosses</span><span><img class="x-ic" src="../art/icons/log.png" alt="">learned</span><span><img class="x-ic" src="../art/icons/settings.png" alt="">settings</span><span><img class="x-ic" src="../art/icons/replies.png" alt="">replies</span><span><img class="x-ic" src="../art/icons/posts.png" alt="">posts</span><span><img class="x-ic" src="../art/icons/followers.png" alt="">followers</span><span><img class="x-ic" src="../art/icons/xp.png" alt="">xp</span><span><img class="x-ic" src="../art/icons/hp.png" alt="">hp</span><span><img class="x-ic" src="../art/icons/streak.png" alt="">streak</span><span><img class="x-ic" src="../art/icons/mantle.png" alt="">mantle</span><span><img class="x-ic" src="../art/icons/banner.png" alt="">banner</span><span><img class="x-ic" src="../art/icons/badge.png" alt="">badge</span><span><img class="x-ic" src="../art/icons/aura.png" alt="">aura</span><span><img class="x-ic" src="../art/icons/shape-story.png" alt="">story</span><span><img class="x-ic" src="../art/icons/shape-ask.png" alt="">ask</span><span><img class="x-ic" src="../art/icons/shape-help.png" alt="">help</span><span><img class="x-ic" src="../art/icons/shape-quip.png" alt="">quip</span><span><img class="x-ic" src="../art/icons/shape-side.png" alt="">take a side</span><span><img class="x-ic" src="../art/icons/shape-pushback.png" alt="">push back</span><span><img class="x-ic" src="../art/icons/shape-add.png" alt="">add</span><span><img class="x-ic" src="../art/icons/combo.png" alt="">combo</span></div>
+      <figcaption><span class="new">new</span> 25 pixel icons (kit 1.4 adds the 7 reply shapes and combo), 16px masters in <code>art/src/icons/</code>. <b>Shown at 1x, 2x or 3x only</b>, pixelated, and <b>paired with a word wherever there is room</b>; on phones the tab bar shows icons alone with the word as its label. A locked badge is the same icon as a dark silhouette, never a different picture.</figcaption>
     </figure>
   </div>
 
@@ -587,6 +635,40 @@ figcaption b { color: var(--ink); }
         <div class="x-quest done"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">Posted 2 min ago</div></div><div class="x-reward"><span class="x-pend">+10 checking</span></div></div></div>
       </div>
       <figcaption>Back from X, the card <b>asks Posted or Skip</b> instead of offering Reply again. A posted card fades and its reward turns into <b>gold "+10 checking"</b> until the engine finds the reply.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="x-quest"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">@mayabuilds · 3.1k · 22 min · 4 replies</div></div><div class="x-reward"><span class="x-num">+15 XP</span><span class="xs mute">86% sure</span></div></div>
+        <p class="sm mute">Shipping my side project after the kids sleep. What do you cut first when time is short?</p>
+        <div class="x-moves four"><span class="x-move cls on"><img class="x-ic" src="../art/icons/shape-story.png" alt="">Workshop Tale<span class="x-bonus">+5</span></span><span class="x-move cls"><img class="x-ic" src="../art/icons/shape-help.png" alt="">Blueprint<span class="x-bonus">+5</span></span><span class="x-move"><img class="x-ic" src="../art/icons/replies.png" alt="">Answer</span><span class="x-move lock"><img class="x-ic" src="../art/icons/posts.png" alt="">Show the Build<span class="x-lockreq">GRIT 20/30</span></span></div>
+        <p class="x-draft">Same boat, two kids and a day job. I cut features, never the daily ship.</p>
+        <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
+      <figcaption><span class="new">new</span> An encounter offers <b>three unlocked skills</b> that fit the post, at least one from the class tree (<b>gold edge, "+5"</b>), then the <b>next locked skill as a silhouette</b> with its lock. Skill names belong to the class. Picking a skill swaps the draft.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col"><div class="x-pips"><i class="done"></i><i class="skip"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="x-quest x-enc"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">3.1k · 22 min</div></div><div class="x-reward"><span class="x-num">+15 XP</span></div></div>
+          <p class="sm">Shipping my side project on weekends. What do you cut first when time is short?</p>
+          <div class="x-moves four"><span class="x-move cls on"><img class="x-ic" src="../art/icons/shape-story.png" alt="">Workshop Tale<span class="x-bonus">+5</span></span><span class="x-move cls"><img class="x-ic" src="../art/icons/shape-help.png" alt="">Blueprint<span class="x-bonus">+5</span></span><span class="x-move"><img class="x-ic" src="../art/icons/replies.png" alt="">Answer</span><span class="x-move lock"><img class="x-ic" src="../art/icons/posts.png" alt="">Show the Build<span class="x-lockreq">GRIT 20/30</span></span></div>
+          <p class="x-draft">I cut features, never the daily ship. Smallest thing that works goes out tonight.</p>
+          <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div></div>
+      <figcaption><span class="new">new</span> <b>One encounter at a time</b>, centred, never a list. Pips show the round: <b>mint posted, grey skipped, gold now</b>. The card stays light: <b>one meta line, the post, the skills, the draft, Reply and Skip</b>; no why line or confidence. After Posted or Skip the <b>next encounter slides in</b> (0.25s). Skill names sit <b>centred</b> under their icon. <b>Arrows beside the card</b> step through the round on wide screens; <b>on phones it is a swipe</b>. <b>Skipped pips are red</b> and the shown encounter has a <b>white ring</b>.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col">
+        <div class="row"><span class="x-combo"><img class="x-ic" src="../art/icons/combo.png" alt="">x3 <small>combo</small></span><span class="grow"></span><span class="x-float">+15 XP</span></div>
+        <div class="x-roundchest"><img class="x-ic" src="../art/icons/loot.png" alt=""><b class="x-num">Round 2 cleared</b>
+          <div class="x-stats"><span><b>+95</b>XP checking</span><span><b>x5</b>best combo</span><span><b>$0.002</b>1 Claude call</span></div>
+          <span class="btn x-go" style="width:100%">Next round</span></div>
+      </div>
+      <figcaption><span class="new">new</span> Each Posted in a row <b>raises the combo; a Skip resets it</b>. The combo is shown only and never adds XP. When every encounter is settled the <b>round chest opens</b> with pending XP, best combo and the round's cost; Next round is its only action.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="x-tree">
+        <div class="x-skill"><img class="x-ic" src="../art/icons/shape-story.png" alt=""><div><b>Workshop Tale</b><p>A real moment from your own builds.</p></div><span class="tag">+5</span></div>
+        <div class="x-skill lock"><img class="x-ic" src="../art/icons/posts.png" alt=""><div><b>Show the Build</b><p>What you built for this exact pain.</p><div class="x-track"><i class="gold" style="width:66%"></i></div></div><span class="tag">GRIT 30</span></div>
+        <div class="x-skill lock ult"><img class="x-ic" src="../art/icons/xp.png" alt=""><div><b>Ship Log</b><p>Ultimate, once a round.</p><div class="x-track"><i class="gold" style="width:50%"></i></div></div><span class="tag">Lv 10 · PULL 40</span></div>
+      </div>
+      <figcaption><span class="new">new</span> A skill tree row states the skill's <b>one-line rule</b>. Locked rows are <b>dashed silhouettes with the lock and progress</b>; the ultimate has a gold edge. A stat that is not tracked yet says so instead of showing progress.</figcaption>
     </figure>
   </div>
 

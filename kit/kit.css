@@ -391,10 +391,10 @@ figcaption b { color: var(--ink); }
 .x-ic { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; }
 .x-ic.s { width: 16px; height: 16px; } .x-ic.l { width: 48px; height: 48px; }
 .x-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
-.x-icons span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-sm, 13px); color: var(--mut); }
+.x-icons span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-sm, 13px); color: var(--mute); }
 .x-icons .x-ic { width: 48px; height: 48px; }
 .x-badges { display: flex; gap: 10px; margin-top: 12px; }
-.x-badges span { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; font-size: 12px; color: var(--mut); border: 1px dashed var(--line); border-radius: var(--r-sm, 6px); padding: 4px 0; }
+.x-badges span { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; font-size: 12px; color: var(--mute); border: 1px dashed var(--line); border-radius: var(--r-sm, 6px); padding: 4px 0; }
 .x-badges span.got { color: var(--gold); border: 1px solid var(--gold); }
 .x-badges span:not(.got) img { filter: brightness(0); opacity: .45; }
 .x-gear { width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--r-md, 6px); border: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line2); background: var(--pn); }
@@ -405,6 +405,54 @@ figcaption b { color: var(--ink); }
 .x-stage.battle .x-streak { top: auto; bottom: 10px; left: 12px; right: auto; }
 .x-plate { position: absolute; top: 48px; z-index: 2; min-width: 160px; padding: 6px 10px; border-radius: var(--r-md, 6px); background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line2); }
 .x-plate.me { left: 12px; } .x-plate.foe { right: 12px; top: 12px; }
-.x-plate small { margin-left: 6px; color: var(--mut); } .x-plate .x-track { margin-top: 4px; height: 10px; }
+.x-plate small { margin-left: 6px; color: var(--mute); } .x-plate .x-track { margin-top: 4px; height: 10px; }
 .x-battle-wrap { container-type: inline-size; }
 @container (max-width: 600px) { .x-stage.battle .x-foe { width: 256px; height: 256px; right: -56px; } .x-stage.battle .x-hero { left: 30%; } }
+/* Moves, combo and round chest (kit 1.4) */
+.x-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.x-move { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 6px; min-height: var(--tap, 44px); border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); box-shadow: inset 0 1px 0 var(--line2); font: 400 16px var(--font-display); color: var(--ink); }
+.x-move.on { border-color: var(--xp); box-shadow: inset 0 0 0 1px var(--xp); }
+.x-move.cls { border-color: var(--acc); }
+.x-move .x-bonus { position: absolute; top: -9px; right: -4px; padding: 0 4px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 14px var(--font-display); line-height: 16px; }
+.x-combo { display: inline-flex; align-items: center; gap: 4px; font: 400 24px var(--font-display); color: var(--warn); line-height: 1; }
+.x-combo small { font-size: 14px; color: var(--mute); }
+.x-roundchest { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 16px; background: var(--panel); border: 1px solid var(--acc); border-radius: var(--r-lg); box-shadow: inset 0 1px 0 var(--line2); }
+.x-roundchest .x-ic { width: 64px; height: 64px; }
+.x-roundchest .x-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.x-roundchest .x-stats span { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--mute); }
+.x-roundchest .x-stats b { font: 400 22px var(--font-display); color: var(--ink); }
+/* Phone steps side by side: captions and check chips wrap inside their step (they overflowed into the next step) */
+.steps.row .step { width: min-content; }
+.steps.row .cap > div { min-width: 0; }
+.steps.row .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
+/* Skill slots and skill tree (kit 1.4) */
+.x-move.lock { color: var(--mute); border-style: dashed; background: transparent; box-shadow: none; }
+.x-move.lock img { filter: brightness(0); opacity: .45; }
+.x-move .x-lockreq { font: 400 12px var(--font); color: var(--mute); }
+.x-move .x-pip { position: absolute; top: 4px; left: 4px; width: 6px; height: 6px; background: var(--acc); box-shadow: 0 0 0 1px var(--acc-ink); }
+.x-moves.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.x-tree { display: grid; gap: 8px; }
+.x-skill { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); }
+.x-skill b { font: 400 18px var(--font-display); }
+.x-skill p { font-size: 12px; color: var(--mute); margin: 0; }
+.x-skill .tag { font: 400 14px var(--font-display); color: var(--acc); }
+.x-skill.lock { border-style: dashed; background: transparent; color: var(--mute); }
+.x-skill.lock img { filter: brightness(0); opacity: .45; }
+.x-skill.ult { border-color: var(--acc); }
+.x-skill .x-track { height: 6px; margin-top: 4px; }
+/* One encounter at a time (kit 1.5): centred skill names, round pips, a single lighter card that slides in */
+.x-move { justify-content: center; text-align: center; line-height: 1.1; }
+.x-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.x-pips i { width: 10px; height: 10px; border-radius: var(--r-sm); background: var(--track); border: 1px solid var(--track-edge); }
+.x-pips i.done { background: var(--xp); } .x-pips i.skip { background: var(--line); } .x-pips i.now { background: var(--acc); }
+.x-enc { width: 100%; max-width: 560px; margin-inline: auto; animation: x-enc-in .25s ease-out; }
+@keyframes x-enc-in { from { transform: translateX(24px); opacity: 0; } }
+/* Encounter navigation (kit 1.5): arrows beside the card on wide screens, swipe on phones. Skipped pips are red; the shown encounter gets a ring. */
+.x-pips i.skip { background: var(--bad); } .x-pips i.at { outline: 2px solid var(--ink); outline-offset: 1px; }
+.x-pips i { width: 12px; height: 12px; }
+.x-encnav { display: grid; grid-template-columns: var(--tap, 44px) minmax(0, 560px) var(--tap, 44px); justify-content: center; gap: 8px; align-items: center; }
+.x-arrow { width: var(--tap, 44px); height: var(--tap, 44px); display: grid; place-items: center; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--panel); box-shadow: inset 0 1px 0 var(--line2); color: var(--ink); font: 400 28px var(--font-display); line-height: 1; cursor: pointer; }
+.x-arrow:disabled { opacity: .35; cursor: default; }
+.x-encnav > :nth-child(2) { touch-action: pan-y; }
+.x-enc.back { animation-name: x-enc-back; } @keyframes x-enc-back { from { transform: translateX(-24px); opacity: 0; } }
+@media (max-width: 600px) { .x-encnav { grid-template-columns: minmax(0, 1fr); } .x-encnav .x-arrow { display: none; } }

@@ -10,43 +10,53 @@ sources: [Itai 2026-12-09 "we can start building", concept doc "Daily loop v1", 
 depends_on: []
 stores_data: yes
 epic: v1 loop
-status: for approval
-prs: [2]
-version: 2
+status: in development
+prs: [2, 16]
+version: 6
 ---
 
 ## Story
 
-As a player, I tap Next round and get a round of fresh posts worth replying to (5 on Easy, 10 on Medium, 20 on Hard), each with a draft in my voice. I open each one on X with the draft filled in, edit it if I want, post it myself, and mark it Posted or Skip. When the round ends I see what it earned, marked "checking" until the engine finds my replies on X, and how far I am toward today's target.
+As a player, I tap Next round and get a round of fresh posts worth replying to (5 on Easy, 10 on Medium, 20 on Hard), each with three skills from my class's skill tree: three really different replies in my voice. Skills unlock as my level and stats grow, so my hero plays differently from anyone else's. I pick a skill, open it on X with the draft filled in, edit it if I want, post it myself, and mark it Posted or Skip. Every Posted lands as a hit: my hero attacks, the XP pops, and a combo builds while I keep posting. When the round ends a chest opens with what it earned, marked "checking" until the engine finds my replies on X.
 
 ## Screens
 
 Starts from: Desk › Today panel › Next round (today's difficulty already set; Medium until story 2 ships)
 
 1. Next round: the round header says "Round 2 of 5" and one card skeleton per quest shows while the engine builds the round (Q1.1)
-2. The round's reply quests (5, 10 or 20 by difficulty): each card shows author, follower count, post age, reply count, a one-line post summary, the draft, confidence and why it was picked (Q1.2, Q1.3)
-3. Reply on X opens X with the draft filled in; back on the desk the card asks Posted or Skip (Q1.4)
-4. Posted: the card turns done, +10 XP shows in gold marked "checking", and today's bar moves (Q1.5)
-5. Round end: what the round earned (pending), today's progress, the round's cost, and Next round (Q1.6)
+2. The round's encounters (5, 10 or 20 by difficulty), one at a time with a pip per encounter (D-10; red when skipped), arrows beside the card on wide screens and swipe on phones. The light card shows author, follower count, post age and the post, then three skill buttons (names centred) (the unlocked skills that fit this post best, at least one from the class) and the next locked skill as a silhouette with its unlock, for example "CHARM 30". Class skills show "+5", an ultimate "+15" and a charge pip (Q1.2, Q1.8)
+3. Pick a skill: its draft swaps in (no confidence or why line); Reply on X opens X with that draft filled in; back on the desk the card asks Posted or Skip (Q1.3, Q1.4)
+4. Posted: the hero plays its attack, "+10 XP" (+15 with a class skill, +25 with the ultimate) pops over the boss marked "checking", the combo counter goes up (x2, x3...), the pip turns mint and the next encounter slides in (Q1.5, Q1.9)
+5. Round end: a loot chest drops and opens: XP earned (pending), best combo, skills used, the round's cost, and Next round (Q1.6, Q1.10)
 6. No fresh posts: the round says when the next pool is ready and makes no Claude call (Q1.7)
+7. Skill tree (Classes tab): the class's 4 skills and the 2 basics, each with its rule in one line; unlocked ones lit, locked ones as silhouettes with their level or stat lock and progress; the six stats with how each is measured (Q1.11, Q1.12)
 
 Checks:
 - Q1.1 A round spends one Claude call and no new X searches when the pool is under 1 hour old. Proof: run log (`claudeCalls: 1`, `searches: 0`).
 - Q1.2 No quest targets one of the player's followers, a post already in a past round, or a post older than 60 minutes. Proof: rank test fixtures.
-- Q1.3 Every draft shown has passed the engine's lint (3 to 40 words, no opener repeated from the last 20 drafts, confidence 75 or more). Proof: `drafts.json` only reaches the desk through `apply`.
+- Q1.3 Every move shown has passed the engine's lint (3 to 40 words, no opener repeated from the last 20 drafts, confidence 75 or more); a quest with no move left is dropped. Proof: `drafts.json` only reaches the desk through `apply`.
 - Q1.4 Reply on X is an intent link with the draft; nothing ever posts for the player. Proof: no write call to X in the engine.
 - Q1.5 Posted adds a pending action to the save and shows it as "checking", never as confirmed XP. Skip earns nothing and is kept for learning. Proof: `save.pending`, `rounds[].quests[].status`.
 - Q1.6 The round end shows the round's data cost and Claude calls. Proof: run log.
 - Q1.7 With fewer posts in the pool than the round size the round shows what it has, and with none it makes no Claude call. Proof: run log.
+- Q1.8 Each quest offers up to 3 skills, all unlocked, at least one from the class, drafted in the same single Claude call. Proof: round test.
+- Q1.9 Posted with a class skill adds a pending bonus (+5; the ultimate +15 and only once per round, numbers in `engine/rules.mjs`); the combo counts Posted taps in a row this round and a Skip resets it. Proof: score test.
+- Q1.10 The chest opens only when every quest of the round is Posted or Skipped, and shows the round's pending XP, best combo and cost. Proof: desk test on a fixture round.
+- Q1.11 A locked skill is never drafted (no tokens) and unlocks exactly at its level or stat; a stat that is not tracked yet keeps its skills locked and says so. Proof: rules test.
+- Q1.12 Every draft passes its skill's own rule, and two drafts for one post that share more than half their words are dropped. Proof: lint test.
 
 ## Data model
 
 - **Pool post**: a post the engine found and ranked (id, author, followers, age, reply count, summary). Refreshed at most once an hour.
 - **Player**: voice, topics and learnings, kept in the desk database so the page can build the brief.
 - **Round**: number, started at, difficulty, size (5, 10 or 20), its quests, data cost, Claude calls.
-- **Quest**: one pool post plus a draft, confidence, why, intent link, and a status (open, posted, skipped).
-- **Pending action**: what Posted creates (from `engine/score.mjs`): quest id, kind `questReply`, posted at. Story 5 turns it into XP.
-- A round has as many quests as its size; a quest has one pool post; a posted quest has one pending action.
+- **Quest**: one pool post plus up to 3 moves, the chosen move, why, and a status (open, posted, skipped).
+- **Move**: skill id, draft, confidence, intent link.
+- **Skill**: id, class (or basic), tier (1, 2, stat, ultimate), unlock (level or stat), one-line rule, lint rule. Lives in `engine/rules.mjs`.
+- **Stats**: SPEED, GRIT, PULL from the save today; REACH, CHARM, VOICE once replies are verified (story 5). 0 to 100, computed by the engine.
+- **Pending action**: what Posted creates (from `engine/score.mjs`): quest id, kind `questReply`, posted at, and `bonus` when a class skill or the ultimate was used. Story 5 turns it into XP.
+- **Round** also keeps its combo (current and best).
+- A round has as many quests as its size; a quest has one pool post and up to 3 moves; a posted quest has one chosen move and one pending action.
 
 ## Code hygiene
 
@@ -60,11 +70,13 @@ Added (all pure unless marked, each with a test on fixture JSON in `engine/fixtu
 - `skills/xpedition/SKILL.md`: the round in under 40 lines: run `xp round`, read brief.md, write drafts.json, run `xp apply`.
 Changed: `engine/rules.mjs` gains the pool rules and lint limits. Gates: `npm run check`.
 
+v3 changes: `engine/rules.mjs` (XP.classBonus, SHAPES, CLASS_SHAPE, MOVES), `engine/brief.mjs` (3 moves per post), `engine/round.mjs` (lint per move, one intent link per move), `engine/score.mjs` (chosen move, class bonus, combo), `engine/desk.mjs` (round settled), `desk/round.js` and `desk/index.html` (moves, combo, XP float, hero attack, round chest), `art/src/icons/shape-*.svg` and `combo.svg`, kit 1.4. Migration: none; v2 saves read a single draft as one move. Tests: one per new check (Q1.8 to Q1.10).
+
 ## Modules
 
 - **Key decisions**: Claude writes drafts only; everything else is engine code running in the desk page (D-7). The desk is the only UI.
 - **Architecture**: Next round → page: Treg search via the player's connector (only if the pool is over an hour old) → rank → brief → one Claude call for drafts → lint and start the round → save to the desk database. The `xp` command and skill stay for scheduled runs from Claude Code.
-- **Contract**: `drafts.json` = `[{ postId, draft, confidence, why, shape }]`. Anything else is rejected by `apply`.
+- **Contract**: `drafts.json` = `[{ postId, why, moves: [{ skill, draft, confidence }] }]`, the 3 skills the brief names for that post. Anything else is rejected by `apply`. Still one Claude call per round: about 3x the output tokens (roughly 1.2k for a Medium round), same input.
 - **Edge cases**: low data balance (stop before fetching, say so); a post deleted before Posted (card says so, no XP); Posted tapped twice (counts once, Q1.5 via `claim`).
 
 ## Left out
@@ -77,19 +89,39 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 - Round size by difficulty is Easy 5, Medium 10, Hard 20, so a day is 3 rounds on Easy and 5 on Medium or Hard. The numbers live in `DIFFICULTY` in `engine/rules.mjs`.
 - Unsettled quests carry into the next round and count toward its size (Itai approved the brief with this proposal).
 - Lint limits come from `x-run/lint.py`.
-- Round cards reuse the kit's `x-quest` and `x-draft` parts; no new parts.
+- Round cards reuse the kit's `x-quest` and `x-draft` parts; the move buttons, combo counter and chest are new kit parts (kit 1.4).
+- Skill trees (Itai: names match the class). Lv 1 / Lv 3 / stat lock / ultimate (Lv 10 + stat, once per round):
+  - Builder: Workshop Tale (a real build moment) / Blueprint (2-3 steps) / Show the Build, GRIT 30 / Ship Log, a numbers-backed update, PULL 40
+  - Archer: Aimed Shot (one pointed question) / Called Shot (a bold prediction) / Second Arrow (a fact, then a follow-up), SPEED 40 / Volley (an either/or for the author), CHARM 40
+  - Wizard: Quick Cantrip (the fix) / Tool Tome (a tool and why) / Arcane Insight (the non-obvious edge case), VOICE 40 / Three-Step Spell (a mini how-to), REACH 40
+  - Jester: Jest (12 words max) / Fool's Mirror (self-roast) / Echo Gag (twist a line from the post), CHARM 30 / Grand Farce (absurd analogy), REACH 40
+  - Knight: Take the Field (open with your pick) / Hold the Line (push back, one reason) / Duel (a counter-question), GRIT 30 / Oath (a public commitment), PULL 40
+  - Basics for every class: Add, Answer.
+- Stats: SPEED = share of posted replies to posts under 20 minutes old; GRIT = streak days x 10; PULL = followers per 10 posted replies x 20; all capped at 100.
+- Tokens: the brief lists only unlocked skills (about 120 tokens); output about 1.1k on Medium; divergence costs nothing (lint).
+- Juice uses the artist's strips (hero attack, chest from the boss defeat strip's last frame); no art drawn in code.
 
 ## Decided
 
+- D-10 (2026-12-09) Itai: encounters come one at a time, not as a list ("so it's more meaningful"), on a lighter card.
+- D-9 (2026-12-09) Itai: post types become quest types (posts 3-4h apart, proof images, quote, video, weekly Article and review) in their own story, "Daily quest board", right after this version. Difficulty sets the board.
 - D-7 (2026-12-09) Itai: Next round runs the round inside the desk page. The page calls Treg through the player's own connector, runs engine/ in the page, and asks Claude only for the drafts. No API key, no cloud session.
 - D-6 (2026-12-09) Itai: replies per round vary with the day's difficulty: Easy 5, Medium 10, Hard 20 (sizes approved with the flow).
 - D-5 (2026-12-09) Itai: the round plays in a Claude artifact desk, like today's desk. Posted and Skip taps save to the artifact's database; the engine reads them from there.
 
 ## Open
 
+- Does the combo change XP? Proposed: no, it is only shown (x2, x3, best combo in the chest), so XP stays a plain count of verified replies.
+- Bonus sizes? Proposed: class skill +5, ultimate +15 once a round, pending like all XP.
+- Stat locks before verification ships: REACH, CHARM and VOICE skills stay locked until story 5? Proposed: yes, so no lock opens on a guess.
+
 
 ## History
 
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
+| v5 | 2026-12-09 | in development | Itai: "I am missing arrows to move between posts... on mobile it needs to be a swipe action"; "skipping a post needs to mark the square a different color" | |
+| v4 | 2026-12-09 | in development | Itai on the page: "this feels heavy, I need it a bit lighter... interactions needs to come one by one, not as a list"; "text needs to be centered" | |
+| v3 | 2026-12-09 | for approval | Itai: "make it a bit more RPG like: certain skills are locked based on user stats. personalize it based on characters... lets go all the way"; "match the skill name to the class" | |
+| v2 | 2026-12-09 | for approval | Itai: "Something about the flow is not fun yet"; picked "Pick your move" and "Juice on posted" first (highest instant ROI) | |
 | v1 | 2026-12-09 | in development | Itai: "Next round should trigger the agent to do the workflow/loop... through an artifact" (D-7: the round runs in the page) | |

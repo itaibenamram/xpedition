@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 // xp: the round's I/O. Every decision lives in engine/; this file reads and writes the player's folder.
-//   xp round  [--dir .] [--raw a.json b.json] [--followers f.json] [--cost 0.003]   rank the pool, write brief.md
+//   xp round  [--dir .] [--raw a.json b.json] [--followers f.json] [--cost 0.003] [--class builder] [--gained 0]
+//                                                                                  rank the pool, pick skills, write brief.md
 //   xp apply  [--dir .] drafts.json                                                lint drafts, add the round to save.json
-//   xp settle [--dir .] <postId> posted|skipped                                    a Posted or Skip tap
+//   xp settle [--dir .] <postId> posted|skipped [move]                             a Posted or Skip tap (move = index of the skill used)
 //   xp sync   [--dir .] desk-quests.json                                           settle the desk's taps, print db ops for the latest round
 // --now <ISO> pins the clock (tests).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { brief } from '../engine/brief.mjs';
+import { assignSkills, brief } from '../engine/brief.mjs';
 import { roundOps, unsettledTaps } from '../engine/desk.mjs';
 import { normalize, rank } from '../engine/rank.mjs';
 import { openQuests, settle, startRound } from '../engine/round.mjs';
-import { DIFFICULTY, POOL } from '../engine/rules.mjs';
+import { DIFFICULTY, levelOf, POOL } from '../engine/rules.mjs';
 import { newSave } from '../engine/score.mjs';
+import { stats, unlockedSkills } from '../engine/stats.mjs';
 import { followerHandles, searchCalls } from '../providers/treg.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -58,8 +60,11 @@ if (cmd === 'round') {
   if (flags.followers) write(at('cache', 'followers.json'), followerHandles(readJson(flags.followers[0])));
   const seen = (save.rounds ?? []).flatMap((r) => r.quests.map((q) => q.postId));
   const n = size() - openQuests(save).length;
-  const picked =
+  const cls = flags.class?.[0] ?? 'builder';
+  const st = stats(save, { followersGained: Number(flags.gained?.[0] ?? 0), now });
+  const ranked =
     n > 0 ? rank(posts, { now, size: n, followers: readJson(at('cache', 'followers.json'), []), seen }) : [];
+  const picked = assignSkills(ranked, unlockedSkills(cls, levelOf(save.xp), st));
   write(at('cache', 'round.json'), { posts: picked, searches: raw.length, costUsd: Number(flags.cost?.[0] ?? 0) });
   if (!picked.length) {
     out({
@@ -72,7 +77,7 @@ if (cmd === 'round') {
     .split('\n')
     .filter((l) => l.startsWith('- '))
     .map((l) => l.slice(2));
-  write(at('brief.md'), brief({ posts: picked, voice: readText(at('voice.md')), learnings: learnings.reverse() }));
+  write(at('brief.md'), brief({ posts: picked, cls, voice: readText(at('voice.md')), learnings: learnings.reverse() }));
   out({ round: 'ready', posts: picked.length, brief: 'brief.md', write: 'drafts.json' });
 } else if (cmd === 'apply') {
   const pending = readJson(at('cache', 'round.json'));
@@ -88,13 +93,13 @@ if (cmd === 'round') {
   write(at('save.json'), result.save);
   out({ round: result.round.n, quests: result.round.quests.length, rejected: result.rejected });
 } else if (cmd === 'settle') {
-  const [postId, status] = args;
-  write(at('save.json'), settle(save, postId, status, now));
+  const [postId, status, move] = args;
+  write(at('save.json'), settle(save, postId, status, now, Number(move ?? 0)));
   out({ settled: postId, status });
 } else if (cmd === 'sync') {
   let next = save;
   const taps = unsettledTaps(save, args[0] ? readJson(args[0], []) : []);
-  for (const t of taps) next = settle(next, t.postId, t.status, t.at ? new Date(t.at) : now);
+  for (const t of taps) next = settle(next, t.postId, t.status, t.at ? new Date(t.at) : now, t.move);
   write(at('save.json'), next);
   write(at('cache', 'ops.json'), roundOps(next));
   out({ settled: taps.length, ops: 'cache/ops.json' });

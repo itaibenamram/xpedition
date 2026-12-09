@@ -18,7 +18,6 @@ const xp = (dir, ...a) => {
   const r = spawnSync('node', [XP, ...a, '--dir', dir, '--now', NOW], { encoding: 'utf8' });
   return { code: r.status, out: r.stdout ? JSON.parse(r.stdout) : null };
 };
-const draft = (postId, text) => ({ postId, draft: text, confidence: 85, why: 'fits', shape: 'stance' });
 
 test('a stale pool asks for a fetch with one search per topic', () => {
   const { code, out } = xp(player(), 'round');
@@ -39,7 +38,19 @@ test('Q1.6 apply writes the round with its cost and one Claude call', () => {
   xp(dir, 'round', '--raw', SEARCH, '--cost', '0.002');
   writeFileSync(
     join(dir, 'drafts.json'),
-    JSON.stringify([draft('101', 'Claude Code. Cursor feels like a faster me, Claude feels like a team.')]),
+    JSON.stringify([
+      {
+        postId: '101',
+        why: 'fits',
+        moves: [
+          {
+            skill: 'answer',
+            draft: 'Claude Code. Cursor feels like a faster me, Claude feels like a team.',
+            confidence: 85,
+          },
+        ],
+      },
+    ]),
   );
   const { out } = xp(dir, 'apply', join(dir, 'drafts.json'));
   assert.deepEqual(out, { round: 1, quests: 1, rejected: [] });

@@ -8,3 +8,5 @@
 - **D-6** (2026-12-09) Itai: replies per round vary with the day's difficulty (Easy 5, Medium 10, Hard 20) instead of a fixed 5.
 - **D-7** (2026-12-09) Itai: Next round runs the round inside the desk page (Treg via the player's connector, engine in the page, one Claude call via sample for drafts). No API key, no cloud session.
 - **D-8** (2026-12-09) Itai: the boss looked like a pet. The hero stage is a battle: boss at 3x (2x on phones) facing the hero, HP = followers to its milestone. Badges are pixel icons, every tab has an icon, difficulty moves behind a settings gear (top right), and visuals replace text where they read faster (kit 1.3).
+- **D-9** (2026-12-09) Itai: post types become quest types (posts 3-4h apart, proof images, quote, video, weekly Article and review) in their own story, "Daily quest board", right after play-a-round v3. Difficulty sets the board.
+- **D-10** (2026-12-09) Itai: encounters come one at a time, not as a list, so each reply feels meaningful; the encounter card is lighter (no why line or confidence). play-a-round v5.
