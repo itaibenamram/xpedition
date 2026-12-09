@@ -10,7 +10,7 @@ sources: [Itai 2026-12-09 18:06 "I am missing the analytics we had in the origin
 depends_on: [play-a-round]
 stores_data: yes
 epic: v1 loop
-status: for approval
+status: approved
 prs: []
 version: 1
 ---
