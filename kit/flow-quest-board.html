@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="approved">
+<meta name="kit:status" content="in development">
 <meta name="kit:version" content="1">
 <meta name="kit:epic" content="v1 loop">
 <title>Flow · Daily quest board with patrons</title>
@@ -488,6 +488,7 @@ figcaption b { color: var(--ink); }
 .x-slot.done { border-color: var(--xp); } .x-slot.now { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); color: var(--acc); }
 .x-slot.missed .face { filter: brightness(0); opacity: .45; } .x-slot.missed { color: var(--bad); }
 </style>
+<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" xmlns:c2pa="http://c2pa.org/manifest">
@@ -538,7 +539,7 @@ figcaption b { color: var(--ink); }
 </div>
 <div class="page">
   <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#decisions">Decisions</a><a class="chip line" href="#data-model">Data</a><a class="chip line" href="#contract">Contract</a><a class="chip line" href="#screens">Screens</a><a class="chip line" href="#edges">Edge cases</a><a class="chip line" href="#code-hygiene">Code</a></nav>
-  <div class="flow-head"><h1>Flow · Daily quest board with patrons</h1><span class="grow"></span><span class="chip">kit v1.6 · flow 3 · v1</span><span class="chip ok">approved</span><span class="row kit-issues"><span class="chip line">epic v1 loop</span></span></div>
+  <div class="flow-head"><h1>Flow · Daily quest board with patrons</h1><span class="grow"></span><span class="chip">kit v1.6 · flow 3 · v1</span><span class="chip acc">in development</span><span class="row kit-issues"><span class="chip line">epic v1 loop</span></span></div>
   <p class="story"><b>As a player,</b> my day has a quest board set by my difficulty. Replies come in rounds; posts never sit in a list. Instead, at a random moment inside each post window, a patron steps onto my stage, one per post type, and offers a post quest and three boons. I pick a boon and accept, Claude drafts the post in that patron's type, I post it myself on X and tap Posted. If I don't open the desk within 90 minutes, the patron moves on and the window is missed, so my posts spread across the day.</p>
 
   <div class="ops" id="decisions">
@@ -600,7 +601,7 @@ article: + "title", "outline": [5]</pre>
       <div class="cap"><span class="num">1</span><div>
         <h3>The quest board</h3>
         <p>Under the replies bar, today's post windows: Hard has three (9-12, 13-16, 18-21) plus Sunday's Article. Every slot is "?" until its patron comes: who and when is a surprise. Nothing is drafted yet, so nothing is spent.</p>
-        <div class="checks"><span class="check" data-check="Q3.1">Q3.1 windows by difficulty, plus the weekly Article from Medium up · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q3.1" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify quest-board">Q3.1 windows by difficulty, plus the weekly Article from Medium up · not started</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -616,7 +617,7 @@ article: + "title", "outline": [5]</pre>
       <div class="cap"><span class="num">2</span><div>
         <h3>A patron appears</h3>
         <p>At 10:12, a seeded minute inside 9-12, Inkwell Ama steps onto the stage between hero and boss, idling and facing the hero; the boss fades. Her slot turns gold with the minutes left, and the visit card leads with her portrait and offer: a text post.</p>
-        <div class="checks"><span class="check" data-check="Q3.2">Q3.2 random minute, same on every reload; one visit per window · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q3.2" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify quest-board">Q3.2 random minute, same on every reload; one visit per window · not started</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -631,7 +632,7 @@ article: + "title", "outline": [5]</pre>
       <div class="cap"><span class="num">3</span><div>
         <h3>Pick a boon, Accept</h3>
         <p>Three boons, pick one: XP on this post, +2 XP on the next 5 replies, or a 1-day streak shield. Accept is the only moment Claude is called: one call drafts Ama's text post from your voice and facts.</p>
-        <div class="checks"><span class="check" data-check="Q3.4">Q3.4 no Claude call before Accept; exactly one on Accept · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q3.4" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify quest-board">Q3.4 no Claude call before Accept; exactly one on Accept · not started</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -648,7 +649,7 @@ article: + "title", "outline": [5]</pre>
       <div class="cap"><span class="num">4</span><div>
         <h3>Post on X, Posted</h3>
         <p>The draft opens like a reply draft; Post on X fills X's composer, the player edits and posts there. Back on the desk, Posted: Ama bows out, "+30 XP checking" (20 for the post, +10 boon) floats up, and her slot turns mint.</p>
-        <div class="checks"><span class="check" data-check="Q3.5">Q3.5 pending post XP plus the chosen boon, one boon per visit · not started</span><span class="check" data-check="Q3.6">Q3.6 Post on X is an intent link; nothing posts for the player · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q3.5" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify quest-board">Q3.5 pending post XP plus the chosen boon, one boon per visit · not started</span><span class="check" data-check="Q3.6" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify quest-board">Q3.6 Post on X is an intent link; nothing posts for the player · not started</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -661,7 +662,7 @@ article: + "title", "outline": [5]</pre>
       <div class="cap"><span class="num">5</span><div>
         <h3>Moved on</h3>
         <p>The desk was closed from 13:40 to 15:30. Twin Wren came at 13:52 and left at 15:22, so the slot is red, "moved on", and nothing in it can be accepted. The card names the next window. No other cost: the streak counts replies only.</p>
-        <div class="checks"><span class="check" data-check="Q3.3">Q3.3 90 minutes, then moved on; nothing can be claimed · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q3.3" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify quest-board">Q3.3 90 minutes, then moved on; nothing can be claimed · not started</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -677,7 +678,7 @@ article: + "title", "outline": [5]</pre>
       <div class="cap"><span class="num">6</span><div>
         <h3>The other patrons</h3>
         <p>Each patron drafts its own post type in the same single call. Twin Wren's quote carries the quoted post's link in the intent; image and video posts open the composer with the text and the player attaches the media. Cinder Moth stays a silhouette until replies are verified (story 5).</p>
-        <div class="checks"><span class="check" data-check="Q3.6">Q3.6 a quote carries the quoted link; media is attached by the player · not started</span><span class="check" data-check="Q3.7">Q3.7 Cinder Moth locked until verification, and says so · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q3.6" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify quest-board">Q3.6 a quote carries the quoted link; media is attached by the player · not started</span><span class="check" data-check="Q3.7" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify quest-board">Q3.7 Cinder Moth locked until verification, and says so · not started</span></div>
       </div></div>
     </section>
   </div>

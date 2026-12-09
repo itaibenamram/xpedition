@@ -198,7 +198,8 @@ export function settle(save, postId, status, at = new Date(), move = 0) {
   };
   // A patron's next-replies boon adds to each Posted reply while it lasts (flow 3).
   const boost = save.boost?.left ? save.boost : null;
-  if (boost) counted.boost = boost.left > 1 ? { ...boost, left: boost.left - 1 } : undefined;
+  if (boost && boost.left > 1) counted.boost = { ...boost, left: boost.left - 1 };
+  else if (boost) delete counted.boost;
   const bonus = hit.bonus + (boost ? boost.xp : 0);
   return claim(counted, { id: postId, kind: 'questReply', at: at.toISOString(), bonus });
 }

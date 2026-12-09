@@ -14,10 +14,10 @@
 | Q1.10 | The round chest opens only when every encounter is settled and shows pending XP, best combo and cost | done | play-a-round | engine/desk.test.mjs › Q1.10 the chest opens only when every quest is settled, with XP, best combo and cost |  |
 | Q1.11 | A locked skill is never drafted and unlocks exactly at its level or stat; an untracked stat keeps its skills locked and says so | done | play-a-round | engine/stats.test.mjs › Q1.11 a locked skill unlocks exactly at its level or stat; an untracked stat keeps it locked |  |
 | Q1.12 | Every draft passes its skill's own rule; two drafts for one post sharing over half their words are dropped | done | play-a-round | engine/round.test.mjs › Q1.12 every draft passes its skill rule, and near-duplicate moves are dropped |  |
-| Q3.1 | The board holds as many post windows as today's difficulty (Easy 1, Medium 2, Hard 3) plus a Sunday Article window from Medium up | not started | quest-board |  |  |
-| Q3.2 | A visit's minute is random inside its window but the same on every reload and device; one visit per window | not started | quest-board |  |  |
-| Q3.3 | A visit lasts 90 minutes; then the slot is "moved on" and nothing in it can be accepted or posted | not started | quest-board |  |  |
-| Q3.4 | No Claude call until Accept; Accept makes exactly one call that drafts only that patron's post type | not started | quest-board |  |  |
-| Q3.5 | Posted adds a pending post action (20 XP plus the chosen boon); one boon per visit | not started | quest-board |  |  |
-| Q3.6 | Post on X opens the composer with the draft (a quote carries the quoted link); nothing posts for the player | not started | quest-board |  |  |
-| Q3.7 | Cinder Moth stays locked until replies are verified and the board says so | not started | quest-board |  |  |
+| Q3.1 | The board holds as many post windows as today's difficulty (Easy 1, Medium 2, Hard 3) plus a Sunday Article window from Medium up | done | quest-board | engine/board.test.mjs › Q3.1 the board holds one window per post of the difficulty, plus the Sunday Article from Medium up |  |
+| Q3.2 | A visit's minute is random inside its window but the same on every reload and device; one visit per window | done | quest-board | engine/board.test.mjs › Q3.2 a visit minute is random in its window but the same on every reload, one per window |  |
+| Q3.3 | A visit lasts 90 minutes; then the slot is "moved on" and nothing in it can be accepted or posted | done | quest-board | engine/board.test.mjs › Q3.3 a visit lasts 90 minutes, then it has moved on and cannot be accepted or posted |  |
+| Q3.4 | No Claude call until Accept; Accept makes exactly one call that drafts only that patron's post type | done | quest-board | engine/board.test.mjs › Q3.4 Accept is only possible while the patron is here; the brief asks for that patron type only |  |
+| Q3.5 | Posted adds a pending post action (20 XP plus the chosen boon); one boon per visit | done | quest-board | engine/board.test.mjs › Q3.5 Posted adds a pending post action: 20 XP plus the boon, one boon per visit |  |
+| Q3.6 | Post on X opens the composer with the draft (a quote carries the quoted link); nothing posts for the player | done | quest-board | engine/board.test.mjs › Q3.6 the intent opens the composer with the draft; a quote carries the quoted link |  |
+| Q3.7 | Cinder Moth stays locked until replies are verified and the board says so | done | quest-board | engine/board.test.mjs › Q3.7 Cinder Moth is locked until replies are verified |  |
