@@ -76,9 +76,10 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 
 ## Decided
 
+- D-5 (2026-12-09) Itai: the round plays in a Claude artifact desk, like today's desk. Posted and Skip taps save to the artifact's database; the engine reads them from there.
+
 ## Open
 
-- Where does the round play: a Claude artifact desk (taps saved, like today's desk), Claude Code chat plus a read-only desk page, or a local page served by `xp`? Proposed: the artifact desk.
 - How does `xp` reach Treg without passing raw JSON through Claude? Proposed: Treg's HTTP API with the player's key; if there is none, Claude calls the Treg tool and pipes its result straight to a file.
 - Should Next round wait until all 5 cards are Posted or Skipped? Proposed: no, unsettled cards carry into the next round and count toward its 5.
 

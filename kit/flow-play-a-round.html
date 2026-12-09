@@ -13,7 +13,7 @@
 <meta name="kit:epic" content="v1 loop">
 <meta name="kit:screens" content="6">
 <meta name="kit:checks" content="7">
-<meta name="kit:open" content="3">
+<meta name="kit:open" content="2">
 <title>Brief · Play a round of 5 replies</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -474,8 +474,9 @@ figcaption b { color: var(--ink); }
 <h2 class="sec-hd">Assumed</h2>
 <ul><li>Pool rules start from what works on Itai's desk today, kept as numbers in <span class="mono">engine/rules.mjs</span> so a player can tune them.</li><li>Lint limits come from <span class="mono">x-run/lint.py</span>.</li><li>Round cards reuse the kit's <span class="mono">x-quest</span> and <span class="mono">x-draft</span> parts; no new parts.</li></ul>
 <h2 class="sec-hd">Decided</h2>
+<ul><li>D-5 (2026-12-09) Itai: the round plays in a Claude artifact desk, like today's desk. Posted and Skip taps save to the artifact's database; the engine reads them from there.</li></ul>
 <h2 class="sec-hd">Open</h2>
-<ul><li>Where does the round play: a Claude artifact desk (taps saved, like today's desk), Claude Code chat plus a read-only desk page, or a local page served by <span class="mono">xp</span>? Proposed: the artifact desk.</li><li>How does <span class="mono">xp</span> reach Treg without passing raw JSON through Claude? Proposed: Treg's HTTP API with the player's key; if there is none, Claude calls the Treg tool and pipes its result straight to a file.</li><li>Should Next round wait until all 5 cards are Posted or Skipped? Proposed: no, unsettled cards carry into the next round and count toward its 5.</li></ul>
+<ul><li>How does <span class="mono">xp</span> reach Treg without passing raw JSON through Claude? Proposed: Treg's HTTP API with the player's key; if there is none, Claude calls the Treg tool and pipes its result straight to a file.</li><li>Should Next round wait until all 5 cards are Posted or Skipped? Proposed: no, unsettled cards carry into the next round and count toward its 5.</li></ul>
 <h2 class="sec-hd">History</h2>
 <table class="tbl"><thead><tr><th>Version</th><th>Date</th><th>Status</th><th>Why it changed</th><th>Issues</th></tr></thead><tbody></tbody></table>
 </div>
