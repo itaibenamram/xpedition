@@ -51,7 +51,7 @@ Every number lives in [`engine/rules.mjs`](engine/rules.mjs).
 
 | | |
 |---|---|
-| **X data** | One search per topic plus one follower check, about $0.001 each through [Treg](https://treg.to). Five topics is about $0.006. A pool under an hour old is reused for free. |
+| **X data** | One search per topic plus one follower check, about $0.001 each through [Treg](https://treg.to/?ref=itaybenamram-5vkzv). Five topics is about $0.006. A pool under an hour old is reused for free. |
 | **Claude** | One short call per round (about 1k tokens in) from your own Claude plan. Each round starts fresh, so there is no chat thread that keeps growing. |
 | **Rounds with nothing fresh** | Free. No search and no Claude call. |
 
@@ -62,7 +62,7 @@ Token efficiency is the design rule: scripts do the searching, ranking and scori
 You need:
 
 - A Claude account with Claude Code and artifacts.
-- A [Treg](https://treg.to) account, added to Claude as a connector named **Treg**. That is how the desk reads X. Your key stays in your connector, never in this repo.
+- A [Treg](https://treg.to/?ref=itaybenamram-5vkzv) account, added to Claude as a connector named **Treg**. That is how the desk reads X. Your key stays in your connector, never in this repo. (The Treg links here are the author's referral link: signing up through them supports XPedition at no cost to you.)
 - Node 20 or newer.
 
 Then:
