@@ -159,12 +159,13 @@ nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px
 .foe-pos{right:6%;width:384px}
 @media(max-width:760px){#heroShadow{left:30%}.foe-pos{right:-56px;width:256px}}
 /* Animations: artist strips of 4 frames (heroes 192x256 at 1x, bosses 128x128 at the stage scale), played with steps, never smoothed. */
-.anim-hero{width:192px;height:256px;background:no-repeat 0 0/768px 256px;image-rendering:pixelated;animation:f4h .8s steps(4,jump-none) infinite}
-.anim-boss{--fw:calc(128px*var(--px));height:var(--fw)!important;background:no-repeat 0 0/calc(4*var(--fw)) var(--fw);image-rendering:pixelated;animation:f4b 1s steps(4,jump-none) infinite!important}
-/* One-shot strips use their own keyframe names: reusing the idle name keeps the running clock, so the strip ended at once. */
+/* Idle holds frame 1 and breathes by whole native pixels: the generated idle strips change the face between frames. */
+.anim-hero{width:192px;height:256px;background:no-repeat 0 0/768px 256px;image-rendering:pixelated;animation:breathe-h 1.6s steps(1,end) infinite}
+.anim-boss{--fw:calc(128px*var(--px));height:var(--fw)!important;background:no-repeat 0 0/calc(4*var(--fw)) var(--fw);image-rendering:pixelated;animation:breathe-b 2s steps(1,end) infinite!important}
+@keyframes breathe-h{50%{translate:0 -2px}}@keyframes breathe-b{50%{translate:0 calc(-1px*var(--px))}}
+/* One-shot strips: a keyframe name of their own, so each play starts from frame 1. */
 .anim-hero.once{animation:f4h1 .5s steps(4,jump-none) 1 forwards}.anim-boss.once{animation:f4b1 .6s steps(4,jump-none) 1 forwards!important}
 .anim-hero.hold{animation:f4h1 .9s steps(4,jump-none) 1 forwards}.anim-boss.hold{animation:f4b1 1.2s steps(4,jump-none) 1 forwards!important}
-@keyframes f4h{to{background-position-x:-576px}}@keyframes f4b{to{background-position-x:calc(-3*var(--fw))}}
 @keyframes f4h1{to{background-position-x:-576px}}@keyframes f4b1{to{background-position-x:calc(-3*var(--fw))}}
 .hero img{transform:none}
 [hidden]{display:none!important}
