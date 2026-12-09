@@ -9,6 +9,8 @@
 | Q1.5 | Posted adds a pending action shown as "checking", never confirmed XP; Skip earns nothing and is kept for learning | done | play-a-round | engine/round.test.mjs › Q1.5 Posted adds pending XP, Skip earns nothing and is kept |  |
 | Q1.6 | The round end shows the round's data cost and Claude calls | done | play-a-round | bin/xp.test.mjs › Q1.6 apply writes the round with its cost and one Claude call |  |
 | Q1.7 | A short pool shows what it has; an empty pool makes no Claude call | done | play-a-round | bin/xp.test.mjs › Q1.7 an empty pool writes no brief, so Claude is never called |  |
-| Q1.8 | Each quest offers up to 3 moves of different shapes from the one Claude call; the class shape is among them when it fits | not started | play-a-round |  |  |
-| Q1.9 | The class move adds a pending +5; the combo counts Posted in a row this round and a Skip resets it | not started | play-a-round |  |  |
+| Q1.8 | Each quest offers up to 3 unlocked skills, at least one from the class, drafted in the one Claude call | not started | play-a-round |  |  |
+| Q1.9 | A class skill adds a pending +5 (ultimate +15, once per round); the combo counts Posted in a row and a Skip resets it | not started | play-a-round |  |  |
 | Q1.10 | The round chest opens only when every encounter is settled and shows pending XP, best combo and cost | not started | play-a-round |  |  |
+| Q1.11 | A locked skill is never drafted and unlocks exactly at its level or stat; an untracked stat keeps its skills locked and says so | not started | play-a-round |  |  |
+| Q1.12 | Every draft passes its skill's own rule; two drafts for one post sharing over half their words are dropped | not started | play-a-round |  |  |

@@ -436,6 +436,21 @@ figcaption b { color: var(--ink); }
 .steps.row .step { width: min-content; }
 .steps.row .cap > div { min-width: 0; }
 .steps.row .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
+/* Skill slots and skill tree (kit 1.4) */
+.x-move.lock { color: var(--mut); border-style: dashed; background: transparent; box-shadow: none; }
+.x-move.lock img { filter: brightness(0); opacity: .45; }
+.x-move .x-lockreq { font: 400 12px var(--font); color: var(--mut); }
+.x-move .x-pip { position: absolute; top: 4px; left: 4px; width: 6px; height: 6px; background: var(--acc); box-shadow: 0 0 0 1px var(--acc-ink); }
+.x-moves.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.x-tree { display: grid; gap: 8px; }
+.x-skill { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); }
+.x-skill b { font: 400 18px var(--font-display); }
+.x-skill p { font-size: 12px; color: var(--mut); margin: 0; }
+.x-skill .tag { font: 400 14px var(--font-display); color: var(--acc); }
+.x-skill.lock { border-style: dashed; background: transparent; color: var(--mut); }
+.x-skill.lock img { filter: brightness(0); opacity: .45; }
+.x-skill.ult { border-color: var(--acc); }
+.x-skill .x-track { height: 6px; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -608,10 +623,10 @@ figcaption b { color: var(--ink); }
     <figure class="surface pad">
       <div class="x-quest"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">@mayabuilds · 3.1k · 22 min · 4 replies</div></div><div class="x-reward"><span class="x-num">+15 XP</span><span class="xs mute">86% sure</span></div></div>
         <p class="sm mute">Shipping my side project after the kids sleep. What do you cut first when time is short?</p>
-        <div class="x-moves"><span class="x-move cls on"><img class="x-ic" src="../art/icons/shape-story.png" alt="">Story<span class="x-bonus">+5</span></span><span class="x-move"><img class="x-ic" src="../art/icons/shape-ask.png" alt="">Ask</span><span class="x-move"><img class="x-ic" src="../art/icons/shape-side.png" alt="">Take a side</span></div>
+        <div class="x-moves four"><span class="x-move cls on"><img class="x-ic" src="../art/icons/shape-story.png" alt="">Workshop Tale<span class="x-bonus">+5</span></span><span class="x-move cls"><img class="x-ic" src="../art/icons/shape-help.png" alt="">Blueprint<span class="x-bonus">+5</span></span><span class="x-move"><img class="x-ic" src="../art/icons/replies.png" alt="">Answer</span><span class="x-move lock"><img class="x-ic" src="../art/icons/posts.png" alt="">Show the Build<span class="x-lockreq">GRIT 20/30</span></span></div>
         <p class="x-draft">Same boat, two kids and a day job. I cut features, never the daily ship.</p>
         <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
-      <figcaption><span class="new">new</span> An encounter offers <b>three moves, each a different shape</b>, as skill buttons with their icon. The move matching the player's class has a <b>gold edge and "+5"</b>. Picking a move swaps the draft; the reward shows what this move earns.</figcaption>
+      <figcaption><span class="new">new</span> An encounter offers <b>three unlocked skills</b> that fit the post, at least one from the class tree (<b>gold edge, "+5"</b>), then the <b>next locked skill as a silhouette</b> with its lock. Skill names belong to the class. Picking a skill swaps the draft.</figcaption>
     </figure>
     <figure class="surface pad">
       <div class="col">
@@ -621,6 +636,14 @@ figcaption b { color: var(--ink); }
           <span class="btn x-go" style="width:100%">Next round</span></div>
       </div>
       <figcaption><span class="new">new</span> Each Posted in a row <b>raises the combo; a Skip resets it</b>. The combo is shown only and never adds XP. When every encounter is settled the <b>round chest opens</b> with pending XP, best combo and the round's cost; Next round is its only action.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="x-tree">
+        <div class="x-skill"><img class="x-ic" src="../art/icons/shape-story.png" alt=""><div><b>Workshop Tale</b><p>A real moment from your own builds.</p></div><span class="tag">+5</span></div>
+        <div class="x-skill lock"><img class="x-ic" src="../art/icons/posts.png" alt=""><div><b>Show the Build</b><p>What you built for this exact pain.</p><div class="x-track"><i class="gold" style="width:66%"></i></div></div><span class="tag">GRIT 30</span></div>
+        <div class="x-skill lock ult"><img class="x-ic" src="../art/icons/xp.png" alt=""><div><b>Ship Log</b><p>Ultimate, once a round.</p><div class="x-track"><i class="gold" style="width:50%"></i></div></div><span class="tag">Lv 10 · PULL 40</span></div>
+      </div>
+      <figcaption><span class="new">new</span> A skill tree row states the skill's <b>one-line rule</b>. Locked rows are <b>dashed silhouettes with the lock and progress</b>; the ultimate has a gold edge. A stat that is not tracked yet says so instead of showing progress.</figcaption>
     </figure>
   </div>
 

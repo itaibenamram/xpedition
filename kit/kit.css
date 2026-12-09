@@ -425,3 +425,18 @@ figcaption b { color: var(--ink); }
 .steps.row .step { width: min-content; }
 .steps.row .cap > div { min-width: 0; }
 .steps.row .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
+/* Skill slots and skill tree (kit 1.4) */
+.x-move.lock { color: var(--mut); border-style: dashed; background: transparent; box-shadow: none; }
+.x-move.lock img { filter: brightness(0); opacity: .45; }
+.x-move .x-lockreq { font: 400 12px var(--font); color: var(--mut); }
+.x-move .x-pip { position: absolute; top: 4px; left: 4px; width: 6px; height: 6px; background: var(--acc); box-shadow: 0 0 0 1px var(--acc-ink); }
+.x-moves.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.x-tree { display: grid; gap: 8px; }
+.x-skill { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); }
+.x-skill b { font: 400 18px var(--font-display); }
+.x-skill p { font-size: 12px; color: var(--mut); margin: 0; }
+.x-skill .tag { font: 400 14px var(--font-display); color: var(--acc); }
+.x-skill.lock { border-style: dashed; background: transparent; color: var(--mut); }
+.x-skill.lock img { filter: brightness(0); opacity: .45; }
+.x-skill.ult { border-color: var(--acc); }
+.x-skill .x-track { height: 6px; margin-top: 4px; }
