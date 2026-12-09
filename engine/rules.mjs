@@ -331,3 +331,98 @@ export const SKILLS = Object.freeze([
   ),
 ]);
 export const skill = (id) => SKILLS.find((s) => s.id === id);
+
+// ---- Quest board (flow 3): posts are patron visits, not a list (D-9).
+/** Post windows by difficulty, local hours [start, end). A visit appears in a window's first `appearMin` minutes. */
+export const BOARD = Object.freeze({
+  windows: {
+    easy: [[12, 15]],
+    medium: [
+      [10, 13],
+      [17, 20],
+    ],
+    hard: [
+      [9, 12],
+      [13, 16],
+      [18, 21],
+    ],
+  },
+  article: { day: 0, hours: [14, 17], from: ['medium', 'hard'] }, // Sunday
+  visitMin: 90,
+  appearMin: 90,
+  shieldDays: 1,
+});
+
+/** The post XP a patron's boon adds, by post type, and the next-replies boon. */
+export const BOONS = Object.freeze([
+  { id: 'postXp', icon: 'xp', xp: { text: 10, image: 15, quote: 10, video: 25, article: 50, repurpose: 10 } },
+  { id: 'nextReplies', icon: 'replies', xp: 2, replies: 5 },
+  { id: 'shield', icon: 'streak', days: 1 },
+]);
+
+/** One patron per post type. `rule` is the brief line Claude follows; `extra` is the field the type adds. */
+export const PATRONS = Object.freeze([
+  {
+    id: 'inkwell-ama',
+    art: 'inkwell_ama',
+    name: 'Inkwell Ama',
+    title: 'the Scribe',
+    type: 'text',
+    offer: 'Tell them what you shipped today, in your own words.',
+    rule: 'A text post about something real the player built or learned today. 1-3 short lines, no hashtags, no link.',
+  },
+  {
+    id: 'lumen-okk',
+    art: 'lumen_okk',
+    name: 'Lumen Okk',
+    title: 'the Tinker',
+    type: 'image',
+    offer: 'Show the build: one picture and a line.',
+    rule: 'A caption for a proof image. Also return "shot": what to screenshot (a real screen of today\'s build).',
+    extra: 'shot',
+  },
+  {
+    id: 'twin-wren',
+    art: 'twin_wren',
+    name: 'Twin Wren',
+    title: 'the Echo',
+    type: 'quote',
+    offer: 'Quote one post from your pool and add your take.',
+    rule: 'Pick ONE of the pool posts below and write a quote post with a clear take on it. Return "quote": its id.',
+    extra: 'quote',
+  },
+  {
+    id: 'reel-ranger-juno',
+    art: 'reel_ranger_juno',
+    name: 'Reel Ranger Juno',
+    title: 'the Ranger',
+    type: 'video',
+    offer: 'A 30-second clip: hook, three beats, caption.',
+    rule: 'A video post caption. Also return "hook" (first 3 seconds) and "beats": 3 short shots, under 30 seconds in all.',
+    extra: 'beats',
+    hardOnly: true,
+  },
+  {
+    id: 'old-thalor',
+    art: 'old_thalor',
+    name: 'Old Thalor',
+    title: 'the Sage',
+    type: 'article',
+    offer: 'An X Article: a title and five points.',
+    rule: 'The post that announces an X Article. Also return "title" and "outline": 5 points.',
+    extra: 'outline',
+    article: true,
+  },
+  {
+    id: 'cinder-moth',
+    art: 'cinder_moth',
+    name: 'Cinder Moth',
+    title: 'the Ember',
+    type: 'repurpose',
+    offer: "Turn your week's best reply into a post.",
+    rule: "Turn the player's best verified reply of the week into a standalone post.",
+    needsVerified: true,
+  },
+]);
+
+export const patron = (id) => PATRONS.find((p) => p.id === id);

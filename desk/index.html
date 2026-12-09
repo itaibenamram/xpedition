@@ -226,6 +226,32 @@ nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px
 .x-roundchest{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .rhd .x-combo{margin-left:8px;font-size:24px;color:var(--warn)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Patrons and the quest board (kit 1.6): post quests are visits from original patrons, one per post window. */
+.x-patron { --s: 1; width: calc(128px * var(--s)); height: calc(160px * var(--s)); background: no-repeat 0 0 / calc(512px * var(--s)) calc(160px * var(--s)); image-rendering: pixelated; animation: x-patron-idle 1.2s steps(4) infinite; }
+@keyframes x-patron-idle { to { background-position-x: calc(-512px * var(--s)); } }
+.x-stage .x-patron { --s: 2; position: absolute; bottom: 2%; right: 6%; z-index: 2; }  /* 2x on the stage: the patron stands as tall as the hero, where the boss stood */
+.x-stage.battle.visit { min-height: 340px; }
+.x-stage.visit .x-foe { display: none; }  /* the boss steps aside while a patron visits */
+@container (max-width: 600px) { .x-stage.visit .x-patron { right: -40px; } }
+.x-portrait { width: 128px; height: 128px; flex: none; image-rendering: pixelated; background: var(--track); border: 1px solid var(--track-edge); border-radius: var(--r); }
+.x-visit .who { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; align-items: center; }
+.x-visit .who b { font: 400 22px var(--font-display); display: block; }
+.x-timer { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-sm); background: var(--accb); color: var(--acc); font: 400 16px var(--font-display); }
+.x-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+.x-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); font-size: 12px; color: var(--mute); text-align: center; line-height: 1.2; }
+.x-slot .face { width: 64px; height: 64px; background: no-repeat -32px -6px; image-rendering: pixelated; border-radius: var(--r-sm); }  /* the whole face from the 128 portrait at 1x */
+.x-slot .mystery { width: 64px; height: 64px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: var(--r); font: 400 28px var(--font-display); color: var(--faint); }
+.x-slot.done { border-color: var(--xp); } .x-slot.now { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); color: var(--acc); }
+.x-slot.missed .face { filter: brightness(0); opacity: .45; } .x-slot.missed { color: var(--bad); }
+.x-draft { padding: 10px 12px; background: var(--track); border-radius: var(--r); border-left: 4px solid var(--acc); }
+.x-acts { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 8px; }
+/* Quest board on the desk (flow 3): the patron stands where the boss stood, at 2x like the hero. */
+.stage .x-patron{--s:2;position:absolute;right:6%;bottom:calc(24px*var(--px) - 12px);z-index:2}
+.stage.visit #foe,.stage.visit #foeShadow,.stage.visit #bossPlate{display:none}
+@media(max-width:760px){.stage .x-patron{right:-40px}}
+.boardhd{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);margin:10px 0 6px}
+.x-visit .offer{margin:6px 0 0;font-size:14px}.x-visit .boons{margin-top:2px}.x-move small{font-size:11px;color:var(--mut)}
+.x-draft .ex{display:block;font-size:12px;color:var(--mut);margin-top:6px}
 </style></head><body>
 <div class="wrap">
   <header class="brand"><img src="../art/logo/xpedition_wordmark.png" alt="XPedition"><button class="gearbtn" data-set="1" aria-label="Settings" title="Settings"><img class="ic" src="../art/icons/settings.png" alt=""></button></header>
@@ -239,6 +265,7 @@ nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px
       <div class="hero" id="hero" role="img" aria-label="Your character"></div>
       <div class="shadow-box foe-pos" id="foeShadow" aria-hidden="true"><i></i></div>
       <div class="foe foe-pos anim-boss" id="foe" role="img" aria-label=""></div>
+      <div class="x-patron" id="patron" role="img" aria-label="" hidden></div>
       <div class="plate" id="heroPlate"><b id="heroName"></b><small id="heroLv"></small></div>
       <div class="plate" id="bossPlate"><b id="bossPlateName"></b><small id="bossHpTxt"></small><div class="tr"><i id="bossHp" style="--c:var(--boss)"></i></div></div>
     </div>
@@ -280,7 +307,7 @@ const icon=(n,c='')=>`<img class="ic ${c}" src="../art/icons/${n}.png" alt="">`;
 const DIFF={easy:{n:'Easy',r:15,p:1,size:5},medium:{n:'Medium',r:50,p:2,size:10},hard:{n:'Hard',r:100,p:3,size:20}};
 const START={handle:'@yourhandle',diff:'medium',today:{replies:23,posts:1,round:5},pending:0,goal:{n:50,days:12,pull:1.5},cls:'builder',xp:1640,followers:14,startFollowers:1,streak:2,claimed:[],done:{},
  quests:[
-  {id:'p1',post:true,a:'Original post',h:'',f:'',age:0,replies:0,xp:20,conf:80,post_:'',draft:'Day 3 of building a game that turns growing on X into an RPG. My Builder just hit level 5. Replies earned 13 followers so far, posts earned 0. Replies win.',why:'Build-in-public update from today\'s numbers'},
+  
   {id:'q1',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,replies:4,xp:10,conf:86,post:'Shipping my side project on weekends. What do you cut first when time is short?',draft:'Same boat, two kids and a day job. I cut features, never the daily ship. Smallest thing that works, then I sleep.',why:'Builder asking a question, replies to commenters',moves:[{skill:'workshop-tale',draft:'I cut features, never the daily ship. Smallest thing that works goes out tonight.',confidence:86,bonus:5},{skill:'blueprint',draft:'1. Cut anything a user cannot see 2. Ship the smallest working slice 3. Polish next week.',confidence:80,bonus:5},{skill:'answer',draft:'Settings pages. Nobody opens them in week one.',confidence:78,bonus:0}]},
   {id:'q2',a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,replies:7,xp:10,conf:81,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. It feels like a dev team, Cursor feels like a faster me. Solo, I want the team.',why:'Poll-style, take a side',moves:[{skill:'answer',draft:'Claude Code. Cursor feels like a faster me, Claude feels like a team.',confidence:81,bonus:0},{skill:'workshop-tale',draft:'I run Opus to plan and Sol to build. Solo, I want the team, not a faster me.',confidence:79,bonus:5},{skill:'add',draft:'The real pick is where your specs live. Agents follow a short spec, not a big editor.',confidence:76,bonus:0}]},
   {id:'q3',a:'Lena Ships',h:'lenaships',f:'1.8k',age:18,replies:2,xp:10,conf:78,post:'My agent keeps ignoring my 400-line spec. Anyone else?',draft:'Yes! I moved my specs to .html so I actually read what the agent will do. Shorter contract, clear goal, way fewer misses.',why:'Pain point you solved yourself',moves:[{skill:'blueprint',draft:'1. Cut the spec to one page 2. One goal per run 3. Make it read the spec back first.',confidence:84,bonus:5},{skill:'workshop-tale',draft:'I moved my specs to .html so I read what the agent will build. Way fewer misses.',confidence:82,bonus:5},{skill:'answer',draft:'Yes. 400 lines is a novel to it. One page and one goal per run fixed mine.',confidence:78,bonus:0}]}],
@@ -396,8 +423,30 @@ function skillTree(){if(!E)return '';const m=me(),c=cls();
  return `<div class="box" style="margin-top:12px"><h2 style="margin:0 0 10px">${esc(c.name)} skills</h2><div class="x-tree">${E.tree(m.cls,m.lv,m.st).map(row).join('')}</div><h2 style="margin:16px 0 8px">Stats</h2><div class="x-tree">${Object.keys(SD).map(k=>`<div class="st"><span>${k}</span><span style="grid-column:span 2;color:var(--mut)">${SD[k]}</span></div>`).join('')}</div></div>`}
 function today(){const D=DIFF[S.diff],T=S.today,need=S.goal.n-S.followers,perDay=Math.ceil(need/S.goal.days/ (S.goal.pull/10));
  $('today').innerHTML=`<div><p class="coach" style="margin-top:0">${S.live?coachLive():`Goal: ${S.goal.n} followers in ${S.goal.days} days. ${need} to go at ${S.goal.pull} per 10 replies, so about ${perDay} replies a day.`}</p></div>
- <div><div class="bar" style="margin:0"><div class="bh"><span class="ico-row">${icon('replies','s')}Replies today · ${D.n}</span><b>${T.replies} / ${D.r}</b></div><div class="tr"><i style="width:${Math.min(100,T.replies/D.r*100)}%;--c:var(--xp)"></i></div></div><div class="bar"><div class="bh"><span class="ico-row">${icon('posts','s')}Posts today</span><b>${T.posts} / ${D.p}</b></div><div class="tr"><i style="width:${Math.min(100,T.posts/D.p*100)}%;--c:var(--gold)"></i></div></div></div>
+ <div><div class="bar" style="margin:0"><div class="bh"><span class="ico-row">${icon('replies','s')}Replies today · ${D.n}</span><b>${T.replies} / ${D.r}</b></div><div class="tr"><i style="width:${Math.min(100,T.replies/D.r*100)}%;--c:var(--xp)"></i></div></div>${boardHtml()}</div>
  <div style="text-align:center"><button class="btn pri" data-round="1">Next round</button><div class="meta" style="margin-top:6px">${T.round?`Round ${T.round} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} quests</div></div>`}
+/* Quest board (flow 3): posts are patron visits inside windows, never a list. The engine decides; the desk draws. */
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function dayNow(){const d=new Date(),date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,day={date,weekday:d.getDay(),difficulty:S.diff,handle:S.handle.replace('@','')};let now=d.getHours()*60+d.getMinutes();
+ if(!S.live&&E){const w=E.dayWindows(day)[0];now=w.appears+6}return {day,now}}
+function boardNow(){if(!E)return null;const {day,now}=dayNow();return {day,now,ws:E.boardView(S.save||{},day,now)}}
+const pfx=id=>E.patron(id);
+const faceStyle=p=>`background-image:url(../art/patrons/${p.art}_portrait.png)`;
+function boardHtml(){const B=boardNow();if(!B)return '';const sun=B.day.weekday===0;
+ const slot=w=>{const p=pfx(w.patron),lbl=w.patron==='old-thalor'?'Sun':`${w.start/60}-${w.end/60}`;
+  if(w.state==='coming')return `<div class="x-slot" title="A patron may appear ${hm(w.start)}-${hm(w.end)}"><span class="mystery">?</span>${lbl}</div>`;
+  const cls={here:'now',accepted:'now',posted:'done',missed:'missed'}[w.state],txt={here:`${w.leaves-B.now} min`,accepted:'accepted',posted:'posted',missed:'moved on'}[w.state];
+  return `<button class="x-slot ${cls}" data-visit="${w.n}" aria-label="${esc(p.name)}, ${txt}"><span class="face" style="${faceStyle(p)}"></span>${txt}</button>`};
+ const posted=B.ws.filter(w=>w.state==='posted').length;
+ return `<div class="boardhd"><span class="ico-row">${icon('posts','s')}Posts today</span><b>${posted} / ${B.ws.length}</b></div><div class="x-board">${B.ws.map(slot).join('')}</div>${visitCard(B)}`}
+function visitCard(B){const n=S.visit??B.ws.find(w=>w.state==='here'||w.state==='accepted')?.n,w=B.ws[n];if(!w||(w.state!=='here'&&w.state!=='accepted'&&w.state!=='missed'))return '';
+ const p=pfx(w.patron),who=`<div class="who"><img class="x-portrait" src="../art/patrons/${p.art}_portrait.png" alt=""><div><b>${esc(p.name)}</b><span class="meta">${esc(p.title)} · ${p.type} post</span><div style="margin-top:6px">${w.state==='here'?`<span class="x-timer">${w.leaves-B.now} min left</span>`:''}</div></div></div>`;
+ if(w.state==='missed'){const nx=B.ws.find(x=>x.state==='coming');return `<div class="x-quest x-visit" style="margin-top:10px"><div><b>${esc(p.name)} moved on</b><div class="meta">Came ${hm(w.appears)}, left ${hm(w.leaves)}</div></div><p class="meta" style="margin:0">${nx?`Next window ${hm(nx.start)}-${hm(nx.end)}. A patron may appear.`:'No more windows today.'}</p></div>`}
+ if(w.state==='accepted'){const q=w.quest||{},ex=[q.shot&&`Screenshot: ${q.shot}`,q.hook&&`Hook: ${q.hook}`,q.beats&&`Beats: ${[].concat(q.beats).join(' · ')}`,q.title&&`Title: ${q.title}`,q.outline&&`Outline: ${[].concat(q.outline).join(' · ')}`,q.quoteUrl&&`Quoting ${q.quoteUrl.replace('https://x.com/','@').replace(/\/status\/.*/,'')}`].filter(Boolean);
+  return `<div class="x-quest x-visit post" style="margin-top:10px">${who}<div class="x-draft">${esc(q.draft||'')}${ex.map(e=>`<span class="ex">${esc(e)}</span>`).join('')}</div><div class="x-acts"><a class="btn pri" href="${esc(q.intentUrl||'#')}" target="_blank" rel="noopener">Post on X</a><button class="btn" data-vposted="${w.n}">Posted</button></div></div>`}
+ const sel=S.boon??'postXp',bl={postXp:b=>`+${b.xp[p.type]} XP<small>on this post</small>`,nextReplies:b=>`+${b.xp} XP<small>next ${b.replies} replies</small>`,shield:()=>`Shield<small>streak, 1 day</small>`};
+ return `<div class="x-quest x-visit" style="margin-top:10px">${who}<p class="offer">"${esc(p.offer)}"</p><div class="x-moves boons" role="radiogroup" aria-label="Pick a boon">${E.BOONS.map(b=>`<button class="x-move ${sel===b.id?'on':''}" role="radio" aria-checked="${sel===b.id}" data-boon="${b.id}">${icon(b.icon)}${bl[b.id](b)}</button>`).join('')}</div><div class="x-acts"><button class="btn pri" data-accept="${w.n}">Accept</button><button class="btn" data-visit="-1">Not now</button></div></div>`}
+function stagePatron(){const B=boardNow(),w=B&&B.ws.find(x=>x.state==='here'||x.state==='accepted'),el=$('patron');$('stageBox').classList.toggle('visit',!!w);el.hidden=!w;if(w){const p=pfx(w.patron);el.style.backgroundImage=`url(../art/patrons/${p.art}_idle.png)`;el.setAttribute('aria-label',p.name)}}
 function settings(open){const el=$('settings');el.hidden=!open;if(!open)return;el.innerHTML=`<div class="setbox" role="dialog" aria-modal="true" aria-label="Settings"><h2>${icon('settings')}Settings</h2><b>Daily difficulty</b><div class="seg" role="group" aria-label="Daily difficulty" style="margin-top:8px">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('')}</div><p>${icon('replies','s')} ${DIFF[S.diff].r} replies and ${icon('posts','s')} ${DIFF[S.diff].p} posts a day, ${DIFF[S.diff].size} quests a round.</p><button class="btn pri" data-set="0" style="width:100%">Done</button></div>`}
 function stageArt(n){const has=!!BOSS_ART[n];$('stageBox').classList.toggle('art',has);for(const l of ['far','mid','ground'])$('l'+l).style.backgroundImage=has?`url(../art/stages/stage_${n}_${l}.png)`:''}
 const ANIM_CLS={builder:'builder',scout:'archer',sage:'wizard',jester:'jester',duelist:'knight'};
@@ -415,7 +464,7 @@ async function awayReport(prev){if(prev==null||S.followers<=prev)return;const ga
  await heroDo('attack');await bossDo('hit');if(won){await bossDo('defeat');await heroDo('victory');setTimeout(()=>{delete $('foe').dataset.busy;render()},1200)}}
 window.xpAway=awayReport;
 function coachLive(){const b=BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);return `Next boss: ${b[1]} at ${b[0]} followers. ${b[0]-S.followers} to go.`}
-function render(){sheet();today();tabs();panel()}
+function render(){sheet();today();stagePatron();tabs();panel()}
 function fx(el,txt){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx';f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
 function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');const h=$('hero');h.classList.remove('jump');void h.offsetWidth;h.classList.add('jump');
  if(lvOf(S.xp)>before){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div><div class="num">Level ${lvOf(S.xp)}</div><p>${esc(cls().name)} grows stronger</p></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2200)}}
@@ -424,7 +473,7 @@ function step(d){const Q=S.quests,i=Q.findIndex(q=>q.id===S.shown),n=Q[i+d];if(!
 {let x0=null,y0=0;$('panel').addEventListener('touchstart',e=>{if(!e.target.closest('#encCard'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  $('panel').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)},{passive:true})}
 document.addEventListener('keydown',e=>{if(tab!=='quests'||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-set],[data-diff],[data-round],[data-t],[data-step],[data-more],[data-cur],[data-move],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-set],[data-diff],[data-round],[data-t],[data-step],[data-more],[data-cur],[data-move],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls],[data-visit],[data-boon],[data-accept],[data-vposted]');if(!t)return;
  if(t.dataset.set){settings(t.dataset.set==='1');return}
  if(t.dataset.t){tab=t.dataset.t}
  else if(t.dataset.step){step(+t.dataset.step);return}
@@ -433,6 +482,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-set],[data
  else if(t.dataset.move){S.sel[t.dataset.move]=+t.dataset.i}
  else if(t.dataset.ask){S.asked[t.dataset.ask]=1}
  else if(t.dataset.posted){const q=S.quests.find(x=>x.id===t.dataset.posted),i=S.sel[q.id]??0,m=q.moves?.[i];q.xp=m?moveXp(m,S.round):q.xp;if(m&&E?.skill(m.skill)?.ult&&S.round)S.round.ultUsed=true;S.done[q.id]='posted';delete S.cur;S.dir=1;S.pending+=q.xp;S.combo=(S.combo||0)+1;S.best=Math.max(S.best||0,S.combo);setTimeout(()=>{heroDo('attack');fx($('foe'),`+${q.xp} XP checking`)},50);if(q.post===true)S.today.posts++;else S.today.replies++;tap(q.id,'posted',i)}
+ else if(t.dataset.visit){S.visit=+t.dataset.visit<0?-1:+t.dataset.visit}
+ else if(t.dataset.boon){S.boon=t.dataset.boon}
+ else if(t.dataset.accept){const n=+t.dataset.accept,boon=S.boon??'postXp',{day,now}=dayNow();
+  if(window.xpLive?.accept){t.disabled=true;t.textContent='Drafting…';window.xpLive.accept(day,now,n,boon).then(sv=>{S.save=sv;render()}).catch(err=>{t.disabled=false;t.textContent='Accept';t.insertAdjacentHTML('afterend',`<p class="why">${esc(err?.message||'Failed')}</p>`)});return}
+  const w=E.dayWindows(day)[n];S.save=E.accept(S.save||{xp:0,pending:[],seen:[]},day,now,n,boon,{type:w.type,draft:'Shipped the quest board today: patrons visit at random and offer a boon. Posting stays mine.',intentUrl:'https://x.com/intent/post?text=Shipped%20the%20quest%20board%20today'})}
+ else if(t.dataset.vposted){const n=+t.dataset.vposted,{day}=dayNow(),before=(S.save?.pending??[]).length;
+  const done=sv=>{const p=sv.pending.at(-1);if(sv.pending.length>before){S.pending+=p.xp;setTimeout(()=>{heroDo('attack');fx($('hero'),`+${p.xp} XP checking`)},50)}S.save=sv;S.visit=undefined;render()};
+  if(window.xpLive?.posted){window.xpLive.posted(day,n).then(done).catch(()=>{});return}done(E.postVisit(S.save,day,n));return}
  else if(t.dataset.diff){S.diff=t.dataset.diff;settings(true)}
  else if(t.dataset.round){tab='quests';if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render()}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';$('today').insertAdjacentHTML('beforeend',`<p class="why">Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</p>`)});return}S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={};S.combo=0;S.best=0}
  else if(t.dataset.skip){S.done[t.dataset.skip]='skipped';delete S.cur;S.dir=1;S.combo=0;tap(t.dataset.skip,'skipped')}
@@ -443,7 +500,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-set],[data
 /* Live play (D-7): desk/round.js sets window.xpLive when the page runs as the player's artifact. Without it the desk shows sample data. */
 const kf=n=>n>=1000?(Math.round(n/100)/10)+'k':String(n);
 function tap(id,status,move){window.xpLive?.tap(id,status,move).then(show).catch(()=>{})}
-function show(save,player){if(!save)return;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,replies:q.replies,conf:q.confidence,draft:q.draft,why:q.why,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves}));
+function show(save,player){if(!save)return;S.save=save;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,replies:q.replies,conf:q.confidence,draft:q.draft,why:q.why,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves}));
  S.done={};for(const q of r?.quests??[]){if(q.status!=='open')S.done[q.postId]=q.status;if(q.chosen!=null)S.sel[q.postId]=q.chosen}S.combo=r?.combo??0;S.best=r?.bestCombo??0;S.pending=(save.pending??[]).reduce((a,x)=>a+x.xp,0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render()}
 /* The live player: real handle, followers, XP and learnings replace every sample number. Parts that later stories fill (loot, stats, guild) show as empty. */
 function live(player,save){const day=new Date().toISOString().slice(0,10),rounds=save.rounds??[],todays=rounds.filter(r=>String(r.at).startsWith(day));
@@ -452,20 +509,27 @@ function live(player,save){const day=new Date().toISOString().slice(0,10),rounds
   log:(player.learnings??[]).map(t=>['Voice',t]),today:{round:todays.at(-1)?.n??0,replies:todays.flatMap(r=>r.quests).filter(q=>q.status==='posted').length,posts:0}});
  CLASSES.forEach(c=>{if(!c.starter)c.have=0});$('sampleNote').hidden=true}
 window.xpShow=show;
-function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.sel)S.sel={};if(!S.guild)S.guild=START.guild;if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;sky();render();const ro=new ResizeObserver(()=>{sky()});ro.observe($('stageBox'))}
+function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.sel)S.sel={};if(!S.guild)S.guild=START.guild;if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;sky();render();setInterval(()=>{today();stagePatron()},60000);const ro=new ResizeObserver(()=>{sky()});ro.observe($('stageBox'))}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
 <script type="module">
+import { accept, boardView, dayWindows, postVisit } from '../engine/board.mjs';
 import { nextLocked, tree } from '../engine/stats.mjs';
-import { skill } from '../engine/rules.mjs';
-import { connect, loadPlayer, loadSave, nextRound, sheet, tap } from './round.js';
-window.xpEngine({ skill, tree, nextLocked, sheet });
+import { BOONS, patron, skill } from '../engine/rules.mjs';
+import { acceptVisit, connect, loadPlayer, loadSave, nextRound, postedVisit, sheet, tap } from './round.js';
+window.xpEngine({ skill, tree, nextLocked, sheet, accept, boardView, dayWindows, postVisit, BOONS, patron });
 const live = await connect();
 // Real progress needs only the database; Next round also needs Treg (mcp) and Claude (sample).
 if (live.db) {
-  if (live.mcp && live.sample) window.xpLive = { next: () => nextRound(live), tap: (id, status, move) => tap(live.db, id, status, move) };
+  if (live.mcp && live.sample)
+    window.xpLive = {
+      next: () => nextRound(live),
+      tap: (id, status, move) => tap(live.db, id, status, move),
+      accept: (day, now, n, boon) => acceptVisit(live, day, now, n, boon),
+      posted: (day, n) => postedVisit(live.db, day, n),
+    };
   const [save, player] = await Promise.all([loadSave(live.db), loadPlayer(live.db)]);
   if (player.handle) {
     window.xpShow(save, player);

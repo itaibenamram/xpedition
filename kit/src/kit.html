@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.5">
+<meta name="kit:version" content="1.7">
 <title>XPedition design kit · v1.4</title>
 <style>/*KIT_CSS*/</style>
 </head>
@@ -176,6 +176,39 @@
         <div class="x-skill lock ult"><img class="x-ic" src="../art/icons/xp.png" alt=""><div><b>Ship Log</b><p>Ultimate, once a round.</p><div class="x-track"><i class="gold" style="width:50%"></i></div></div><span class="tag">Lv 10 · PULL 40</span></div>
       </div>
       <figcaption><span class="new">new</span> A skill tree row states the skill's <b>one-line rule</b>. Locked rows are <b>dashed silhouettes with the lock and progress</b>; the ultimate has a gold edge. A stat that is not tracked yet says so instead of showing progress.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="patrons">Patrons and the quest board</h2>
+  <div class="spec">
+    <figure class="full surface pad">
+      <div class="x-icons" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/inkwell_ama_portrait.png" alt=""><b class="sm">Inkwell Ama</b><span class="xs mute">Text post</span></div><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/lumen_okk_portrait.png" alt=""><b class="sm">Lumen Okk</b><span class="xs mute">Proof image</span></div><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/twin_wren_portrait.png" alt=""><b class="sm">Twin Wren</b><span class="xs mute">Quote post</span></div><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/reel_ranger_juno_portrait.png" alt=""><b class="sm">Reel Ranger Juno</b><span class="xs mute">Video</span></div><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/old_thalor_portrait.png" alt=""><b class="sm">Old Thalor</b><span class="xs mute">Article, weekly</span></div><div class="col" style="align-items:center;gap:4px"><img class="x-portrait" src="../art/patrons/cinder_moth_portrait.png" alt=""><b class="sm">Cinder Moth</b><span class="xs mute">Repurpose a winner</span></div></div>
+      <figcaption><span class="new">new</span> Six original patrons, one per post type. <b>Portraits 128x128 and idle strips of 4 frames (128x160) in <code>art/patrons/</code></b>, from the artist, shown at 1x only. A patron <b>faces left, toward the hero</b>; the face never changes between frames, only sparkles and the floating token move.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="x-battle-wrap"><div class="x-stage battle visit"><img class="x-hero idle" src="../art/px/builder_male.png" alt="Builder"><div class="x-patron" style="background-image:url(../art/patrons/inkwell_ama_idle.png)" role="img" aria-label="Inkwell Ama"></div><img class="x-foe" src="../art/bosses/25_echo_wisp.png" alt=""></div></div>
+      <figcaption><span class="new">new</span> A visit: the patron <b>steps onto the stage between hero and boss</b>, idling at 1x (1.2s loop, 4 steps); the boss <b>fades to 30%</b> while the patron is there.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col">
+        <div class="x-board"><div class="x-slot done"><span class="face" style="background-image:url(../art/patrons/inkwell_ama_portrait.png)"></span>9-12<br>posted</div><div class="x-slot now"><span class="face" style="background-image:url(../art/patrons/lumen_okk_portrait.png)"></span>13-16<br>84 min</div><div class="x-slot missed"><span class="face" style="background-image:url(../art/patrons/twin_wren_portrait.png)"></span>17-20<br>moved on</div><div class="x-slot"><span class="mystery">?</span>21-24</div></div>
+        <div class="x-quest x-visit"><div class="who"><img class="x-portrait" src="../art/patrons/lumen_okk_portrait.png" alt=""><div><b>Lumen Okk</b><span class="xs mute">the Lensmaker · proof image</span><div style="margin-top:6px"><span class="x-timer">84 min left</span></div></div></div>
+          <div class="x-moves"><span class="x-move on"><img class="x-ic" src="../art/icons/xp.png" alt="">+15 XP<span class="x-lockreq">on this image</span></span><span class="x-move"><img class="x-ic" src="../art/icons/replies.png" alt="">+2 XP<span class="x-lockreq">next 5 replies</span></span><span class="x-move"><img class="x-ic" src="../art/icons/streak.png" alt="">Shield<span class="x-lockreq">streak, 1 day</span></span></div>
+          <div class="x-acts"><span class="btn x-go">Accept</span><span class="btn">Not now</span></div></div>
+      </div>
+      <figcaption><span class="new">new</span> The <b>board</b> shows today's post windows: <b>mint posted, gold here now with minutes left, red moved on, "?" not yet</b> (who comes is a surprise). Faces are <b>1x crops</b> of the portrait, never scaled. The <b>visit card</b> leads with the 128px portrait and the timer; three <b>boons</b> use the skill buttons; Accept is the one main action.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="chronicle">Chronicle</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="col"><div class="x-tiles"><div class="x-tile"><b>17</b><small>followers</small></div><div class="x-tile"><b>31</b><small>avg views</small></div></div><div class="x-quest"><svg class="x-climb" viewBox="0 0 340 200" role="img" aria-label="Followers per day, Dec 3 to Dec 9: 1, 2, 4, 6, 9, 13, 17. The First Ten defeated on Dec 7; Echo Wisp at 25 in about 3 days at this pace."><line class="grid" x1="28" x2="300" y1="174" y2="174"/><text x="22" y="178" text-anchor="end">0</text><line class="grid" x1="28" x2="300" y1="121" y2="121"/><text x="22" y="125" text-anchor="end">10</text><line class="grid" x1="28" x2="300" y1="41" y2="41"/><text x="22" y="45" text-anchor="end">25</text><polygon class="wash" points="28,174 28,169 62,163 96,153 130,142 164,126 198,105 232,83 232,174"/><polyline class="line" points="28,169 62,163 96,153 130,142 164,126 198,105 232,83"/><polyline class="eta" points="232,83 300,41"/><circle class="dot" cx="232" cy="83" r="5"/><text class="v" x="228" y="73" text-anchor="end">17</text><image href="../art/icons/bosses.png" x="148" y="87" width="32" height="32" style="image-rendering:pixelated"/><image href="../art/icons/bosses.png" x="284" y="7" width="32" height="32" style="image-rendering:pixelated;opacity:.6"/><text x="28" y="194">Dec 3</text><text x="232" y="194" text-anchor="middle">Dec 9</text><text x="300" y="194" text-anchor="middle">~Dec 12</text></svg></div></div>
+      <figcaption><span class="new">new</span> <b>Tiles</b> for headline numbers (big number, small label). <b>The climb</b> is one series in <b>mint, 2px</b>, a 10% wash, a hairline grid at 0 and each boss milestone, the boss icon at 1x where it falls, and the <b>last value labelled</b>; the dashed stretch is the pace to the next boss. Hover or tap shows a day's count.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col"><div class="x-quest"><div class="x-logrow"><span class="x-av">M</span><div style="min-width:0"><b class="sm">@maya_ships</b> <span class="k">Workshop Tale</span><div class="t">Agents break halfway down the page more than anyone admits.</div></div><div class="m"><span title="views">488 v</span><span title="likes">21 ♥</span><span title="replies back">3 ↩</span><img class="x-ic s" src="../art/icons/followers.png" alt="follow" title="followed you"></div><div class="vb"><i style="width:100%"></i></div></div><div class="x-logrow"><span class="x-av">P</span><div style="min-width:0"><b class="sm">@pixel_pete</b> <span class="k">Add</span><div class="t">Disagree a bit: unreadable agent chatter is a logging problem.</div></div><div class="m"><span class="xs mute">checking</span></div></div></div><div class="x-quest"><div class="x-skillbar"><img class="x-ic" src="../art/icons/shape-story.png" alt=""><span>Workshop Tale</span><div class="bar"><i style=width:100%></i></div><b>58</b></div><div class="x-skillbar"><img class="x-ic" src="../art/icons/replies.png" alt=""><span>Answer</span><div class="bar"><i style=width:50%></i></div><b>29</b></div><div class="x-skillbar"><img class="x-ic" src="../art/icons/shape-help.png" alt=""><span>Blueprint</span><div class="bar"><i style=width:41%></i></div><b>24</b></div><div class="x-skillbar thin"><img class="x-ic" src="../art/icons/shape-add.png" alt=""><span>Add</span><div class="bar"><span class=xs>needs 3 checked</span></div><b>–</b></div></div></div>
+      <figcaption><span class="new">new</span> A <b>battle log row</b>: author, skill, the reply, then views, likes, replies back and the follower icon; a mint views bar under it. <b>Skill bars</b>: one hue, longest first, the value at the end; under 3 checked replies a skill says <b>"needs 3 checked"</b> instead of a bar.</figcaption>
     </figure>
   </div>
 

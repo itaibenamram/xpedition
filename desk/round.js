@@ -1,6 +1,8 @@
 // The round inside the desk page (D-7). I/O only: Treg through the player's connector (mcp),
 // drafts through Claude (sample), the save in the desk database (db). Every decision is in engine/.
+import { accept, canAccept, dayWindows, postVisit } from '../engine/board.mjs';
 import { assignSkills, brief } from '../engine/brief.mjs';
+import { postBrief, postQuest } from '../engine/post-brief.mjs';
 import { normalize, rank } from '../engine/rank.mjs';
 import { compact, openQuests, settle, startRound } from '../engine/round.mjs';
 import { DIFFICULTY, levelOf, POOL } from '../engine/rules.mjs';
@@ -93,4 +95,37 @@ export async function nextRound({ db, mcp, sample }, now = new Date()) {
   });
   await store(db, result.save);
   return { ...result, player };
+}
+
+/** The player's day for the quest board: local date, weekday and minute after midnight (flow 3). */
+export function localDay(difficulty, handle, d = new Date()) {
+  const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return { day: { date, weekday: d.getDay(), difficulty, handle }, now: d.getHours() * 60 + d.getMinutes() };
+}
+
+/** Accept a patron's visit (Q3.4): the only Claude call of the board, made while the patron is here. */
+export async function acceptVisit({ db, sample }, day, now, n, boon) {
+  const [save, player, pool] = await Promise.all([loadSave(db), loadPlayer(db), read(db, 'pool/current', null)]);
+  if (!canAccept(save, day, now, n)) throw new Error('The patron has moved on.');
+  const w = dayWindows(day)[n];
+  const posts = [...(pool?.posts ?? [])].sort((a, b) => (b.views ?? 0) - (a.views ?? 0));
+  const prompt = postBrief({
+    patronId: w.patron,
+    voice: player.voice,
+    facts: player.facts ?? [],
+    learnings: player.learnings ?? [],
+    pool: posts,
+  });
+  const quest = postQuest(await sample.json(prompt, { modelTier: 'default' }), w.patron, posts);
+  if (!quest) throw new Error('The draft came back unusable. Try again.');
+  const next = accept(save, day, now, n, boon, quest);
+  await store(db, next);
+  return next;
+}
+
+/** Posted on a visit (Q3.5): pending post XP plus the boon, written to the save. */
+export async function postedVisit(db, day, n) {
+  const next = postVisit(await loadSave(db), day, n, new Date());
+  await store(db, next);
+  return next;
 }
