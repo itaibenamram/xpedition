@@ -23,7 +23,7 @@ export function stats(save, { followersGained = 0, now = new Date() } = {}) {
   const posted = save.posted ?? 0;
   const out = {
     SPEED: posted ? cap((100 * (save.fresh ?? 0)) / posted) : 0,
-    GRIT: cap(streak(save.days, now) * STATS.perStreakDay),
+    GRIT: cap(streak([...(save.days ?? []), ...(save.shields ?? [])], now) * STATS.perStreakDay),
     PULL: posted ? cap(((10 * Math.max(0, followersGained)) / posted) * STATS.pullScale) : 0,
   };
   for (const s of STATS.untracked) out[s] = null;

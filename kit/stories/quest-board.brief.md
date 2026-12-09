@@ -10,8 +10,8 @@ sources: [Itai 2026-12-09 14:17 "different post types = different quests" (TonyC
 depends_on: [play-a-round]
 stores_data: yes
 epic: v1 loop
-status: approved
-prs: []
+status: in development
+prs: [17]
 version: 1
 ---
 
