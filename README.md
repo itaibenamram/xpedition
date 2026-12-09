@@ -1,7 +1,8 @@
 <p align="center"><img src="art/logo/xpedition_wordmark.png" width="468" alt="XPedition" style="image-rendering:pixelated"></p>
 
 <p align="center"><b>A pixel RPG that grows a small X account, one reply at a time.</b><br>
-Every boss is a real follower milestone. Claude finds the posts and drafts the replies. You post them yourself.</p>
+Every boss is a real follower milestone. Claude finds the posts and drafts the replies. You post them yourself.<br>
+<a href="https://itaibenamram.github.io/xpedition/">itaibenamram.github.io/xpedition</a></p>
 
 <p align="center"><img src="docs/img/battle.gif" width="100%" alt="The desk while you were away: new followers hit the boss, the Builder beats The First Ten and the chest drops"></p>
 
@@ -117,6 +118,7 @@ The desk is mobile-first, so you can play a round from your phone. Screenshots s
 | `bin/`, `skills/` | The `xp` CLI and a Claude Code skill for running rounds from the terminal. |
 | `art/src/` | Master art. `npm run art` builds the PNGs: heroes, bosses, icons, logo. |
 | `art/stages/`, `art/anim/` | Stage backgrounds per boss and the animation strips. |
+| `site/` | The landing page. `npm run site` builds it into `dist/site`; GitHub Pages deploys it from `main`. |
 | `kit/` | The [KitFlow](https://github.com/itaibenamram/kitflow) design kit and user stories. Open `kit/index.html`. |
 | `fonts/` | Jersey 15 and Rubik (SIL OFL 1.1). |
 
