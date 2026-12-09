@@ -9,7 +9,7 @@
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
 <meta name="kit:status" content="for approval">
-<meta name="kit:version" content="2">
+<meta name="kit:version" content="3">
 <meta name="kit:epic" content="v1 loop">
 <title>Flow · Play a round of replies</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
@@ -422,6 +422,23 @@ figcaption b { color: var(--ink); }
 .x-plate small { margin-left: 6px; color: var(--mut); } .x-plate .x-track { margin-top: 4px; height: 10px; }
 .x-battle-wrap { container-type: inline-size; }
 @container (max-width: 600px) { .x-stage.battle .x-foe { width: 256px; height: 256px; right: -56px; } .x-stage.battle .x-hero { left: 30%; } }
+/* Moves, combo and round chest (kit 1.4) */
+.x-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.x-move { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 6px; min-height: var(--tap, 44px); border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); box-shadow: inset 0 1px 0 var(--line2); font: 400 16px var(--font-display); color: var(--ink); }
+.x-move.on { border-color: var(--xp); box-shadow: inset 0 0 0 1px var(--xp); }
+.x-move.cls { border-color: var(--acc); }
+.x-move .x-bonus { position: absolute; top: -9px; right: -4px; padding: 0 4px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 14px var(--font-display); line-height: 16px; }
+.x-combo { display: inline-flex; align-items: center; gap: 4px; font: 400 24px var(--font-display); color: var(--warn); line-height: 1; }
+.x-combo small { font-size: 14px; color: var(--mut); }
+.x-roundchest { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 16px; background: var(--panel); border: 1px solid var(--acc); border-radius: var(--r-lg); box-shadow: inset 0 1px 0 var(--line2); }
+.x-roundchest .x-ic { width: 64px; height: 64px; }
+.x-roundchest .x-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.x-roundchest .x-stats span { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--mut); }
+.x-roundchest .x-stats b { font: 400 22px var(--font-display); color: var(--ink); }
+/* Phone steps side by side: captions and check chips wrap inside their step (they overflowed into the next step) */
+.steps.row .step { width: min-content; }
+.steps.row .cap > div { min-width: 0; }
+.steps.row .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
 </style>
 <style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 </head>
@@ -468,21 +485,21 @@ figcaption b { color: var(--ink); }
 <metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmNGJlMTdjMC1hYzJiLTRiNGUtYjBjZS1hZDg1ZjRlMGEyYWIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaBoDJnLtS6b0IUao3yTmJOAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxZTM2MDljZi1iZjhkLTQzMTktOGU1NC03YmEyYWMzMzQxMjVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNocPLcyC6c0UZrSb33fz1ybwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg3X3H7vBHjyvH3UP5w+7F5Xya6n5AWi1Is6KTHl/M69mkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKslHGv8+XKn19B+cCleJuUAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINA2px/odjAVkjdXMyDYELC5nnEdMhZrFDJPidrW1qeyZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRJOZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY0YmUxN2MwLWFjMmItNGI0ZS1iMGNlLWFkODVmNGUwYTJhYi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjUzNDgyMzUxLTJiYmItNDE5Ny04YmM1LTBmYzE0MWMxMGUzMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDdfcfu8EePK8fdQ/nD7sXlfJrqfkBaLUizopMeX8zr2aJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggWpHkSeTtDC/eFb8rTVGxnxCmCQcayFMGW/KGtTkuVdyiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg6NuzQUa3FqPnZmPIwolTtOXrvwOV5jOOb2x/U0l1aM10Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQK2XAu0c/DnXfL5t9ZvDWG8iPkP8N9zr9CGKJ20hTyXYhn5BKVSgeKqSOHzouOiRlgjRwdcQBbRoZffG4+fz1uo=</c2pa:manifest></metadata></svg>
 
 <div class="kit-bar">
-  <a href="kit.html"><b>XPedition</b></a><span class="chip line">kit v1.2 · flow 1 · blueprint</span>
+  <a href="kit.html"><b>XPedition</b></a><span class="chip line">kit v1.4 · flow 1 · blueprint</span>
   <nav><a href="#decisions">Decisions</a><a href="#architecture">Architecture</a><a href="#data-model">Data</a><a href="#contract">Contract</a><a href="#screens">Screens</a><a href="#edges">Edge cases</a><a href="#code-hygiene">Code</a></nav>
   <span class="grow"></span>
 </div>
 <div class="page">
   <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#decisions">Decisions</a><a class="chip line" href="#architecture">Architecture</a><a class="chip line" href="#data-model">Data</a><a class="chip line" href="#contract">Contract</a><a class="chip line" href="#screens">Screens</a><a class="chip line" href="#edges">Edge cases</a><a class="chip line" href="#code-hygiene">Code</a></nav>
-  <div class="flow-head"><h1>Flow · Play a round of replies</h1><span class="grow"></span><span class="chip">kit v1.2 · flow 1 · v2</span><span class="chip warn">for your approval</span><span class="row kit-issues"><span class="chip line">epic v1 loop</span></span></div>
-  <p class="story"><b>As a player,</b> I tap Next round and get a round of fresh posts worth replying to (5 on Easy, 10 on Medium, 20 on Hard), each with a draft in my voice. I open each one on X with the draft filled in, edit it if I want, post it myself, and mark it Posted or Skip. When the round ends I see what it earned, marked "checking" until the engine finds my replies on X, and how far I am toward today's target. Nothing ever posts for me.</p>
+  <div class="flow-head"><h1>Flow · Play a round of replies</h1><span class="grow"></span><span class="chip">kit v1.4 · flow 1 · v3</span><span class="chip warn">for your approval</span><span class="row kit-issues"><span class="chip line">epic v1 loop</span></span></div>
+  <p class="story"><b>As a player,</b> I tap Next round and get a round of fresh posts worth replying to (5 on Easy, 10 on Medium, 20 on Hard), each with three moves to pick from: three replies in my voice, each a different shape, and my class's move earns a bonus. I pick a move, open it on X with the draft filled in, edit it if I want, post it myself, and mark it Posted or Skip. Every Posted lands as a hit: my hero attacks, the XP pops and a combo builds while I keep posting. When the round ends a chest opens with what it earned, marked "checking" until the engine finds my replies on X. Nothing ever posts for me.</p>
 
   <div class="ops" id="decisions">
     <div class="ops-tile"><div class="k">Where it plays</div><div class="v">Claude artifact desk, taps saved in its database (D-5)</div></div>
     <div class="ops-tile"><div class="k">Round size</div><div class="v">Easy 5 · Medium 10 · Hard 20 (D-6)</div></div>
     <div class="ops-tile"><div class="k">Where the round runs</div><div class="v">In the desk page: Treg via your connector, engine in the page (D-7)</div></div>
-    <div class="ops-tile"><div class="k">Claude's job</div><div class="v">One call: brief in, drafts out. Nothing else.</div></div>
-    <div class="ops-tile"><div class="k">Cost per round</div><div class="v mono">1 Claude call · ≤ $0.004 data</div></div>
+    <div class="ops-tile"><div class="k">Claude's job</div><div class="v">One call: brief in, 3 moves per post out. Nothing else.</div></div>
+    <div class="ops-tile"><div class="k">Cost per round</div><div class="v mono">1 Claude call (~1.2k tokens out on Medium) · ≤ $0.006 data</div></div>
   </div>
 
   <section class="module" id="architecture">
@@ -507,13 +524,14 @@ figcaption b { color: var(--ink); }
 
   <section class="module" id="data-model">
     <h2 class="sec-hd">Data model</h2>
-<div class="erd-wrap"><svg class="erd" width="1093" height="246" viewBox="0 0 1093 246" role="img" aria-label="Data model: player briefs round; day has round; round has quest; quest replies to pool post; quest makes when posted pending action."><defs><marker id="erd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs><path d="M193 198 L385.5 198 L385.5 86" marker-end="url(#erd-arrow)"/><text class="e" x="393.5" y="146" text-anchor="start">briefs</text><path d="M193 58 L273 58" marker-end="url(#erd-arrow)"/><text class="e" x="233" y="51" text-anchor="middle">has</text><path d="M498 58 L578 58" marker-end="url(#erd-arrow)"/><text class="e" x="538" y="51" text-anchor="middle">has</text><path d="M687.5 86 L687.5 170" marker-end="url(#erd-arrow)"/><text class="e" x="695.5" y="132" text-anchor="start">replies to</text><path d="M797 58 L923 58" marker-end="url(#erd-arrow)"/><text class="e" x="860" y="51" text-anchor="middle">makes when posted</text><g><rect x="20" y="30" width="173" height="56" rx="8"/><text class="t" x="32" y="53">Day</text><text class="s" x="32" y="72">difficulty · round size</text></g><g class="key"><rect x="273" y="30" width="225" height="56" rx="8"/><text class="t" x="285" y="53">Round</text><text class="s" x="285" y="72">number · size · cost · Claude calls</text></g><g class="key"><rect x="578" y="30" width="219" height="56" rx="8"/><text class="t" x="590" y="53">Quest</text><text class="s" x="590" y="72">draft · confidence · why · status</text></g><g><rect x="578" y="170" width="219" height="56" rx="8"/><text class="t" x="590" y="193">Pool post</text><text class="s" x="590" y="212">author · followers · age · replies</text></g><g><rect x="923" y="30" width="150" height="56" rx="8"/><text class="t" x="935" y="53">Pending action</text><text class="s" x="935" y="72">quest id · posted at</text></g><g><rect x="20" y="170" width="173" height="56" rx="8"/><text class="t" x="32" y="193">Player</text><text class="s" x="32" y="212">voice · topics · learnings</text></g></svg></div>
+<div class="erd-wrap"><svg class="erd" width="1161" height="386" viewBox="0 0 1161 386" role="img" aria-label="Data model: player briefs round; day has round; round has quest; quest replies to pool post; quest makes when posted pending action; quest offers 3 move."><defs><marker id="erd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs><path d="M193 338 L408 338 L408 226" marker-end="url(#erd-arrow)"/><text class="e" x="416" y="286" text-anchor="start">briefs</text><path d="M193 198 L273 198" marker-end="url(#erd-arrow)"/><text class="e" x="233" y="191" text-anchor="middle">has</text><path d="M543 198 L623 198" marker-end="url(#erd-arrow)"/><text class="e" x="583" y="191" text-anchor="middle">has</text><path d="M732.5 226 L732.5 310" marker-end="url(#erd-arrow)"/><text class="e" x="740.5" y="272" text-anchor="start">replies to</text><path d="M732.5 170 L732.5 86" marker-end="url(#erd-arrow)"/><text class="e" x="740.5" y="132" text-anchor="start">makes when posted</text><path d="M842 198 L922 198" marker-end="url(#erd-arrow)"/><text class="e" x="882" y="191" text-anchor="middle">offers 3</text><g><rect x="20" y="170" width="173" height="56" rx="8"/><text class="t" x="32" y="193">Day</text><text class="s" x="32" y="212">difficulty · round size</text></g><g class="key"><rect x="273" y="170" width="270" height="56" rx="8"/><text class="t" x="285" y="193">Round</text><text class="s" x="285" y="212">number · size · cost · Claude calls · combo</text></g><g class="key"><rect x="623" y="170" width="219" height="56" rx="8"/><text class="t" x="635" y="193">Quest</text><text class="s" x="635" y="212">chosen move · why · status</text></g><g><rect x="922" y="170" width="219" height="56" rx="8"/><text class="t" x="934" y="193">Move</text><text class="s" x="934" y="212">shape · draft · confidence · class</text></g><g><rect x="623" y="310" width="219" height="56" rx="8"/><text class="t" x="635" y="333">Pool post</text><text class="s" x="635" y="352">author · followers · age · replies</text></g><g><rect x="623" y="30" width="219" height="56" rx="8"/><text class="t" x="635" y="53">Pending action</text><text class="s" x="635" y="72">quest id · posted at · class bonus</text></g><g><rect x="20" y="310" width="173" height="56" rx="8"/><text class="t" x="32" y="333">Player</text><text class="s" x="32" y="352">voice · topics · learnings</text></g></svg></div>
     <table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
       <tr><td>Day</td><td>Today's difficulty and round size</td><td>Medium until story 2 lets the player pick</td></tr>
-      <tr><td>Round</td><td>Number, size, start time, data cost, Claude calls</td><td>Size is 5, 10 or 20 from <span class="mono">DIFFICULTY</span>; fewer only when the pool is short</td></tr>
-      <tr><td>Quest</td><td>Draft, confidence, why, intent link, status open, posted or skipped</td><td>Only drafts that passed lint; unsettled quests carry into the next round and count toward its size</td></tr>
+      <tr><td>Round</td><td>Number, size, start time, data cost, Claude calls, combo (current and best)</td><td>Size is 5, 10 or 20 from <span class="mono">DIFFICULTY</span>; fewer only when the pool is short</td></tr>
+      <tr><td>Quest</td><td>Up to 3 moves, the chosen move, why, status open, posted or skipped</td><td>Only moves that passed lint; a quest with none is dropped; unsettled quests carry into the next round and count toward its size</td></tr>
+      <tr><td>Move</td><td>Shape, draft, confidence, intent link; <span class="mono">class</span> when it is the player's class shape</td><td>3 different shapes per quest; the class shape is among them when it fits the post</td></tr>
       <tr><td>Pool post</td><td>A post the engine found and ranked</td><td>Under 60 minutes old, not by a follower, never in a past round</td></tr>
-      <tr><td>Pending action</td><td>What Posted creates</td><td>Story 5 turns it into XP or drops it after 24 h</td></tr>
+      <tr><td>Pending action</td><td>What Posted creates, with <span class="mono">classBonus</span> when the class move was posted</td><td>Story 5 turns it into XP or drops it after 24 h</td></tr>
       <tr><td>Player</td><td>Voice, topics, latest learnings</td><td>Lives in the desk database so the page can write the brief</td></tr>
     </table>
     <p class="xs mute">In code: <span class="mono">save.day</span>, <span class="mono">save.rounds[]</span>, <span class="mono">rounds[].quests[]</span>, <span class="mono">cache/pool.json</span>, <span class="mono">save.pending[]</span> (from <span class="mono">engine/score.mjs</span>). In the desk database: <span class="mono">save/main</span>, <span class="mono">pool/current</span>, <span class="mono">player/main</span>.</p>
@@ -525,19 +543,21 @@ figcaption b { color: var(--ink); }
 <pre class="code">drafts.json  (Claude writes; apply rejects anything else)
 [
   { "postId": "1866012345678901234",
-    "draft": "Same boat, two kids and a day job. I cut features, never the daily ship.",
-    "confidence": 86,
     "why": "Dad builder asking a question, replies to commenters",
-    "shape": "story" }
+    "moves": [
+      { "shape": "story", "draft": "Same boat, two kids and a day job. I cut features, never the daily ship.", "confidence": 86 },
+      { "shape": "ask", "draft": "What did you cut last week that you thought you'd miss?", "confidence": 80 },
+      { "shape": "side", "draft": "Cut scope, never the ship. A small thing out today beats a big thing next month.", "confidence": 78 } ] }
 ]</pre>
-<pre class="code">save.json › rounds[]  (apply writes)
+<pre class="code">save.json › rounds[]  (apply writes; taps update)
 { "n": 2, "size": 10, "at": "2026-12-09T10:20:00Z",
   "costUsd": 0.002, "claudeCalls": 1, "searches": 0,
+  "combo": 3, "bestCombo": 5,
   "quests": [
     { "postId": "1866012345678901234", "author": "mayabuilds",
-      "draft": "Same boat, two kids…", "confidence": 86,
-      "intentUrl": "https://x.com/intent/post?in_reply_to=1866…&amp;text=…",
-      "status": "open" } ] }</pre>
+      "moves": [ { "shape": "story", "class": true, "draft": "Same boat…",
+                   "confidence": 86, "intentUrl": "https://x.com/intent/post?in_reply_to=1866…&amp;text=…" }, … ],
+      "chosen": 0, "status": "open" } ] }</pre>
     </div>
   </section>
 
@@ -547,7 +567,7 @@ figcaption b { color: var(--ink); }
       <div class="frame phone" style="height:560px"><div class="status"><span>9:41</span><span>XPedition</span></div>
         <div class="phone-body">
           <div class="x-bar"><div class="hd"><span>Replies today</span><b>10 / 50</b></div><div class="x-track"><i class="xp" style="width:20%"></i></div></div>
-          <div class="row"><b class="x-num">Round 2 of 5</b><span class="grow"></span><span class="sm mute">Medium · 10 quests</span></div>
+          <div class="row"><b class="x-num">Round 2 of 5</b><span class="grow"></span><span class="sm mute">Medium · 10 encounters</span></div>
           <div class="x-quest"><div class="top"><span class="sk o"></span><div class="col grow" style="gap:6px"><span class="sk l" style="width:120px"></span><span class="sk t" style="width:70%"></span></div></div><span class="sk t" style="width:90%"></span><span class="sk t" style="width:60%"></span></div>
           <div class="x-quest"><div class="top"><span class="sk o"></span><div class="col grow" style="gap:6px"><span class="sk l" style="width:120px"></span><span class="sk t" style="width:70%"></span></div></div><span class="sk t" style="width:90%"></span><span class="sk t" style="width:60%"></span></div>
           <div class="x-quest"><div class="top"><span class="sk o"></span><div class="col grow" style="gap:6px"><span class="sk l" style="width:120px"></span><span class="sk t" style="width:70%"></span></div></div><span class="sk t" style="width:90%"></span><span class="sk t" style="width:60%"></span></div>
@@ -555,102 +575,99 @@ figcaption b { color: var(--ink); }
       </div>
       <div class="cap"><span class="num">1</span><div>
         <h3>Next round</h3>
-        <p>The round header names the round and today's size. One skeleton per quest shows while the scripts rank the pool and Claude drafts. The pool was fetched 22 minutes ago, so no new search runs.</p>
-        <div class="checks"><span class="check" data-check="Q1.1" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.1 one Claude call and no new X searches when the pool is under 1 hour old · not started</span></div>
+        <p>The round header names the round and today's size. One skeleton per encounter shows while the scripts rank the pool and Claude drafts. The pool was fetched 22 minutes ago, so no new search runs.</p>
+        <div class="checks"><span class="check" data-check="Q1.1" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.1 one Claude call and no new X searches when the pool is under 1 hour old · done</span></div>
       </div></div>
     </section>
 
     <section class="step">
       <div class="frame phone" style="height:560px"><div class="status"><span>9:42</span><span>XPedition</span></div>
         <div class="phone-body">
-          <div class="row"><b class="x-num">Round 2 of 5</b><span class="grow"></span><span class="sm mute">0 of 10 quests done</span></div>
-          <div class="x-quest"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">@mayabuilds · 3.1k · 22 min · 4 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">86% sure</span></div></div>
+          <div class="row"><b class="x-num">Round 2 of 5</b><span class="grow"></span><span class="sm mute">0 of 10 encounters</span></div>
+          <div class="x-quest"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">@mayabuilds · 3.1k · 22 min · 4 replies</div></div><div class="x-reward"><span class="x-num">+15 XP</span><span class="xs mute">86% sure</span></div></div>
             <p class="sm mute">Shipping my side project after the kids sleep. What do you cut first when time is short?</p>
-            <p class="x-draft">Same boat, two kids and a day job. I cut features, never the daily ship.</p>
-            <p class="xs mute">Why: dad builder asking a question, replies to commenters</p>
-            <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
+            <div class="x-moves"><span class="x-move cls"><img class="x-ic" src="../art/icons/shape-story.png" alt="">Story<span class="x-bonus">+5</span></span><span class="x-move"><img class="x-ic" src="../art/icons/shape-ask.png" alt="">Ask</span><span class="x-move"><img class="x-ic" src="../art/icons/shape-side.png" alt="">Take a side</span></div></div>
           <div class="x-quest"><div class="top"><span class="x-av">D</span><div><b>Dev Kofi</b><div class="xs mute">@devkofi · 6.4k · 31 min · 7 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">81% sure</span></div></div>
             <p class="sm mute">Claude Code or Cursor for a solo SaaS in 2026? Pick one.</p>
-            <p class="x-draft">Claude Code. Cursor feels like a faster me, Claude feels like a team.</p>
-            <p class="xs mute">Why: poll, take a side</p>
-            <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
+            <div class="x-moves"><span class="x-move"><img class="x-ic" src="../art/icons/shape-side.png" alt="">Take a side</span><span class="x-move"><img class="x-ic" src="../art/icons/shape-quip.png" alt="">Quip</span><span class="x-move cls"><img class="x-ic" src="../art/icons/shape-story.png" alt="">Story<span class="x-bonus">+5</span></span></div></div>
         </div>
       </div>
       <div class="cap"><span class="num">2</span><div>
-        <h3>The round's quests</h3>
-        <p>Ten quests on Medium, best first. Each shows the post, the draft, the reward, the confidence and why it was picked. Pool rules start from what works on Itai's desk today and live in <span class="mono">engine/rules.mjs</span>.</p>
-        <div class="checks"><span class="check" data-check="Q1.2" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · not started</span><span class="check" data-check="Q1.3" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.3 every draft shown passed the engine's lint · not started</span></div>
+        <h3>Encounters with three moves</h3>
+        <p>Ten encounters on Medium, best first. Each shows the post and three moves, each a different reply shape. The Builder's move is Story, so it has a gold edge and +5. All 30 drafts came from the one Claude call.</p>
+        <div class="checks"><span class="check" data-check="Q1.2" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · done</span><span class="check" data-check="Q1.8">Q1.8 up to 3 moves of different shapes from the one call, the class shape among them when it fits · not started</span></div>
       </div></div>
     </section>
 
     <section class="step">
-      <div class="frame phone" style="height:560px"><div class="status"><span>9:44</span><span>XPedition</span></div>
+      <div class="frame phone" style="height:560px"><div class="status"><span>9:43</span><span>XPedition</span></div>
         <div class="phone-body">
-          <div class="row"><b class="x-num">Round 2 of 5</b><span class="grow"></span><span class="sm mute">0 of 10 quests done</span></div>
-          <div class="x-quest"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">@mayabuilds · 3.1k · 24 min · 5 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">86% sure</span></div></div>
+          <div class="row"><b class="x-num">Round 2 of 5</b><span class="grow"></span><span class="sm mute">0 of 10 encounters</span></div>
+          <div class="x-quest"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">@mayabuilds · 3.1k · 23 min · 4 replies</div></div><div class="x-reward"><span class="x-num">+15 XP</span><span class="xs mute">86% sure</span></div></div>
+            <p class="sm mute">Shipping my side project after the kids sleep. What do you cut first when time is short?</p>
+            <div class="x-moves"><span class="x-move cls on"><img class="x-ic" src="../art/icons/shape-story.png" alt="">Story<span class="x-bonus">+5</span></span><span class="x-move"><img class="x-ic" src="../art/icons/shape-ask.png" alt="">Ask</span><span class="x-move"><img class="x-ic" src="../art/icons/shape-side.png" alt="">Take a side</span></div>
+            <p class="x-draft">Same boat, two kids and a day job. I cut features, never the daily ship.</p>
+            <p class="xs mute">Why: dad builder asking a question, replies to commenters</p>
+            <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
+          <div class="x-quest"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">@mayabuilds · 3.1k · 24 min · 5 replies</div></div><div class="x-reward"><span class="x-num">+15 XP</span><span class="xs mute">86% sure</span></div></div>
             <p class="sm">Did you post it?</p>
             <div class="x-acts"><span class="btn primary">Posted</span><span class="btn">Skip</span></div></div>
-          <div class="x-quest"><div class="top"><span class="x-av">D</span><div><b>Dev Kofi</b><div class="xs mute">@devkofi · 6.4k · 31 min · 7 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">81% sure</span></div></div>
-            <p class="x-draft">Claude Code. Cursor feels like a faster me, Claude feels like a team.</p>
-            <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
         </div>
       </div>
       <div class="cap"><span class="num">3</span><div>
-        <h3>Reply on X, then Posted or Skip</h3>
-        <p>Reply on X opens the X app with the draft filled in. The player edits and posts there. Back on the desk the card asks Posted or Skip instead of offering Reply again.</p>
-        <div class="checks"><span class="check" data-check="Q1.4" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.4 Reply on X is an intent link with the draft; nothing ever posts for the player · not started</span></div>
+        <h3>Pick a move, Reply on X</h3>
+        <p>Tapping a move opens its draft, confidence and why. Reply on X opens X with that draft filled in; the player edits and posts there. Back on the desk the card (shown below, after X) asks Posted or Skip.</p>
+        <div class="checks"><span class="check" data-check="Q1.3">Q1.3 every move shown passed the engine's lint · partly</span><span class="check" data-check="Q1.4">Q1.4 Reply on X is an intent link with the chosen draft; nothing ever posts for the player · partly</span></div>
       </div></div>
     </section>
 
     <section class="step">
       <div class="frame phone" style="height:560px"><div class="status"><span>9:45</span><span>XPedition</span></div>
         <div class="phone-body">
-          <div class="x-bar"><div class="hd"><span>Replies today</span><b>11 / 50<span class="x-pend">1 checking</span></b></div><div class="x-track"><i class="xp" style="width:20%"></i><i class="pend" style="width:2%"></i></div></div>
-          <div class="row"><b class="x-num">Round 2 of 5</b><span class="grow"></span><span class="sm mute">1 of 10 quests done</span></div>
-          <div class="x-quest done"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">Posted just now</div></div><div class="x-reward"><span class="x-pend">+10 checking</span></div></div></div>
-          <div class="x-quest"><div class="top"><span class="x-av">D</span><div><b>Dev Kofi</b><div class="xs mute">@devkofi · 6.4k · 32 min · 7 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">81% sure</span></div></div>
-            <p class="x-draft">Claude Code. Cursor feels like a faster me, Claude feels like a team.</p>
-            <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
+          <div class="row"><span class="x-combo"><img class="x-ic" src="../art/icons/combo.png" alt="">x3 <small>combo</small></span><span class="grow"></span><span class="x-float">+15 XP</span></div>
+          <div class="x-bar"><div class="hd"><span>Replies today</span><b>13 / 50<span class="x-pend">3 checking</span></b></div><div class="x-track"><i class="xp" style="width:20%"></i><i class="pend" style="width:6%"></i></div></div>
+          <div class="x-quest done"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">Posted just now · Story</div></div><div class="x-reward"><span class="x-pend">+15 checking</span></div></div></div>
+          <div class="x-quest"><div class="top"><span class="x-av">D</span><div><b>Dev Kofi</b><div class="xs mute">@devkofi · 6.4k · 31 min · 7 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">81% sure</span></div></div>
+            <p class="sm mute">Claude Code or Cursor for a solo SaaS in 2026? Pick one.</p>
+            <div class="x-moves"><span class="x-move"><img class="x-ic" src="../art/icons/shape-side.png" alt="">Take a side</span><span class="x-move"><img class="x-ic" src="../art/icons/shape-quip.png" alt="">Quip</span><span class="x-move cls"><img class="x-ic" src="../art/icons/shape-story.png" alt="">Story<span class="x-bonus">+5</span></span></div></div>
         </div>
       </div>
       <div class="cap"><span class="num">4</span><div>
-        <h3>Posted: +10 checking</h3>
-        <p>The card fades and its reward turns gold, marked "checking". Today's bar gets a gold tail. Skip fades the card with no reward; the skipped draft is kept so the next brief can learn from it.</p>
-        <div class="checks"><span class="check" data-check="Q1.5" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.5 Posted adds a pending action shown as "checking", never confirmed XP; Skip earns nothing and is kept for learning · not started</span></div>
+        <h3>Posted: a hit</h3>
+        <p>On the stage above the round, the hero plays its attack strip. "+15 XP" (10 plus the class bonus) floats up, marked checking. The combo goes to x3; a Skip would reset it. The combo is only shown and never adds XP.</p>
+        <div class="checks"><span class="check" data-check="Q1.5" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.5 Posted adds a pending action shown as "checking", never confirmed XP; Skip earns nothing and is kept for learning · done</span><span class="check" data-check="Q1.9">Q1.9 the class move adds a pending +5; the combo counts Posted in a row and a Skip resets it · not started</span></div>
       </div></div>
     </section>
 
     <section class="step">
       <div class="frame phone" style="height:560px"><div class="status"><span>10:02</span><span>XPedition</span></div>
         <div class="phone-body">
-          <div class="surface pad col" style="gap:8px">
-            <b class="x-num">Round 2 done</b>
-            <div class="row"><span class="sm">8 posted · 2 skipped</span><span class="grow"></span><span class="x-pend">+80 checking</span></div>
-            <p class="xs mute">1 Claude call · $0.002 data · 0 new searches</p>
-          </div>
+          <div class="x-roundchest"><img class="x-ic" src="../art/icons/loot.png" alt=""><b class="x-num">Round 2 cleared</b>
+            <div class="x-stats"><span><b>+95</b>XP checking</span><span><b>x5</b>best combo</span><span><b>$0.002</b>1 Claude call</span></div>
+            <p class="xs mute">8 posted · 2 skipped · moves: 4 Story, 2 Ask, 2 Take a side</p>
+            <span class="btn x-go" style="width:100%">Next round</span></div>
           <div class="x-bar"><div class="hd"><span>Replies today</span><b>18 / 50<span class="x-pend">8 checking</span></b></div><div class="x-track"><i class="xp" style="width:20%"></i><i class="pend" style="width:16%"></i></div></div>
-          <span class="btn x-go">Next round</span>
-          <span class="sm mute">Round 3 of 5 · 10 quests</span>
+          <span class="sm mute">Round 3 of 5 · 10 encounters</span>
         </div>
       </div>
       <div class="cap"><span class="num">5</span><div>
-        <h3>Round end</h3>
-        <p>What the round earned, all of it still checking, today's progress, and what the round cost. Next round is the only main action.</p>
-        <div class="checks"><span class="check" data-check="Q1.6" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.6 the round end shows its data cost and Claude calls · not started</span></div>
+        <h3>Round chest</h3>
+        <p>When the last encounter is settled a chest drops and opens: the round's XP (all still checking), best combo, the moves used, and the cost. Next round is the only main action.</p>
+        <div class="checks"><span class="check" data-check="Q1.6" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.6 the round end shows its data cost and Claude calls · done</span><span class="check" data-check="Q1.10">Q1.10 the chest opens only when every encounter is settled · not started</span></div>
       </div></div>
     </section>
 
     <section class="step">
       <div class="frame phone" style="height:560px"><div class="status"><span>23:40</span><span>XPedition</span></div>
         <div class="phone-body">
-          <div class="row"><b class="x-num">Round 4 of 5</b><span class="grow"></span><span class="sm mute">Medium · 10 quests</span></div>
+          <div class="row"><b class="x-num">Round 4 of 5</b><span class="grow"></span><span class="sm mute">Medium · 10 encounters</span></div>
           <div class="empty"><b>No fresh posts right now</b><span class="sm">Next pool in 18 min. Your topics found 0 posts under 60 minutes old.</span><span class="btn">Change topics</span></div>
         </div>
       </div>
       <div class="cap"><span class="num">6</span><div>
         <h3>No fresh posts</h3>
         <p>An empty pool says when the next one is ready and makes no Claude call. A short pool (say 6 posts on Medium) plays a round of 6.</p>
-        <div class="checks"><span class="check" data-check="Q1.7" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.7 a short pool shows what it has; an empty pool makes no Claude call · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.7" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.7 a short pool shows what it has; an empty pool makes no Claude call · done</span></div>
       </div></div>
     </section>
   </div>
@@ -662,42 +679,50 @@ figcaption b { color: var(--ink); }
       <tr><td>Post deleted before Posted</td><td>The card says the post is gone; Posted gives no XP</td></tr>
       <tr><td>Posted tapped twice</td><td>Counts once (<span class="mono">claim</span> ignores a known id)</td></tr>
       <tr><td>Next round with quests still open</td><td>Open quests carry over and count toward the new round's size</td></tr>
-      <tr><td>A draft fails lint twice</td><td>It is dropped; the round shows one fewer quest</td></tr>
+      <tr><td>A move fails lint</td><td>That move is dropped; an encounter with no move left is dropped and the round shows one fewer</td></tr>
+      <tr><td>The class shape does not fit a post</td><td>The encounter shows 3 other shapes and no +5</td></tr>
+      <tr><td>Undo after Posted</td><td>The pending action and its class bonus go; the combo drops by one</td></tr>
     </table>
   </section>
 
   <section class="module" id="left-out">
     <h2 class="sec-hd">Left out</h2>
-    <p>Original posts (story 4), verification and confirmed XP (story 5), follower loot (story 6), level-ups and bosses (stories 7 and 8), picking the difficulty and the goal coach (story 2), quote posts.</p>
+    <p>Encounters one at a time and "while you were away" (next version), the Daily quest board with post encounters and patrons (D-9), original posts (story 4), verification and confirmed XP (story 5), follower loot (story 6), level-ups and bosses (stories 7 and 8), picking the difficulty and the goal coach (story 2), quote posts.</p>
   </section>
 
   <section class="module" id="code-hygiene">
     <h2 class="sec-hd">Code hygiene</h2>
     <p>Follows <span class="mono">CLAUDE.md</span>: scripts do the work, <span class="mono">engine/</span> stays pure and tested, every game number lives in <span class="mono">engine/rules.mjs</span>, I/O sits outside the engine.</p>
-<pre class="code">engine/rules.mjs          changed  DIFFICULTY gains roundSize (5, 10, 20); POOL rules; LINT limits
-engine/rank.mjs           NEW  pure: filter pool (age, followers, seen ids), score, top N
-engine/brief.mjs          NEW  pure: pool + voice + learnings -> brief.md text
-engine/apply.mjs          NEW  pure: lint drafts.json, intent links, round into the save
-engine/fixtures/*.json    NEW  a real pool, a follower list, good and bad drafts
-providers/treg.mjs        NEW  Treg endpoint ids and search calls (page and xp share them)
-desk/round.js             NEW  I/O in the page: mcp (Treg), sample (drafts), db (save, pool, player)
-bin/xp.mjs                NEW  I/O: `xp round` (fetch if stale, rank, brief), `xp apply`
-skills/xpedition/SKILL.md NEW  the round in under 40 lines: xp round, read brief.md, write drafts.json, xp apply
-desk/index.html           changed  round header, posted/skip state, round end, empty pool; renders from the save
-package.json              changed  "bin": { "xp": "bin/xp.mjs" }</pre>
-    <p class="sm mute">No schema change to an existing file: <span class="mono">save.rounds[]</span> and <span class="mono">save.day</span> are new keys. Tests: one per check, named for it (<span class="mono">rank.test.mjs › Q1.2 …</span>, <span class="mono">apply.test.mjs › Q1.3 …</span>, Q1.5 already covered by <span class="mono">score.test.mjs</span>); a run-log test proves Q1.1, Q1.6 and Q1.7 on fixtures with a fake provider.</p>
+<pre class="code">v3 changes
+engine/rules.mjs          changed  XP.classBonus 5; SHAPES and CLASS_SHAPE (builder story, scout ask, sage help, jester quip, duelist side); MOVES 3
+engine/brief.mjs          changed  asks for 3 moves per post, different shapes, the player's class shape when it fits
+engine/round.mjs          changed  apply lints each move, builds one intent link per move, drops empty quests; Q1.3, Q1.8
+engine/score.mjs          changed  claim takes the chosen move; class move adds classBonus; combo and bestCombo on the round; Q1.9
+engine/desk.mjs           changed  round settled = every quest posted or skipped; Q1.10
+desk/round.js             changed  tap(id, status, move) passes the chosen move
+desk/index.html           changed  move buttons, combo counter, XP float, hero attack on Posted, round chest
+art/src/icons/shape-*.svg NEW      7 shape icons + combo.svg (built to art/icons)
+kit/kit.css, kit/src/kit.html  changed  kit 1.4: .x-moves, .x-move, .x-bonus, .x-combo, .x-roundchest</pre>
+    <p class="sm mute">Migration: no schema change to an existing key; new keys only. Saves from v2 still load: a quest with a single <span class="mono">draft</span> reads as one move; <span class="mono">combo</span> starts at 0. Tests: one per check, named for it (<span class="mono">rank.test.mjs › Q1.2 …</span>, <span class="mono">apply.test.mjs › Q1.3 …</span>, Q1.5 already covered by <span class="mono">score.test.mjs</span>); a run-log test proves Q1.1, Q1.6 and Q1.7 on fixtures with a fake provider.</p>
   </section>
 
   <h2 class="sec-hd">What this flow needs</h2>
   <table class="needs">
     <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
-    <tr><td class="mono">Q1.1, Q1.6, Q1.7</td><td>One Claude call per round, its cost, and no call on an empty pool</td><td><span class="chip">not started</span></td></tr>
-    <tr><td class="mono">Q1.2, Q1.3</td><td>Only fresh, new, linted quests reach the desk</td><td><span class="chip">not started</span></td></tr>
-    <tr><td class="mono">Q1.4, Q1.5</td><td>Intent links, Posted or Skip, "checking" XP</td><td><span class="chip warn">partly</span></td></tr>
+    <tr><td class="mono">Q1.1, Q1.6, Q1.7</td><td>One Claude call per round, its cost, and no call on an empty pool</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td class="mono">Q1.2, Q1.3</td><td>Only fresh, new, linted quests reach the desk</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td class="mono">Q1.4, Q1.5</td><td>Intent links, Posted or Skip, "checking" XP</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td class="mono">Q1.8, Q1.9, Q1.10</td><td>Three moves, class bonus, combo, round chest</td><td><span class="chip">not started</span></td></tr>
   </table>
 
   <section id="changed">
     <h2 class="sec-hd">Changed</h2>
+    <table class="tbl"><tr><th>Was (v2)</th><th>Now (v3)</th><th>Why</th></tr>
+      <tr><td>One draft per quest</td><td>Three moves per encounter, each a different shape; the class shape earns +5 (Q1.8, Q1.9)</td><td>Itai: "Something about the flow is not fun yet"; picked "Pick your move" first for its instant ROI. Code: brief, apply and claim handle moves.</td></tr>
+      <tr><td>Posted fades the card, +10 checking</td><td>Posted is a hit: hero attack, XP float, combo counter (Q1.9)</td><td>Itai picked "Juice on posted" with it</td></tr>
+      <tr><td>Round end summary card</td><td>A round chest opens with XP, best combo, moves used and cost (Q1.10)</td><td>Same: the round needs a payoff</td></tr>
+      <tr><td>Quests</td><td>Encounters</td><td>Itai: "replies = encounters"</td></tr>
+    </table>
     <table class="tbl"><tr><th>Was (v1)</th><th>Now (v2)</th><th>Why</th></tr>
       <tr><td>Next round runs <span class="mono">xp round</span> in Claude Code; Claude saves Treg results to files</td><td>Next round runs in the desk page: Treg via the player's connector, engine in the page, one Claude call for drafts (D-7)</td><td>Itai: "Next round should trigger the agent to do the workflow/loop... through an artifact". The code must add <span class="mono">desk/round.js</span> and move voice, topics and learnings into the desk database.</td></tr>
       <tr><td>Open: how <span class="mono">xp</span> reaches Treg without a key in Claude's context</td><td>Settled by D-7: the page uses the connector, no key exists</td><td>Itai: "Github is a public repo, not gonna post it online."</td></tr>
@@ -707,6 +732,7 @@ package.json              changed  "bin": { "xp": "bin/xp.mjs" }</pre>
   <section id="decided">
     <h2 class="sec-hd">Decided</h2>
     <ol class="decided">
+      <li><b>D-9</b> Post types become quest types in their own story, "Daily quest board", right after this version; posts are random encounters with original patrons (Itai, 16:54).</li>
       <li><b>D-7</b> Next round runs the round inside the desk page: Treg through the player's connector, engine in the page, one Claude call for drafts. No API key, no cloud session.</li>
       <li><b>D-5</b> The round plays in a Claude artifact desk, like today's desk. Posted and Skip taps save to the artifact's database.</li>
       <li><b>D-6</b> Replies per round vary with the day's difficulty: Easy 5, Medium 10, Hard 20. Itai approved these sizes with the flow.</li>
@@ -717,8 +743,11 @@ package.json              changed  "bin": { "xp": "bin/xp.mjs" }</pre>
     <h2 class="sec-hd">Open for you</h2>
     <ol class="open-q">
       <li>Approve this flow, or mark changes on it.</li>
+      <li>Does the combo change XP? Proposed: no, it is only shown, so XP stays a plain count of verified replies.</li>
+      <li>Class bonus size? Proposed: +5 XP per Posted with the class move, pending like all XP.</li>
+      <li>Encounters one at a time (carousel) in this version? Proposed: no, the next version, with "while you were away".</li>
       <li>First Next round asks the player to allow Treg and Claude for the page (a one-time consent). Fine? Proposed: yes, the desk explains it once.</li>
-                </ol>
+    </ol>
   </section>
 </div>
 <script>/* kitflow-runtime */

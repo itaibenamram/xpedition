@@ -65,6 +65,8 @@ Added (all pure unless marked, each with a test on fixture JSON in `engine/fixtu
 - `skills/xpedition/SKILL.md`: the round in under 40 lines: run `xp round`, read brief.md, write drafts.json, run `xp apply`.
 Changed: `engine/rules.mjs` gains the pool rules and lint limits. Gates: `npm run check`.
 
+v3 changes: `engine/rules.mjs` (XP.classBonus, SHAPES, CLASS_SHAPE, MOVES), `engine/brief.mjs` (3 moves per post), `engine/round.mjs` (lint per move, one intent link per move), `engine/score.mjs` (chosen move, class bonus, combo), `engine/desk.mjs` (round settled), `desk/round.js` and `desk/index.html` (moves, combo, XP float, hero attack, round chest), `art/src/icons/shape-*.svg` and `combo.svg`, kit 1.4. Migration: none; v2 saves read a single draft as one move. Tests: one per new check (Q1.8 to Q1.10).
+
 ## Modules
 
 - **Key decisions**: Claude writes drafts only; everything else is engine code running in the desk page (D-7). The desk is the only UI.
