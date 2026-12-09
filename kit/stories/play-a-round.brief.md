@@ -10,9 +10,9 @@ sources: [Itai 2026-12-09 "we can start building", concept doc "Daily loop v1", 
 depends_on: []
 stores_data: yes
 epic: v1 loop
-status: in development
+status: for approval
 prs: [2, 16]
-version: 4
+version: 5
 ---
 
 ## Story
@@ -24,9 +24,9 @@ As a player, I tap Next round and get a round of fresh posts worth replying to (
 Starts from: Desk › Today panel › Next round (today's difficulty already set; Medium until story 2 ships)
 
 1. Next round: the round header says "Round 2 of 5" and one card skeleton per quest shows while the engine builds the round (Q1.1)
-2. The round's encounters (5, 10 or 20 by difficulty): each card shows author, follower count, post age, reply count and a one-line post summary, then three skill buttons (the unlocked skills that fit this post best, at least one from the class) and the next locked skill as a silhouette with its unlock, for example "CHARM 30". Class skills show "+5", an ultimate "+15" and a charge pip (Q1.2, Q1.8)
-3. Pick a skill: its draft opens with confidence and why; Reply on X opens X with that draft filled in; back on the desk the card asks Posted or Skip (Q1.3, Q1.4)
-4. Posted: the hero plays its attack, "+10 XP" (+15 with a class skill, +25 with the ultimate) pops over the boss marked "checking", the combo counter goes up (x2, x3...), and the card turns done (Q1.5, Q1.9)
+2. The round's encounters (5, 10 or 20 by difficulty), one at a time with a pip per encounter (D-10). The light card shows author, follower count, post age and the post, then three skill buttons (names centred) (the unlocked skills that fit this post best, at least one from the class) and the next locked skill as a silhouette with its unlock, for example "CHARM 30". Class skills show "+5", an ultimate "+15" and a charge pip (Q1.2, Q1.8)
+3. Pick a skill: its draft swaps in (no confidence or why line); Reply on X opens X with that draft filled in; back on the desk the card asks Posted or Skip (Q1.3, Q1.4)
+4. Posted: the hero plays its attack, "+10 XP" (+15 with a class skill, +25 with the ultimate) pops over the boss marked "checking", the combo counter goes up (x2, x3...), the pip turns mint and the next encounter slides in (Q1.5, Q1.9)
 5. Round end: a loot chest drops and opens: XP earned (pending), best combo, skills used, the round's cost, and Next round (Q1.6, Q1.10)
 6. No fresh posts: the round says when the next pool is ready and makes no Claude call (Q1.7)
 7. Skill tree (Classes tab): the class's 4 skills and the 2 basics, each with its rule in one line; unlocked ones lit, locked ones as silhouettes with their level or stat lock and progress; the six stats with how each is measured (Q1.11, Q1.12)
@@ -103,6 +103,7 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 
 ## Decided
 
+- D-10 (2026-12-09) Itai: encounters come one at a time, not as a list ("so it's more meaningful"), on a lighter card.
 - D-9 (2026-12-09) Itai: post types become quest types (posts 3-4h apart, proof images, quote, video, weekly Article and review) in their own story, "Daily quest board", right after this version. Difficulty sets the board.
 - D-7 (2026-12-09) Itai: Next round runs the round inside the desk page. The page calls Treg through the player's own connector, runs engine/ in the page, and asks Claude only for the drafts. No API key, no cloud session.
 - D-6 (2026-12-09) Itai: replies per round vary with the day's difficulty: Easy 5, Medium 10, Hard 20 (sizes approved with the flow).
@@ -113,13 +114,13 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 - Does the combo change XP? Proposed: no, it is only shown (x2, x3, best combo in the chest), so XP stays a plain count of verified replies.
 - Bonus sizes? Proposed: class skill +5, ultimate +15 once a round, pending like all XP.
 - Stat locks before verification ships: REACH, CHARM and VOICE skills stay locked until story 5? Proposed: yes, so no lock opens on a guess.
-- Should the encounters show one at a time (carousel) in this version? Proposed: no, keep the list; encounters and "while you were away" are the next version.
 
 
 ## History
 
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
+| v4 | 2026-12-09 | in development | Itai on the page: "this feels heavy, I need it a bit lighter... interactions needs to come one by one, not as a list"; "text needs to be centered" | |
 | v3 | 2026-12-09 | for approval | Itai: "make it a bit more RPG like: certain skills are locked based on user stats. personalize it based on characters... lets go all the way"; "match the skill name to the class" | |
 | v2 | 2026-12-09 | for approval | Itai: "Something about the flow is not fun yet"; picked "Pick your move" and "Juice on posted" first (highest instant ROI) | |
 | v1 | 2026-12-09 | in development | Itai: "Next round should trigger the agent to do the workflow/loop... through an artifact" (D-7: the round runs in the page) | |

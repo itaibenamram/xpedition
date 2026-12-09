@@ -440,3 +440,10 @@ figcaption b { color: var(--ink); }
 .x-skill.lock img { filter: brightness(0); opacity: .45; }
 .x-skill.ult { border-color: var(--acc); }
 .x-skill .x-track { height: 6px; margin-top: 4px; }
+/* One encounter at a time (kit 1.5): centred skill names, round pips, a single lighter card that slides in */
+.x-move { justify-content: center; text-align: center; line-height: 1.1; }
+.x-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.x-pips i { width: 10px; height: 10px; border-radius: var(--r-sm); background: var(--track); border: 1px solid var(--track-edge); }
+.x-pips i.done { background: var(--xp); } .x-pips i.skip { background: var(--line); } .x-pips i.now { background: var(--acc); }
+.x-enc { width: 100%; max-width: 560px; margin-inline: auto; animation: x-enc-in .25s ease-out; }
+@keyframes x-enc-in { from { transform: translateX(24px); opacity: 0; } }
