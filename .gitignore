@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+# Player data never goes in this repo: saves live in the player's own private repo.
+save.json
+*.local.*
