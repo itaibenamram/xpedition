@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.6">
+<meta name="kit:version" content="1.7">
 <title>XPedition design kit · v1.4</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -484,6 +484,31 @@ figcaption b { color: var(--ink); }
 .x-slot .mystery { width: 64px; height: 64px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: var(--r); font: 400 28px var(--font-display); color: var(--faint); }
 .x-slot.done { border-color: var(--xp); } .x-slot.now { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); color: var(--acc); }
 .x-slot.missed .face { filter: brightness(0); opacity: .45; } .x-slot.missed { color: var(--bad); }
+/* Chronicle (kit 1.7): analytics in the game's look. One series per chart, single hue, recessive grid, boss milestones as markers. */
+.x-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.x-tile { padding: 8px 10px; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); }
+.x-tile b { display: block; font: 400 24px var(--font-display); color: var(--ink); line-height: 1.1; }
+.x-tile small { font-size: 12px; color: var(--mute); }
+.x-climb { display: block; width: 100%; height: auto; color: var(--mute); }
+.x-climb .grid { stroke: var(--line); stroke-width: 1; }
+.x-climb .line { fill: none; stroke: var(--xp); stroke-width: 2; shape-rendering: crispEdges; }
+.x-climb .wash { fill: var(--xp); opacity: .1; }
+.x-climb .dot { fill: var(--xp); stroke: var(--panel); stroke-width: 2; }
+.x-climb .eta { fill: none; stroke: var(--xp); stroke-width: 2; stroke-dasharray: 4 4; opacity: .5; }
+.x-climb text { font: 12px var(--font); fill: var(--mute); }
+.x-climb text.v { font: 400 16px var(--font-display); fill: var(--ink); }
+.x-logrow { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.x-logrow:last-child { border: 0; }
+.x-logrow .t { font-size: 13px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.x-logrow .k { display: block; font-size: 12px; color: var(--mute); }
+.x-logrow .m { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font: 400 15px var(--font-display); color: var(--ink2); white-space: nowrap; }
+.x-logrow .vb { grid-column: 2 / 4; height: 6px; background: var(--track); border-radius: var(--r-sm); overflow: hidden; }
+.x-logrow .vb i { display: block; height: 100%; background: var(--xp); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.x-skillbar { display: grid; grid-template-columns: 32px 7.5em minmax(0, 1fr) 3.2em; gap: 8px; align-items: center; font-size: 13px; }
+.x-skillbar .bar { height: 14px; }
+.x-skillbar .bar i { display: block; height: 100%; background: var(--xp); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.x-skillbar b { font: 400 16px var(--font-display); text-align: right; }
+.x-skillbar.thin { color: var(--mute); } .x-skillbar.thin .bar i { background: none; }
 </style>
 </head>
 <body>
@@ -707,6 +732,18 @@ figcaption b { color: var(--ink); }
           <div class="x-acts"><span class="btn x-go">Accept</span><span class="btn">Not now</span></div></div>
       </div>
       <figcaption><span class="new">new</span> The <b>board</b> shows today's post windows: <b>mint posted, gold here now with minutes left, red moved on, "?" not yet</b> (who comes is a surprise). Faces are <b>1x crops</b> of the portrait, never scaled. The <b>visit card</b> leads with the 128px portrait and the timer; three <b>boons</b> use the skill buttons; Accept is the one main action.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="chronicle">Chronicle</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="col"><div class="x-tiles"><div class="x-tile"><b>17</b><small>followers</small></div><div class="x-tile"><b>31</b><small>avg views</small></div></div><div class="x-quest"><svg class="x-climb" viewBox="0 0 340 200" role="img" aria-label="Followers per day, Dec 3 to Dec 9: 1, 2, 4, 6, 9, 13, 17. The First Ten defeated on Dec 7; Echo Wisp at 25 in about 3 days at this pace."><line class="grid" x1="28" x2="300" y1="174" y2="174"/><text x="22" y="178" text-anchor="end">0</text><line class="grid" x1="28" x2="300" y1="121" y2="121"/><text x="22" y="125" text-anchor="end">10</text><line class="grid" x1="28" x2="300" y1="41" y2="41"/><text x="22" y="45" text-anchor="end">25</text><polygon class="wash" points="28,174 28,169 62,163 96,153 130,142 164,126 198,105 232,83 232,174"/><polyline class="line" points="28,169 62,163 96,153 130,142 164,126 198,105 232,83"/><polyline class="eta" points="232,83 300,41"/><circle class="dot" cx="232" cy="83" r="5"/><text class="v" x="228" y="73" text-anchor="end">17</text><image href="../art/icons/bosses.png" x="148" y="87" width="32" height="32" style="image-rendering:pixelated"/><image href="../art/icons/bosses.png" x="284" y="7" width="32" height="32" style="image-rendering:pixelated;opacity:.6"/><text x="28" y="194">Dec 3</text><text x="232" y="194" text-anchor="middle">Dec 9</text><text x="300" y="194" text-anchor="middle">~Dec 12</text></svg></div></div>
+      <figcaption><span class="new">new</span> <b>Tiles</b> for headline numbers (big number, small label). <b>The climb</b> is one series in <b>mint, 2px</b>, a 10% wash, a hairline grid at 0 and each boss milestone, the boss icon at 1x where it falls, and the <b>last value labelled</b>; the dashed stretch is the pace to the next boss. Hover or tap shows a day's count.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col"><div class="x-quest"><div class="x-logrow"><span class="x-av">M</span><div style="min-width:0"><b class="sm">@maya_ships</b> <span class="k">Workshop Tale</span><div class="t">Agents break halfway down the page more than anyone admits.</div></div><div class="m"><span title="views">488 v</span><span title="likes">21 ♥</span><span title="replies back">3 ↩</span><img class="x-ic s" src="../art/icons/followers.png" alt="follow" title="followed you"></div><div class="vb"><i style="width:100%"></i></div></div><div class="x-logrow"><span class="x-av">P</span><div style="min-width:0"><b class="sm">@pixel_pete</b> <span class="k">Add</span><div class="t">Disagree a bit: unreadable agent chatter is a logging problem.</div></div><div class="m"><span class="xs mute">checking</span></div></div></div><div class="x-quest"><div class="x-skillbar"><img class="x-ic" src="../art/icons/shape-story.png" alt=""><span>Workshop Tale</span><div class="bar"><i style=width:100%></i></div><b>58</b></div><div class="x-skillbar"><img class="x-ic" src="../art/icons/replies.png" alt=""><span>Answer</span><div class="bar"><i style=width:50%></i></div><b>29</b></div><div class="x-skillbar"><img class="x-ic" src="../art/icons/shape-help.png" alt=""><span>Blueprint</span><div class="bar"><i style=width:41%></i></div><b>24</b></div><div class="x-skillbar thin"><img class="x-ic" src="../art/icons/shape-add.png" alt=""><span>Add</span><div class="bar"><span class=xs>needs 3 checked</span></div><b>–</b></div></div></div>
+      <figcaption><span class="new">new</span> A <b>battle log row</b>: author, skill, the reply, then views, likes, replies back and the follower icon; a mint views bar under it. <b>Skill bars</b>: one hue, longest first, the value at the end; under 3 checked replies a skill says <b>"needs 3 checked"</b> instead of a bar.</figcaption>
     </figure>
   </div>
 

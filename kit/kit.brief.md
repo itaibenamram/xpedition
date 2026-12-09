@@ -9,7 +9,7 @@ density: comfortable
 accent_means: gold = progress you earned (level, streak, posts); mint = XP gained; coral = the boss you are fighting
 brand: { logo: "none yet", accent: "#ffd23f", xp: "#5ee6a8", boss: "#ff6b57", ground: "#1d1533", panel: "#2a2047", line: "#43366f", ink: "#f6f1ff", muted: "#c0b4e0", display_font: "Pixelify Sans", text_font: "Rubik", radius: "14px panels, 10px controls, 4px bars", art: "10 true pixel sprites, 192x256, art/px/<class>_<male|female>.png, shown at 1:1 or larger whole multiples" }
 building_blocks: [hero stage, class (5: Builder, Archer start; Wizard, Jester, Knight unlock; each male or female), level, XP bar (confirmed + pending), boss bar, stat (REACH, CHARM, PULL), streak, difficulty (Easy, Medium, Hard), goal coach, round, quest (reply or post), draft, loot (attributed follower), boss ladder (to 500), share card]
-include: { skeletons: true, motion: brand, data_viz: false, forms: false, tables: false, overlays: true, empty_error: true, rtl: false, drift_audit: false }
+include: { skeletons: true, motion: brand, data_viz: true, forms: false, tables: false, overlays: true, empty_error: true, rtl: false, drift_audit: false }
 stories: { check_prefix: Q, decision_prefix: D-, status: [not started, partly, done], approver: Itai }
 kit_dir: kit
 tracker: off

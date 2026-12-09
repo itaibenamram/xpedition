@@ -21,3 +21,9 @@
 | Q3.5 | Posted adds a pending post action (20 XP plus the chosen boon); one boon per visit | done | quest-board | engine/board.test.mjs › Q3.5 Posted adds a pending post action: 20 XP plus the boon, one boon per visit |  |
 | Q3.6 | Post on X opens the composer with the draft (a quote carries the quoted link); nothing posts for the player | done | quest-board | engine/board.test.mjs › Q3.6 the intent opens the composer with the draft; a quote carries the quoted link |  |
 | Q3.7 | Cinder Moth stays locked until replies are verified and the board says so | done | quest-board | engine/board.test.mjs › Q3.7 Cinder Moth is locked until replies are verified |  |
+| Q4.1 | The Chronicle tiles come from the save only and match the battle log's totals | not started | chronicle |  |  |
+| Q4.2 | The climb has one point per day, a gridline and boss icon for every milestone in range, and a pace line only after 2+ days | not started | chronicle |  |  |
+| Q4.3 | Each posted reply appears once in the battle log, with only fetched numbers; before its first check it says "checking", and after 48h unfound "not found" | not started | chronicle |  |  |
+| Q4.4 | A skill shows an average only from 3+ checked replies; below that it says "needs 3 checked" | not started | chronicle |  |  |
+| Q4.5 | Outcomes and followers refresh with the pool in one search and one follower call, with no Claude call | not started | chronicle |  |  |
+| Q4.6 | The reply desk history import runs once; running it twice adds nothing | not started | chronicle |  |  |
