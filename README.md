@@ -3,7 +3,7 @@
 <p align="center"><b>A pixel RPG that grows a small X account, one reply at a time.</b><br>
 Every boss is a real follower milestone. Claude finds the posts and drafts the replies. You post them yourself.</p>
 
-<p align="center"><img src="docs/img/battle.gif" width="100%" alt="The desk's battle stage: the Builder faces the Echo Wisp boss, whose HP is the followers left to 25"></p>
+<p align="center"><img src="docs/img/battle.gif" width="100%" alt="The desk while you were away: new followers hit the boss, the Builder beats The First Ten and the chest drops"></p>
 
 > **Status: alpha.** The desk plays real rounds today. The first-open setup screen is the next story, so setup takes one prompt in Claude Code for now (below).
 
