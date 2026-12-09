@@ -12,7 +12,7 @@ stores_data: yes
 epic: v1 loop
 status: in development
 prs: [2, 16]
-version: 5
+version: 6
 ---
 
 ## Story
@@ -24,7 +24,7 @@ As a player, I tap Next round and get a round of fresh posts worth replying to (
 Starts from: Desk › Today panel › Next round (today's difficulty already set; Medium until story 2 ships)
 
 1. Next round: the round header says "Round 2 of 5" and one card skeleton per quest shows while the engine builds the round (Q1.1)
-2. The round's encounters (5, 10 or 20 by difficulty), one at a time with a pip per encounter (D-10). The light card shows author, follower count, post age and the post, then three skill buttons (names centred) (the unlocked skills that fit this post best, at least one from the class) and the next locked skill as a silhouette with its unlock, for example "CHARM 30". Class skills show "+5", an ultimate "+15" and a charge pip (Q1.2, Q1.8)
+2. The round's encounters (5, 10 or 20 by difficulty), one at a time with a pip per encounter (D-10; red when skipped), arrows beside the card on wide screens and swipe on phones. The light card shows author, follower count, post age and the post, then three skill buttons (names centred) (the unlocked skills that fit this post best, at least one from the class) and the next locked skill as a silhouette with its unlock, for example "CHARM 30". Class skills show "+5", an ultimate "+15" and a charge pip (Q1.2, Q1.8)
 3. Pick a skill: its draft swaps in (no confidence or why line); Reply on X opens X with that draft filled in; back on the desk the card asks Posted or Skip (Q1.3, Q1.4)
 4. Posted: the hero plays its attack, "+10 XP" (+15 with a class skill, +25 with the ultimate) pops over the boss marked "checking", the combo counter goes up (x2, x3...), the pip turns mint and the next encounter slides in (Q1.5, Q1.9)
 5. Round end: a loot chest drops and opens: XP earned (pending), best combo, skills used, the round's cost, and Next round (Q1.6, Q1.10)
@@ -120,6 +120,7 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
+| v5 | 2026-12-09 | in development | Itai: "I am missing arrows to move between posts... on mobile it needs to be a swipe action"; "skipping a post needs to mark the square a different color" | |
 | v4 | 2026-12-09 | in development | Itai on the page: "this feels heavy, I need it a bit lighter... interactions needs to come one by one, not as a list"; "text needs to be centered" | |
 | v3 | 2026-12-09 | for approval | Itai: "make it a bit more RPG like: certain skills are locked based on user stats. personalize it based on characters... lets go all the way"; "match the skill name to the class" | |
 | v2 | 2026-12-09 | for approval | Itai: "Something about the flow is not fun yet"; picked "Pick your move" and "Juice on posted" first (highest instant ROI) | |

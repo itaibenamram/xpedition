@@ -9,7 +9,7 @@
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
 <meta name="kit:status" content="in development">
-<meta name="kit:version" content="5">
+<meta name="kit:version" content="6">
 <meta name="kit:epic" content="v1 loop">
 <title>Flow · Play a round of replies</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
@@ -461,6 +461,15 @@ figcaption b { color: var(--ink); }
 .x-pips i.done { background: var(--xp); } .x-pips i.skip { background: var(--line); } .x-pips i.now { background: var(--acc); }
 .x-enc { width: 100%; max-width: 560px; margin-inline: auto; animation: x-enc-in .25s ease-out; }
 @keyframes x-enc-in { from { transform: translateX(24px); opacity: 0; } }
+/* Encounter navigation (kit 1.5): arrows beside the card on wide screens, swipe on phones. Skipped pips are red; the shown encounter gets a ring. */
+.x-pips i.skip { background: var(--bad); } .x-pips i.at { outline: 2px solid var(--ink); outline-offset: 1px; }
+.x-pips i { width: 12px; height: 12px; }
+.x-encnav { display: grid; grid-template-columns: var(--tap, 44px) minmax(0, 560px) var(--tap, 44px); justify-content: center; gap: 8px; align-items: center; }
+.x-arrow { width: var(--tap, 44px); height: var(--tap, 44px); display: grid; place-items: center; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--panel); box-shadow: inset 0 1px 0 var(--line2); color: var(--ink); font: 400 28px var(--font-display); line-height: 1; cursor: pointer; }
+.x-arrow:disabled { opacity: .35; cursor: default; }
+.x-encnav > :nth-child(2) { touch-action: pan-y; }
+.x-enc.back { animation-name: x-enc-back; } @keyframes x-enc-back { from { transform: translateX(-24px); opacity: 0; } }
+@media (max-width: 600px) { .x-encnav { grid-template-columns: minmax(0, 1fr); } .x-encnav .x-arrow { display: none; } }
 </style>
 <style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 </head>
@@ -618,7 +627,7 @@ figcaption b { color: var(--ink); }
       </div>
       <div class="cap"><span class="num">2</span><div>
         <h3>One encounter at a time</h3>
-        <p>Ten encounters on Medium, best first, shown one at a time; the pips count the round. The card is light: one meta line, the post, the skills, the draft. It shows the post and the three unlocked skills that fit it best, at least one from the Builder's tree (gold edge, +5). The next locked skill shows as a silhouette with its lock: Show the Build needs GRIT 30. All 30 drafts came from the one Claude call; locked skills are never drafted. Skill names are centred.</p>
+        <p>Ten encounters on Medium, best first, shown one at a time; the pips count the round (mint posted, red skipped, a ring on the one shown). Arrows beside the card step back and forth on wide screens; on phones the card swipes. The card is light: one meta line, the post, the skills, the draft. It shows the post and the three unlocked skills that fit it best, at least one from the Builder's tree (gold edge, +5). The next locked skill shows as a silhouette with its lock: Show the Build needs GRIT 30. All 30 drafts came from the one Claude call; locked skills are never drafted. Skill names are centred.</p>
         <div class="checks"><span class="check" data-check="Q1.2" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · done</span><span class="check" data-check="Q1.8" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.8 up to 3 unlocked skills, at least one from the class, from the one call · done</span></div>
       </div></div>
     </section>
@@ -766,6 +775,10 @@ kit/kit.css, kit/src/kit.html  changed  kit 1.4: .x-moves, .x-move(.lock), .x-bo
 
   <section id="changed">
     <h2 class="sec-hd">Changed</h2>
+    <table class="tbl"><tr><th>Was (v5)</th><th>Now (v6)</th><th>Why</th></tr>
+      <tr><td>Pips were the only way between encounters</td><td>Arrows beside the card on wide screens, swipe on phones, arrow keys too</td><td>Itai: "I am missing arrows to move between posts... on mobile it needs to be a swipe action"</td></tr>
+      <tr><td>Skipped pips grey, close to unplayed</td><td>Skipped pips red; the encounter on screen has a ring</td><td>Itai: "skipping a post needs to mark the square a different color"</td></tr>
+    </table>
     <table class="tbl"><tr><th>Was (v4)</th><th>Now (v5)</th><th>Why</th></tr>
       <tr><td>All encounters as a list of cards</td><td>One encounter at a time with round pips; the next slides in after Posted or Skip (D-10)</td><td>Itai: "remember I told you that interactions needs to come one by one? not as a list - so it's more meaningful."</td></tr>
       <tr><td>Card with handle, reply count, confidence and a why line</td><td>Lighter card: one meta line (followers, age), the post, the skills, the draft, Reply and Skip</td><td>Itai: "this feels heavy, I need it a bit lighter"</td></tr>

@@ -7,7 +7,7 @@
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
 <meta name="kit:status" content="in development">
-<meta name="kit:version" content="5">
+<meta name="kit:version" content="6">
 <meta name="kit:epic" content="v1 loop">
 <title>Flow · Play a round of replies</title>
 <style>/*KIT_CSS*/</style>
@@ -143,7 +143,7 @@ Player -> Stats : earns
       </div>
       <div class="cap"><span class="num">2</span><div>
         <h3>One encounter at a time</h3>
-        <p>Ten encounters on Medium, best first, shown one at a time; the pips count the round. The card is light: one meta line, the post, the skills, the draft. It shows the post and the three unlocked skills that fit it best, at least one from the Builder's tree (gold edge, +5). The next locked skill shows as a silhouette with its lock: Show the Build needs GRIT 30. All 30 drafts came from the one Claude call; locked skills are never drafted. Skill names are centred.</p>
+        <p>Ten encounters on Medium, best first, shown one at a time; the pips count the round (mint posted, red skipped, a ring on the one shown). Arrows beside the card step back and forth on wide screens; on phones the card swipes. The card is light: one meta line, the post, the skills, the draft. It shows the post and the three unlocked skills that fit it best, at least one from the Builder's tree (gold edge, +5). The next locked skill shows as a silhouette with its lock: Show the Build needs GRIT 30. All 30 drafts came from the one Claude call; locked skills are never drafted. Skill names are centred.</p>
         <div class="checks"><span class="check" data-check="Q1.2">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · done</span><span class="check" data-check="Q1.8">Q1.8 up to 3 unlocked skills, at least one from the class, from the one call · done</span></div>
       </div></div>
     </section>
@@ -291,6 +291,10 @@ kit/kit.css, kit/src/kit.html  changed  kit 1.4: .x-moves, .x-move(.lock), .x-bo
 
   <section id="changed">
     <h2 class="sec-hd">Changed</h2>
+    <table class="tbl"><tr><th>Was (v5)</th><th>Now (v6)</th><th>Why</th></tr>
+      <tr><td>Pips were the only way between encounters</td><td>Arrows beside the card on wide screens, swipe on phones, arrow keys too</td><td>Itai: "I am missing arrows to move between posts... on mobile it needs to be a swipe action"</td></tr>
+      <tr><td>Skipped pips grey, close to unplayed</td><td>Skipped pips red; the encounter on screen has a ring</td><td>Itai: "skipping a post needs to mark the square a different color"</td></tr>
+    </table>
     <table class="tbl"><tr><th>Was (v4)</th><th>Now (v5)</th><th>Why</th></tr>
       <tr><td>All encounters as a list of cards</td><td>One encounter at a time with round pips; the next slides in after Posted or Skip (D-10)</td><td>Itai: "remember I told you that interactions needs to come one by one? not as a list - so it's more meaningful."</td></tr>
       <tr><td>Card with handle, reply count, confidence and a why line</td><td>Lighter card: one meta line (followers, age), the post, the skills, the draft, Reply and Skip</td><td>Itai: "this feels heavy, I need it a bit lighter"</td></tr>
