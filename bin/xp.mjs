@@ -3,10 +3,12 @@
 //   xp round  [--dir .] [--raw a.json b.json] [--followers f.json] [--cost 0.003]   rank the pool, write brief.md
 //   xp apply  [--dir .] drafts.json                                                lint drafts, add the round to save.json
 //   xp settle [--dir .] <postId> posted|skipped                                    a Posted or Skip tap
+//   xp sync   [--dir .] desk-quests.json                                           settle the desk's taps, print db ops for the latest round
 // --now <ISO> pins the clock (tests).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { brief } from '../engine/brief.mjs';
+import { roundOps, unsettledTaps } from '../engine/desk.mjs';
 import { normalize, rank } from '../engine/rank.mjs';
 import { openQuests, settle, startRound } from '../engine/round.mjs';
 import { DIFFICULTY, POOL } from '../engine/rules.mjs';
@@ -35,8 +37,9 @@ const now = new Date(flags.now?.[0] ?? Date.now());
 const size = () => DIFFICULTY[save.day?.difficulty ?? 'medium'].roundSize;
 const out = (o) => console.log(JSON.stringify(o));
 
+mkdirSync(at('cache'), { recursive: true });
+
 if (cmd === 'round') {
-  mkdirSync(at('cache'), { recursive: true });
   const poolFile = at('cache', 'pool.json');
   const pool = readJson(poolFile, null);
   const poolAgeMin = pool ? (now - Date.parse(pool.at)) / 60000 : Infinity;
@@ -88,7 +91,16 @@ if (cmd === 'round') {
   const [postId, status] = args;
   write(at('save.json'), settle(save, postId, status, now));
   out({ settled: postId, status });
+} else if (cmd === 'sync') {
+  let next = save;
+  const taps = unsettledTaps(save, args[0] ? readJson(args[0], []) : []);
+  for (const t of taps) next = settle(next, t.postId, t.status, t.at ? new Date(t.at) : now);
+  write(at('save.json'), next);
+  write(at('cache', 'ops.json'), roundOps(next));
+  out({ settled: taps.length, ops: 'cache/ops.json' });
 } else {
-  console.error('usage: xp round | apply <drafts.json> | settle <postId> posted|skipped   (--dir <player folder>)');
+  console.error(
+    'usage: xp round | apply <drafts.json> | settle <postId> posted|skipped | sync <desk-quests.json>   (--dir <player folder>)',
+  );
   process.exit(2);
 }
