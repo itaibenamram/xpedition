@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="blueprint">
+<meta name="kit:status" content="for approval">
+<meta name="kit:version" content="1">
+<meta name="kit:epic" content="v1 loop">
+<title>Flow · Play a round of replies</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>XPedition</b></a><span class="chip line">kit v1.2 · flow 1 · blueprint</span>
+  <nav><a href="#decisions">Decisions</a><a href="#architecture">Architecture</a><a href="#data-model">Data</a><a href="#contract">Contract</a><a href="#screens">Screens</a><a href="#edges">Edge cases</a><a href="#code-hygiene">Code</a></nav>
+  <span class="grow"></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · Play a round of replies</h1><span class="grow"></span><span class="chip">kit v1.2 · flow 1</span><span class="chip warn">for your approval</span></div>
+  <p class="story"><b>As a player,</b> I tap Next round and get a round of fresh posts worth replying to (5 on Easy, 10 on Medium, 20 on Hard), each with a draft in my voice. I open each one on X with the draft filled in, edit it if I want, post it myself, and mark it Posted or Skip. When the round ends I see what it earned, marked "checking" until the engine finds my replies on X, and how far I am toward today's target. Nothing ever posts for me.</p>
+
+  <div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k">Where it plays</div><div class="v">Claude artifact desk, taps saved in its database (D-5)</div></div>
+    <div class="ops-tile"><div class="k">Round size</div><div class="v">Easy 5 · Medium 10 · Hard 20 (D-6)</div></div>
+    <div class="ops-tile"><div class="k">Claude's job</div><div class="v">Read brief.md, write drafts.json. Nothing else.</div></div>
+    <div class="ops-tile"><div class="k">Cost per round</div><div class="v mono">1 Claude call · ≤ $0.004 data</div></div>
+  </div>
+
+  <section class="module" id="architecture">
+    <h2 class="sec-hd">Architecture</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 860 200" role="img" aria-label="Next round runs xp round (fetch if stale, rank, brief); Claude reads brief.md and writes drafts.json; xp apply lints and writes the round; the desk shows it and saves taps">
+        <rect class="box" x="10" y="70" width="140" height="60" rx="6"/><text x="26" y="96">Desk</text><text x="26" y="116">Next round</text>
+        <path class="ln" d="M150 100h40" marker-end="url(#a)"/>
+        <rect class="box acc" x="190" y="20" width="220" height="160" rx="6"/><text x="206" y="46">xp round (scripts)</text><text x="206" y="72">fetch, only if pool &gt; 1 h old</text><text x="206" y="96">rank: fresh, not a follower,</text><text x="206" y="116">not seen, top N for today</text><text x="206" y="142">brief: writes brief.md</text><text x="206" y="166">0 tokens</text>
+        <path class="ln" d="M410 100h40" marker-end="url(#a)"/>
+        <rect class="box" x="450" y="60" width="160" height="80" rx="6"/><text x="466" y="88">Claude</text><text x="466" y="108">brief.md in</text><text x="466" y="128">drafts.json out</text>
+        <path class="ln" d="M610 100h40" marker-end="url(#a)"/>
+        <rect class="box acc" x="650" y="50" width="200" height="100" rx="6"/><text x="666" y="78">xp apply (scripts)</text><text x="666" y="100">lint, intent links,</text><text x="666" y="122">round into the save</text><text x="666" y="142">desk re-renders</text>
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 9 5 0 9z" fill="currentColor"/></marker></defs>
+      </svg>
+    </div>
+    <p class="mute sm" style="margin-top:8px">Raw X data stays in <span class="mono">cache/</span> on disk; Claude never reads it. The desk is the player's artifact (D-5): Claude writes the round into its database once, and reads back the Posted and Skip taps at the start of the next round.</p>
+  </section>
+
+  <section class="module" id="data-model">
+    <h2 class="sec-hd">Data model</h2>
+<pre class="model">
+Day | difficulty · round size | 0,0
+*Round | number · size · cost · Claude calls | 1,0
+*Quest | draft · confidence · why · status | 2,0
+Pool post | author · followers · age · replies | 2,1
+Pending action | quest id · posted at | 3,0
+Day -> Round : has
+Round -> Quest : has
+Quest -> Pool post : replies to
+Quest -> Pending action : makes when posted
+</pre>
+    <table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
+      <tr><td>Day</td><td>Today's difficulty and round size</td><td>Medium until story 2 lets the player pick</td></tr>
+      <tr><td>Round</td><td>Number, size, start time, data cost, Claude calls</td><td>Size is 5, 10 or 20 from <span class="mono">DIFFICULTY</span>; fewer only when the pool is short</td></tr>
+      <tr><td>Quest</td><td>Draft, confidence, why, intent link, status open, posted or skipped</td><td>Only drafts that passed lint; unsettled quests carry into the next round and count toward its size</td></tr>
+      <tr><td>Pool post</td><td>A post the engine found and ranked</td><td>Under 60 minutes old, not by a follower, never in a past round</td></tr>
+      <tr><td>Pending action</td><td>What Posted creates</td><td>Story 5 turns it into XP or drops it after 24 h</td></tr>
+    </table>
+    <p class="xs mute">In code: <span class="mono">save.day</span>, <span class="mono">save.rounds[]</span>, <span class="mono">rounds[].quests[]</span>, <span class="mono">cache/pool.json</span>, <span class="mono">save.pending[]</span> (from <span class="mono">engine/score.mjs</span>).</p>
+  </section>
+
+  <section class="module" id="contract">
+    <h2 class="sec-hd">Data and contract</h2>
+    <div class="grid2">
+<pre class="code">drafts.json  (Claude writes; apply rejects anything else)
+[
+  { "postId": "1866012345678901234",
+    "draft": "Same boat, two kids and a day job. I cut features, never the daily ship.",
+    "confidence": 86,
+    "why": "Dad builder asking a question, replies to commenters",
+    "shape": "story" }
+]</pre>
+<pre class="code">save.json › rounds[]  (apply writes)
+{ "n": 2, "size": 10, "at": "2026-12-09T10:20:00Z",
+  "costUsd": 0.002, "claudeCalls": 1, "searches": 0,
+  "quests": [
+    { "postId": "1866012345678901234", "author": "mayabuilds",
+      "draft": "Same boat, two kids…", "confidence": 86,
+      "intentUrl": "https://x.com/intent/post?in_reply_to=1866…&amp;text=…",
+      "status": "open" } ] }</pre>
+    </div>
+  </section>
+
+  <h2 class="sec-hd" id="screens">Screens</h2>
+  <div class="steps row">
+    <section class="step" data-from="Desk › Today panel › Next round">
+      <div class="frame phone" style="height:560px"><div class="status"><span>9:41</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="x-bar"><div class="hd"><span>Replies today</span><b>10 / 50</b></div><div class="x-track"><i class="xp" style="width:20%"></i></div></div>
+          <div class="row"><b class="x-num">Round 2 of 5</b><span class="grow"></span><span class="sm mute">Medium · 10 quests</span></div>
+          <div class="x-quest"><div class="top"><span class="sk o"></span><div class="col grow" style="gap:6px"><span class="sk l" style="width:120px"></span><span class="sk t" style="width:70%"></span></div></div><span class="sk t" style="width:90%"></span><span class="sk t" style="width:60%"></span></div>
+          <div class="x-quest"><div class="top"><span class="sk o"></span><div class="col grow" style="gap:6px"><span class="sk l" style="width:120px"></span><span class="sk t" style="width:70%"></span></div></div><span class="sk t" style="width:90%"></span><span class="sk t" style="width:60%"></span></div>
+          <div class="x-quest"><div class="top"><span class="sk o"></span><div class="col grow" style="gap:6px"><span class="sk l" style="width:120px"></span><span class="sk t" style="width:70%"></span></div></div><span class="sk t" style="width:90%"></span><span class="sk t" style="width:60%"></span></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">1</span><div>
+        <h3>Next round</h3>
+        <p>The round header names the round and today's size. One skeleton per quest shows while the scripts rank the pool and Claude drafts. The pool was fetched 22 minutes ago, so no new search runs.</p>
+        <div class="checks"><span class="check" data-check="Q1.1">Q1.1 one Claude call and no new X searches when the pool is under 1 hour old · not started</span></div>
+      </div></div>
+    </section>
+
+    <section class="step">
+      <div class="frame phone" style="height:560px"><div class="status"><span>9:42</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="row"><b class="x-num">Round 2 of 5</b><span class="grow"></span><span class="sm mute">0 of 10 quests done</span></div>
+          <div class="x-quest"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">@mayabuilds · 3.1k · 22 min · 4 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">86% sure</span></div></div>
+            <p class="sm mute">Shipping my side project after the kids sleep. What do you cut first when time is short?</p>
+            <p class="x-draft">Same boat, two kids and a day job. I cut features, never the daily ship.</p>
+            <p class="xs mute">Why: dad builder asking a question, replies to commenters</p>
+            <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
+          <div class="x-quest"><div class="top"><span class="x-av">D</span><div><b>Dev Kofi</b><div class="xs mute">@devkofi · 6.4k · 31 min · 7 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">81% sure</span></div></div>
+            <p class="sm mute">Claude Code or Cursor for a solo SaaS in 2026? Pick one.</p>
+            <p class="x-draft">Claude Code. Cursor feels like a faster me, Claude feels like a team.</p>
+            <p class="xs mute">Why: poll, take a side</p>
+            <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">2</span><div>
+        <h3>The round's quests</h3>
+        <p>Ten quests on Medium, best first. Each shows the post, the draft, the reward, the confidence and why it was picked. Pool rules start from what works on Itai's desk today and live in <span class="mono">engine/rules.mjs</span>.</p>
+        <div class="checks"><span class="check" data-check="Q1.2">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · not started</span><span class="check" data-check="Q1.3">Q1.3 every draft shown passed the engine's lint · not started</span></div>
+      </div></div>
+    </section>
+
+    <section class="step">
+      <div class="frame phone" style="height:560px"><div class="status"><span>9:44</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="row"><b class="x-num">Round 2 of 5</b><span class="grow"></span><span class="sm mute">0 of 10 quests done</span></div>
+          <div class="x-quest"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">@mayabuilds · 3.1k · 24 min · 5 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">86% sure</span></div></div>
+            <p class="sm">Did you post it?</p>
+            <div class="x-acts"><span class="btn primary">Posted</span><span class="btn">Skip</span></div></div>
+          <div class="x-quest"><div class="top"><span class="x-av">D</span><div><b>Dev Kofi</b><div class="xs mute">@devkofi · 6.4k · 31 min · 7 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">81% sure</span></div></div>
+            <p class="x-draft">Claude Code. Cursor feels like a faster me, Claude feels like a team.</p>
+            <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">3</span><div>
+        <h3>Reply on X, then Posted or Skip</h3>
+        <p>Reply on X opens the X app with the draft filled in. The player edits and posts there. Back on the desk the card asks Posted or Skip instead of offering Reply again.</p>
+        <div class="checks"><span class="check" data-check="Q1.4">Q1.4 Reply on X is an intent link with the draft; nothing ever posts for the player · not started</span></div>
+      </div></div>
+    </section>
+
+    <section class="step">
+      <div class="frame phone" style="height:560px"><div class="status"><span>9:45</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="x-bar"><div class="hd"><span>Replies today</span><b>11 / 50<span class="x-pend">1 checking</span></b></div><div class="x-track"><i class="xp" style="width:20%"></i><i class="pend" style="width:2%"></i></div></div>
+          <div class="row"><b class="x-num">Round 2 of 5</b><span class="grow"></span><span class="sm mute">1 of 10 quests done</span></div>
+          <div class="x-quest done"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">Posted just now</div></div><div class="x-reward"><span class="x-pend">+10 checking</span></div></div></div>
+          <div class="x-quest"><div class="top"><span class="x-av">D</span><div><b>Dev Kofi</b><div class="xs mute">@devkofi · 6.4k · 32 min · 7 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">81% sure</span></div></div>
+            <p class="x-draft">Claude Code. Cursor feels like a faster me, Claude feels like a team.</p>
+            <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">4</span><div>
+        <h3>Posted: +10 checking</h3>
+        <p>The card fades and its reward turns gold, marked "checking". Today's bar gets a gold tail. Skip fades the card with no reward; the skipped draft is kept so the next brief can learn from it.</p>
+        <div class="checks"><span class="check" data-check="Q1.5">Q1.5 Posted adds a pending action shown as "checking", never confirmed XP; Skip earns nothing and is kept for learning · not started</span></div>
+      </div></div>
+    </section>
+
+    <section class="step">
+      <div class="frame phone" style="height:560px"><div class="status"><span>10:02</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="surface pad col" style="gap:8px">
+            <b class="x-num">Round 2 done</b>
+            <div class="row"><span class="sm">8 posted · 2 skipped</span><span class="grow"></span><span class="x-pend">+80 checking</span></div>
+            <p class="xs mute">1 Claude call · $0.002 data · 0 new searches</p>
+          </div>
+          <div class="x-bar"><div class="hd"><span>Replies today</span><b>18 / 50<span class="x-pend">8 checking</span></b></div><div class="x-track"><i class="xp" style="width:20%"></i><i class="pend" style="width:16%"></i></div></div>
+          <span class="btn x-go">Next round</span>
+          <span class="sm mute">Round 3 of 5 · 10 quests</span>
+        </div>
+      </div>
+      <div class="cap"><span class="num">5</span><div>
+        <h3>Round end</h3>
+        <p>What the round earned, all of it still checking, today's progress, and what the round cost. Next round is the only main action.</p>
+        <div class="checks"><span class="check" data-check="Q1.6">Q1.6 the round end shows its data cost and Claude calls · not started</span></div>
+      </div></div>
+    </section>
+
+    <section class="step">
+      <div class="frame phone" style="height:560px"><div class="status"><span>23:40</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="row"><b class="x-num">Round 4 of 5</b><span class="grow"></span><span class="sm mute">Medium · 10 quests</span></div>
+          <div class="empty"><b>No fresh posts right now</b><span class="sm">Next pool in 18 min. Your topics found 0 posts under 60 minutes old.</span><span class="btn">Change topics</span></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">6</span><div>
+        <h3>No fresh posts</h3>
+        <p>An empty pool says when the next one is ready and makes no Claude call. A short pool (say 6 posts on Medium) plays a round of 6.</p>
+        <div class="checks"><span class="check" data-check="Q1.7">Q1.7 a short pool shows what it has; an empty pool makes no Claude call · not started</span></div>
+      </div></div>
+    </section>
+  </div>
+
+  <section class="module" id="edges">
+    <h2 class="sec-hd">Edge cases</h2>
+    <table class="tbl"><tr><th>When</th><th>What happens</th></tr>
+      <tr><td>Data balance under $0.10</td><td>The round stops before fetching and says so; pending XP is untouched</td></tr>
+      <tr><td>Post deleted before Posted</td><td>The card says the post is gone; Posted gives no XP</td></tr>
+      <tr><td>Posted tapped twice</td><td>Counts once (<span class="mono">claim</span> ignores a known id)</td></tr>
+      <tr><td>Next round with quests still open</td><td>Open quests carry over and count toward the new round's size</td></tr>
+      <tr><td>A draft fails lint twice</td><td>It is dropped; the round shows one fewer quest</td></tr>
+    </table>
+  </section>
+
+  <section class="module" id="left-out">
+    <h2 class="sec-hd">Left out</h2>
+    <p>Original posts (story 4), verification and confirmed XP (story 5), follower loot (story 6), level-ups and bosses (stories 7 and 8), picking the difficulty and the goal coach (story 2), quote posts.</p>
+  </section>
+
+  <section class="module" id="code-hygiene">
+    <h2 class="sec-hd">Code hygiene</h2>
+    <p>Follows <span class="mono">CLAUDE.md</span>: scripts do the work, <span class="mono">engine/</span> stays pure and tested, every game number lives in <span class="mono">engine/rules.mjs</span>, I/O sits outside the engine.</p>
+<pre class="code">engine/rules.mjs          changed  DIFFICULTY gains roundSize (5, 10, 20); POOL rules; LINT limits
+engine/rank.mjs           NEW  pure: filter pool (age, followers, seen ids), score, top N
+engine/brief.mjs          NEW  pure: pool + voice + learnings -> brief.md text
+engine/apply.mjs          NEW  pure: lint drafts.json, intent links, round into the save
+engine/fixtures/*.json    NEW  a real pool, a follower list, good and bad drafts
+providers/treg.mjs        NEW  I/O: searches and follower list to cache/
+bin/xp.mjs                NEW  I/O: `xp round` (fetch if stale, rank, brief), `xp apply`
+skills/xpedition/SKILL.md NEW  the round in under 40 lines: xp round, read brief.md, write drafts.json, xp apply
+desk/index.html           changed  round header, posted/skip state, round end, empty pool
+package.json              changed  "bin": { "xp": "bin/xp.mjs" }</pre>
+    <p class="sm mute">No schema change to an existing file: <span class="mono">save.rounds[]</span> and <span class="mono">save.day</span> are new keys. Tests: one per check, named for it (<span class="mono">rank.test.mjs › Q1.2 …</span>, <span class="mono">apply.test.mjs › Q1.3 …</span>, Q1.5 already covered by <span class="mono">score.test.mjs</span>); a run-log test proves Q1.1, Q1.6 and Q1.7 on fixtures with a fake provider.</p>
+  </section>
+
+  <h2 class="sec-hd">What this flow needs</h2>
+  <table class="needs">
+    <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+    <tr><td class="mono">Q1.1, Q1.6, Q1.7</td><td>One Claude call per round, its cost, and no call on an empty pool</td><td><span class="chip">not started</span></td></tr>
+    <tr><td class="mono">Q1.2, Q1.3</td><td>Only fresh, new, linted quests reach the desk</td><td><span class="chip">not started</span></td></tr>
+    <tr><td class="mono">Q1.4, Q1.5</td><td>Intent links, Posted or Skip, "checking" XP</td><td><span class="chip warn">partly</span></td></tr>
+  </table>
+
+  <section id="decided">
+    <h2 class="sec-hd">Decided</h2>
+    <ol class="decided">
+      <li><b>D-5</b> The round plays in a Claude artifact desk, like today's desk. Posted and Skip taps save to the artifact's database.</li>
+      <li><b>D-6</b> Replies per round vary with the day's difficulty: Easy 5, Medium 10, Hard 20.</li>
+    </ol>
+  </section>
+
+  <section id="open">
+    <h2 class="sec-hd">Open for you</h2>
+    <ol class="open-q">
+      <li>Approve this flow, or mark changes on it.</li>
+      <li>How does <span class="mono">xp</span> reach Treg without passing raw JSON through Claude? Proposed: Treg's HTTP API with the player's key; if there is none, Claude calls the Treg tool and pipes its result straight to a file.</li>
+      <li>Round sizes 5, 10 and 20 make a day 3 rounds on Easy and 5 on Medium or Hard. Keep them? Proposed: yes.</li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>

@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.1">
-<title>XPedition design kit · v1.1</title>
+<meta name="kit:version" content="1.2">
+<title>XPedition design kit · v1.2</title>
 <style>/*KIT_CSS*/</style>
 </head>
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <b class="x-num">XPedition design kit</b><span class="chip line">v1.1 · mobile-first</span>
+  <b class="x-num">XPedition design kit</b><span class="chip line">v1.2 · mobile-first</span>
   <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#hero">Hero</a><a href="#progress">Level, XP, boss</a><a href="#stats">Stats, streak</a><a href="#today">Today</a><a href="#quests">Quests</a><a href="#loot">Loot</a><a href="#classes">Classes</a><a href="#ladder">Boss ladder</a><a href="#share">Share card</a><a href="#overlays">Overlays</a><a href="#states">States</a><a href="#motion">Motion</a><a href="#frames">Frames</a></nav>
 </div>
 <div class="page">
-  <h1 class="x-num">XPedition design kit · v1.1</h1>
+  <h1 class="x-num">XPedition design kit · v1.2</h1>
   <p class="lede">A pocket RPG menu you open once a day: a night-violet world with a sky-blue hero stage and your class art standing in it. Jersey 15 for names and numbers, Rubik for text at 16px, 44px touch targets, 14px panels. Motion is the reward: every verified gain animates, and nothing else moves. Game rules live in the concept doc; this kit only covers how they look.</p>
 
   <h2 id="foundations">Foundations</h2>
@@ -109,14 +109,24 @@
       <div class="x-quest"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">@mayabuilds · 3.1k · 22 min · 4 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">86% sure</span></div></div>
         <p class="sm mute">Shipping my side project after the kids sleep. What do you cut first when time is short?</p>
         <p class="x-draft">Same boat, two kids and a day job. I cut features, never the daily ship.</p>
+        <p class="xs mute">Why: dad builder asking a question, replies to commenters</p>
         <div class="x-acts"><span class="btn x-go">Reply on X</span><span class="btn">Skip</span></div></div>
-      <figcaption>A reply quest shows <b>the post, the draft, the reward and the confidence</b>, and nothing else. Post age and reply count are shown because they decide whether it is worth replying.</figcaption>
+      <figcaption>A reply quest shows <b>the post, the draft, the reward, the confidence</b> and <span class="new">new</span> one line on why the engine picked it, and nothing else. Post age and reply count are shown because they decide whether it is worth replying.</figcaption>
     </figure>
     <figure class="surface pad">
       <div class="x-quest post"><div class="top"><span class="x-av">P</span><div><b>Original post</b><div class="xs mute">Unlocked after round 1</div></div><div class="x-reward"><span class="x-num">+20 XP</span></div></div>
         <p class="x-draft">Day 3 of building a game that turns growing on X into an RPG. Replies earned 13 followers so far, posts earned 0.</p>
         <div class="x-acts"><span class="btn x-go">Post on X</span><span class="btn">Skip</span></div></div>
       <figcaption>A post quest has a <b>gold edge and no target post</b>. Drafts only use facts the player has stated.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col">
+        <div class="x-quest"><div class="top"><span class="x-av">D</span><div><b>Dev Kofi</b><div class="xs mute">@devkofi · 6.4k · 31 min · 7 replies</div></div><div class="x-reward"><span class="x-num">+10 XP</span><span class="xs mute">81% sure</span></div></div>
+          <p class="sm">Did you post it?</p>
+          <div class="x-acts"><span class="btn primary">Posted</span><span class="btn">Skip</span></div></div>
+        <div class="x-quest done"><div class="top"><span class="x-av">M</span><div><b>Maya Builds</b><div class="xs mute">Posted 2 min ago</div></div><div class="x-reward"><span class="x-pend">+10 checking</span></div></div></div>
+      </div>
+      <figcaption><span class="new">new</span> Back from X, the card <b>asks Posted or Skip</b> instead of offering Reply again. A posted card fades and its reward turns into <b>gold "+10 checking"</b> until the engine finds the reply.</figcaption>
     </figure>
   </div>
 
