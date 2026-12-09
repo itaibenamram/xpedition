@@ -524,6 +524,14 @@ figcaption b { color: var(--ink); }
 .x-field .sp-foe { width: 256px; height: 256px; background-size: 1024px 256px; z-index: 1; }  /* boss 2x */
 .x-field .x-plate { top: 10px; }
 .x-field.hand { --floor: 168px; background: linear-gradient(to top, var(--track) var(--floor), transparent var(--floor)), linear-gradient(var(--sky1), var(--sky2)); }  /* phone: the ground sits above the card hand, so cards never cover the fight */
+.x-field.hand .layer, .x-field.wide .layer { height: 480px; background-size: 960px 480px; }  /* 3x so the stage fills the sky up to the plates; never a flat band above it */
+.x-field.wide { --floor: 168px; background: linear-gradient(to top, var(--track) var(--floor), transparent var(--floor)), linear-gradient(var(--sky1), var(--sky2)); }  /* desktop Arena: the same hand as the phone, under a wide stage */
+.x-field.wide .x-hand { bottom: 24px; gap: 12px; }
+.x-field.wide .x-skillcard { width: 112px; height: 132px; font-size: 18px; }
+.x-field.wide .x-skillcard small { font-size: 13px; }
+.x-skillcard kbd { position: absolute; top: 4px; left: 6px; font: 400 13px var(--font-display); color: var(--faint); }  /* desktop: number key picks the card */
+.x-say .x-sayacts { display: flex; gap: 6px; margin-top: 8px; }
+.x-say .x-sayacts .btn { height: 32px; padding: 0 10px; font-size: 13px; }  /* the reply action sits on the hero's own bubble, small */
 .x-say { position: absolute; z-index: 4; padding: 8px 10px; border-radius: var(--r); background: var(--say); color: var(--say-ink); border: 2px solid var(--say-ink); box-shadow: 0 2px 0 var(--say-ink); font-size: 13px; line-height: 1.35; }
 .x-say b { display: block; font: 400 16px var(--font-display); }
 .x-say b small { font: 12px var(--font); opacity: .7; margin-left: 4px; }
@@ -544,7 +552,8 @@ figcaption b { color: var(--ink); }
 .x-tabbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; height: 64px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; background: var(--track); border-top: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line); }
 .x-tabbar > span { display: grid; place-items: center; height: 100%; }
 .x-tabbar > span.on { box-shadow: inset 0 -3px 0 var(--acc); }
-.x-tabbar .x-herobtn { width: 64px; height: 64px; margin: -26px auto 0; border-radius: 50%; border: 3px solid var(--acc); background: var(--panel) no-repeat -64px -8px / 384px 128px; image-rendering: pixelated; box-shadow: 0 3px 0 var(--track-edge); }  /* the hero's face, 1x of a 2x-down strip is not allowed: use the portrait crop below */
+.x-tabbar .x-herobtn { width: 64px; height: 64px; margin: -26px auto 0; border-radius: 50%; border: 3px solid var(--acc); background: var(--panel); display: grid; place-items: center; box-shadow: 0 3px 0 var(--track-edge); }  /* one button for every class: the XPedition icon at 1x (52px), never a cropped hero */
+.x-tabbar .x-herobtn img { width: 52px; height: 52px; image-rendering: pixelated; }
 .x-arena { display: grid; grid-template-columns: minmax(0, 1fr) 300px; height: 100%; }
 .x-arena .main { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
 .x-drafts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; align-content: start; background: var(--panel); border-top: 1px solid var(--track-edge); }
@@ -552,6 +561,9 @@ figcaption b { color: var(--ink); }
 .x-draftpick b { display: flex; align-items: center; gap: 6px; font: 400 17px var(--font-display); }
 .x-draftpick.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
 .x-drafts .x-acts { grid-column: 1 / -1; }
+.x-rail .x-seg { grid-auto-flow: row; }
+.x-rail .x-seg span { justify-content: flex-start; height: 52px; padding: 0 12px; font-size: 20px; }
+.x-rail .x-seg .x-ic { width: 32px; height: 32px; }  /* desktop menu: 32px icons, full-width rows */
 .x-rail { background: var(--track); border-left: 1px solid var(--track-edge); padding: 14px; display: grid; gap: 12px; align-content: start; }
 .x-herosheet { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
 .x-herosheet .face { width: 96px; height: 128px; border-radius: var(--r); background: var(--sunk) no-repeat 0 -4px / 384px 128px; image-rendering: pixelated; border: 1px solid var(--track-edge); }
