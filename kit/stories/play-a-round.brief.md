@@ -10,8 +10,8 @@ sources: [Itai 2026-12-09 "we can start building", concept doc "Daily loop v1", 
 depends_on: []
 stores_data: yes
 epic: v1 loop
-status: approved
-prs: [2, 16]
+status: in development
+prs: [2, 16, 20, 21]
 version: 7
 ---
 
@@ -30,7 +30,7 @@ Starts from: Desk › Battle › Next round (today's difficulty already set; Med
 5. Round end: a loot chest with XP (pending), best combo, skills used, cost, Next round (Q1.6, Q1.10)
 6. No fresh posts: when the next pool is ready, no Claude call (Q1.7)
 7. Your hero: the hero button in the bottom bar opens face, level, XP, boss HP, stats, then Skills (class tree) and Chronicle (flow 4) (Q1.11, Q1.12)
-8. Desktop Arena: wide stage with the boss's bubble, the three drafts side by side, Reply on X names the skill, side rail with round, patron, progress, hero, loot, chronicle (Q1.3, Q1.8)
+8. Desktop Wide hand (D-12): the phone screen made wide, bigger cards with keys 1-4, Reply on X and Skip small on the hero's bubble (Enter replies, arrows move), the command bar docked under the cards, no sidebar; hero, loot and chronicle open as windows over the paused stage (Q1.3, Q1.8)
 
 Checks:
 - Q1.1 A round spends one Claude call and no new X searches when the pool is under 1 hour old. Proof: run log (`claudeCalls: 1`, `searches: 0`).
