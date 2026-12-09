@@ -34,7 +34,7 @@ Starts from: Desk › Battle › Next round
 7. **Your hero: info, skills, chronicle.** The hero button in the middle of the bottom bar opens the character: face, level, XP to the next level and the boss's HP, the six stats (tap for what each means), then Skills (the class tree, locked ones as silhouettes) and Chronicle (the analytics of flow 4). Nothing about the hero sits on the battle screen.
    - [ ] `Q1.11` A locked skill is never drafted and unlocks exactly at its level or stat; an untracked stat keeps its skills locked and says so (unproven)
    - [ ] `Q1.12` Every draft passes its skill's own rule; two drafts for one post sharing over half their words are dropped (unproven)
-8. **Desktop: the Arena.** The Arena is the phone screen made wide, not a different game: the same stage, the same card hand (bigger, with number keys 1-4), the boss says the post and the hero says the chosen draft. Reply on X and Skip sit small on the hero's bubble; Enter replies, arrows move between encounters. The side rail holds the round pips, a visiting patron (flow 3), today's bar and the menu as full rows with 32px icons.
+8. **Desktop: Wide hand.** The phone game made wide, nothing else (D-12): the same stage and card hand, bigger cards with number keys 1-4, the boss says the post and the hero says the chosen draft. Reply on X and Skip sit small on the hero's bubble; Enter replies, arrows move between encounters. The phone's command bar docks under the cards, hero crest in the middle. No sidebar: the hero, loot and chronicle open as windows over the paused stage.
    - [ ] `Q1.3` Every move shown passed the engine's lint (3 to 40 words, no repeated opener in the last 20, confidence 75+); a quest with no move left is dropped (unproven)
    - [ ] `Q1.8` Each quest offers up to 3 unlocked skills, at least one from the class, drafted in the one Claude call (unproven)
 
@@ -157,7 +157,7 @@ kit/kit.css, kit/src/kit.html  changed  kit 1.4: .x-moves, .x-move(.lock), .x-bo
 | --- | --- | --- |
 | Stage on top, the encounter as a card below it | Phone: the battle fills the screen; the boss says the post in a speech bubble, the hero says the draft (D-11) | Itai: "something in the screen layout is missing the main game and interaction between the characters and the posting action"; "making the boss talk the post is kinda genius" |
 | Skill buttons inside the card | Skills are a hand of cards; lift one to read its draft, swipe it up to reply on X; the locked skill lies face down | Itai: "lets optimize Card hand for mobile" |
-| Same layout on desktop | Desktop Arena: the phone's card hand on a wide stage, the hero says the draft with a small Reply on X on the bubble, a side rail with round, patron, progress and a full-size menu (step 8) | Itai: "and Arena for desktop"; on the first draft: "too big.. the arena is not looking as crisp as the mobile version (menu of items is too small, the UI/UX is not clear at all" |
+| Same layout on desktop | Desktop Wide hand: the phone screen made wide, cards with keys 1-4, Reply on X small on the hero's bubble, the command bar docked under the cards, no sidebar (step 8, D-12) | Itai on the Arena draft: "too big.. not looking as crisp as the mobile version", "this whole thing needs to be rethought of"; then from 3 options: "lets go with wide hand for desktop." |
 | Hero info, stats and skill tree spread over the page and the Classes tab | A hero button in the middle of the bottom bar, the XPedition icon for every class, opens info, stats, Skills and Chronicle (step 7) | Itai: "where we're showing analytics, character info... a main button on the bottom navbar (like a hero icon?)"; on the cropped face: "not looking good - I thought maybe a general icon for all classes? or just use the XPedition logo?" |
 | Was (v5) | Now (v6) | Why |
 | Pips were the only way between encounters | Arrows beside the card on wide screens, swipe on phones, arrow keys too | Itai: "I am missing arrows to move between posts... on mobile it needs to be a swipe action" |
@@ -193,6 +193,7 @@ kit/kit.css, kit/src/kit.html  changed  kit 1.4: .x-moves, .x-move(.lock), .x-bo
 
 ## Decided
 
+- D-12 Itai: desktop uses Wide hand, the phone screen made wide (card hand, speech bubbles, command bar docked under the cards), no sidebar. Replaces the Arena of D-11.
 - D-11 Itai: the desk is the battle. Phone uses the Card hand (boss says the post, skills are cards, swipe up to reply); desktop uses the Arena (drafts side by side, side rail). Hero info and analytics live behind a hero button in the bottom bar.
 - D-10 Itai: encounters come one at a time, not as a list, so each reply feels meaningful. The card is lighter (no why line or confidence).
 - D-9 Post types become quest types in their own story, "Daily quest board", right after this version; posts are random encounters with original patrons (Itai, 16:54).

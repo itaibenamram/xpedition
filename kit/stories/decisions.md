@@ -11,3 +11,4 @@
 - **D-9** (2026-12-09) Itai: post types become quest types (posts 3-4h apart, proof images, quote, video, weekly Article and review) in their own story, "Daily quest board", right after play-a-round v3. Difficulty sets the board.
 - **D-11** (2026-12-09) Itai: the desk is the battle. Phone = Card hand (the boss says the post, skills are cards, swipe up to reply), desktop = Arena (drafts side by side, side rail). Hero info and analytics behind a hero button in the bottom bar. play-a-round v7.
 - **D-10** (2026-12-09) Itai: encounters come one at a time, not as a list, so each reply feels meaningful; the encounter card is lighter (no why line or confidence). play-a-round v5.
+- **D-12** (2026-12-09) Itai: desktop uses Wide hand, the phone screen made wide (card hand, speech bubbles, command bar docked under the cards), no sidebar. Replaces the Arena of D-11. play-a-round v7.

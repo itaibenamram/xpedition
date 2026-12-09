@@ -526,7 +526,10 @@ figcaption b { color: var(--ink); }
 .x-field.hand { --floor: 168px; background: linear-gradient(to top, var(--track) var(--floor), transparent var(--floor)), linear-gradient(var(--sky1), var(--sky2)); }  /* phone: the ground sits above the card hand, so cards never cover the fight */
 .x-field.hand .layer, .x-field.wide .layer { height: 480px; background-size: 960px 480px; }  /* 3x so the stage fills the sky up to the plates; never a flat band above it */
 .x-field.wide { --floor: 168px; background: linear-gradient(to top, var(--track) var(--floor), transparent var(--floor)), linear-gradient(var(--sky1), var(--sky2)); }  /* desktop Arena: the same hand as the phone, under a wide stage */
-.x-field.wide .x-hand { bottom: 24px; gap: 12px; }
+.x-field.wide .x-hand { bottom: 86px; gap: 12px; }
+.x-tabbar.dock { left: 50%; right: auto; width: 420px; transform: translateX(-50%); }  /* desktop: the phone command bar, docked under the cards */
+.x-pips.top { position: absolute; left: 0; right: 0; top: 14px; z-index: 3; }
+.x-sayacts kbd { margin-left: 6px; font: 400 12px var(--font-display); opacity: .7; }
 .x-field.wide .x-skillcard { width: 112px; height: 132px; font-size: 18px; }
 .x-field.wide .x-skillcard small { font-size: 13px; }
 .x-skillcard kbd { position: absolute; top: 4px; left: 6px; font: 400 13px var(--font-display); color: var(--faint); }  /* desktop: number key picks the card */
@@ -545,8 +548,7 @@ figcaption b { color: var(--ink); }
 .x-skillcard { position: relative; width: 84px; height: 112px; padding: 6px 4px; border-radius: var(--r); border: 2px solid var(--track-edge); background: linear-gradient(var(--sunk), var(--panel)); box-shadow: inset 0 1px 0 var(--line2), 0 3px 0 var(--track-edge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; font: 400 15px var(--font-display); line-height: 1.05; color: var(--ink); }
 .x-skillcard small { font: 11px var(--font); color: var(--mute); }
 .x-skillcard.up { transform: translateY(-16px); border-color: var(--acc); box-shadow: 0 0 0 2px var(--acc), 0 3px 0 var(--track-edge); }
-.x-skillcard .x-bonus, .x-draftpick .x-bonus { position: absolute; top: -9px; right: -6px; padding: 0 4px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 14px var(--font-display); line-height: 16px; }
-.x-draftpick .x-bonus { position: static; }
+.x-skillcard .x-bonus { position: absolute; top: -9px; right: -6px; padding: 0 4px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 14px var(--font-display); line-height: 16px; }
 .x-skillcard.lock { background: var(--track); color: var(--faint); border-style: dashed; border-color: var(--line); box-shadow: none; }
 .x-skillcard.lock img { filter: brightness(0); opacity: .5; }
 .x-tabbar { position: absolute; left: 8px; right: 8px; bottom: 12px; z-index: 6; height: 56px; padding: 0 6px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; border-radius: var(--r); background: linear-gradient(var(--panel), var(--track)); border: 2px solid var(--say-ink); box-shadow: inset 0 0 0 1px var(--track-edge), inset 0 2px 0 var(--line2), 0 3px 0 var(--say-ink); }  /* a framed command bar, like a JRPG menu window */
@@ -556,17 +558,6 @@ figcaption b { color: var(--ink); }
 .x-tabbar .x-herobtn { width: 60px; height: 60px; margin: -24px auto 0; border-radius: var(--r); border: 2px solid var(--say-ink); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--acc) 35%, var(--panel)), var(--panel) 70%); display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--acc), inset 0 0 0 4px var(--say-ink), 0 3px 0 var(--say-ink); }  /* the crest: one for every class, the XPedition icon at 1x (52px), never a cropped hero */
 .x-tabbar .x-herobtn img { width: 52px; height: 52px; margin: -2px; image-rendering: pixelated; }
 .x-tabbar > span.on .x-herobtn { box-shadow: inset 0 0 0 2px var(--acc), inset 0 0 0 4px var(--say-ink), 0 0 0 2px var(--acc), 0 3px 0 var(--say-ink); }
-.x-arena { display: grid; grid-template-columns: minmax(0, 1fr) 300px; height: 100%; }
-.x-arena .main { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
-.x-drafts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; align-content: start; background: var(--panel); border-top: 1px solid var(--track-edge); }
-.x-draftpick { padding: 10px; border-radius: var(--r); background: var(--track); border: 1px solid var(--track-edge); display: grid; gap: 4px; align-content: start; font-size: 13px; }
-.x-draftpick b { display: flex; align-items: center; gap: 6px; font: 400 17px var(--font-display); }
-.x-draftpick.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
-.x-drafts .x-acts { grid-column: 1 / -1; }
-.x-rail .x-seg { grid-auto-flow: row; }
-.x-rail .x-seg span { justify-content: flex-start; height: 52px; padding: 0 12px; font-size: 20px; }
-.x-rail .x-seg .x-ic { width: 32px; height: 32px; }  /* desktop menu: 32px icons, full-width rows */
-.x-rail { background: var(--track); border-left: 1px solid var(--track-edge); padding: 14px; display: grid; gap: 12px; align-content: start; }
 .x-herosheet { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
 .x-herosheet .face { width: 96px; height: 128px; border-radius: var(--r); background: var(--sunk) no-repeat 0 -4px / 384px 128px; image-rendering: pixelated; border: 1px solid var(--track-edge); }
 .x-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: var(--r); background: var(--track); }
