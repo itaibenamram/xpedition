@@ -400,6 +400,28 @@ figcaption b { color: var(--ink); }
 @keyframes x-shimmer { 50% { opacity: .9; } }
 @keyframes x-hit { 0% { background: var(--boss); } 100% { background: var(--panel); } }
 @keyframes x-open { 40% { transform: translateY(-6px) rotate(-6deg); } }
+
+/* Icons (kit 1.3): 16px pixel masters, whole-number scale only */
+.x-ic { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; }
+.x-ic.s { width: 16px; height: 16px; } .x-ic.l { width: 48px; height: 48px; }
+.x-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
+.x-icons span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-sm, 13px); color: var(--mut); }
+.x-icons .x-ic { width: 48px; height: 48px; }
+.x-badges { display: flex; gap: 10px; margin-top: 12px; }
+.x-badges span { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; font-size: 12px; color: var(--mut); border: 1px dashed var(--line); border-radius: var(--r-sm, 6px); padding: 4px 0; }
+.x-badges span.got { color: var(--gold); border: 1px solid var(--gold); }
+.x-badges span:not(.got) img { filter: brightness(0); opacity: .45; }
+.x-gear { width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--r-md, 6px); border: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line2); background: var(--pn); }
+/* Battle stage (kit 1.3): hero 1x left facing right, boss 3x right (2x on phones) */
+.x-stage.battle { min-height: 420px; }
+.x-stage.battle .x-hero { left: 26%; transform: translateX(-50%) scaleX(-1); animation: none; }  /* mirrored to face the boss; the idle bob returns with the battle-stance strips */
+.x-stage.battle .x-foe { right: 4%; bottom: 4%; width: 384px; height: 384px; }
+.x-stage.battle .x-streak { top: auto; bottom: 10px; left: 12px; right: auto; }
+.x-plate { position: absolute; top: 48px; z-index: 2; min-width: 160px; padding: 6px 10px; border-radius: var(--r-md, 6px); background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line2); }
+.x-plate.me { left: 12px; } .x-plate.foe { right: 12px; top: 12px; }
+.x-plate small { margin-left: 6px; color: var(--mut); } .x-plate .x-track { margin-top: 4px; height: 10px; }
+.x-battle-wrap { container-type: inline-size; }
+@container (max-width: 600px) { .x-stage.battle .x-foe { width: 256px; height: 256px; right: -56px; } .x-stage.battle .x-hero { left: 30%; } }
 </style>
 <style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 </head>

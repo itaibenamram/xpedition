@@ -7,3 +7,4 @@
 - **D-5** (2026-12-09) Itai: a round plays in a Claude artifact desk (taps saved in the artifact's database), not in chat or a local page. Players need the artifacts connector.
 - **D-6** (2026-12-09) Itai: replies per round vary with the day's difficulty (Easy 5, Medium 10, Hard 20) instead of a fixed 5.
 - **D-7** (2026-12-09) Itai: Next round runs the round inside the desk page (Treg via the player's connector, engine in the page, one Claude call via sample for drafts). No API key, no cloud session.
+- **D-8** (2026-12-09) Itai: the boss looked like a pet. The hero stage is a battle: boss at 3x (2x on phones) facing the hero, HP = followers to its milestone. Badges are pixel icons, every tab has an icon, difficulty moves behind a settings gear (top right), and visuals replace text where they read faster (kit 1.3).
