@@ -100,11 +100,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--xp);outline-offset:
 .coach{font-size:14px;color:var(--mut);margin:8px 0 0}
 .pend{color:var(--gold);font-size:13px;margin-left:6px}
 @media(max-width:760px){.today{grid-template-columns:minmax(0,1fr)}}
-.brand{display:flex;align-items:center;gap:10px;margin:0 0 12px}.brand img{display:block;width:312px;height:104px;image-rendering:pixelated}
+.brand{display:flex;align-items:center;gap:10px;margin:0 0 12px}.brand>img{display:block;width:312px;height:104px;image-rendering:pixelated}
 .foe{position:absolute;right:10px;bottom:10px;width:128px;height:128px;image-rendering:pixelated;animation:x-bob 2.4s steps(2) infinite}
 @keyframes x-bob{50%{transform:translateY(-2px)}}
 .boss .art{width:64px;height:64px;display:block;margin:0 auto}.boss.lock .art{filter:brightness(0);opacity:.45}
-@media(max-width:760px){.brand img{width:156px;height:52px}.foe{width:128px;height:128px}}
+@media(max-width:760px){.brand>img{width:156px;height:52px}.foe{width:128px;height:128px}}
 .sample{font-size:13px;color:var(--mut);margin:18px 0 0}
 @media(max-width:760px){.sheet{grid-template-columns:minmax(0,1fr)}.stage{min-height:320px}}
 /* Battle stage: the hero (1x) squares off against the boss (3x, 2x on phones), whole-number scale only. The boss's HP is the followers left to its milestone. */
@@ -129,11 +129,20 @@ nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px
 .ach img.bi{width:64px;height:64px;image-rendering:pixelated}
 .ico-row{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:760px){nav button .lbl{display:none}nav button{padding:0 10px}}
+/* Hero faces the boss (screen-right). Settings sit behind the gear, top right. */
+.hero img{transform:scaleX(-1)}
+.brand{display:flex;align-items:center;justify-content:space-between}
+.gearbtn{width:52px;height:52px;border-radius:6px;border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;background:var(--pn);display:grid;place-items:center;cursor:pointer}
+.sheetbg{position:fixed;inset:0;background:rgba(10,6,20,.7);display:grid;place-items:center;z-index:20;padding:16px}
+.setbox{width:min(420px,100%);background:var(--bg);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:16px}
+.setbox h2{display:flex;align-items:center;gap:8px;margin:0 0 12px}.setbox .seg{display:flex;gap:6px}.setbox .seg button{flex:1}
+.setbox p{color:var(--mut);font-size:14px;margin:10px 0 14px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="wrap">
-  <header class="brand"><img src="../art/logo/xpedition_wordmark.png" alt="XPedition"></header>
+  <header class="brand"><img src="../art/logo/xpedition_wordmark.png" alt="XPedition"><button class="gearbtn" data-set="1" aria-label="Settings" title="Settings"><img class="ic" src="../art/icons/settings.png" alt=""></button></header>
+  <div class="sheetbg" id="settings" hidden></div>
   <div class="sheet">
     <div class="stage" id="stageBox">
       <svg class="bgs" id="bgs" aria-hidden="true"></svg>
@@ -274,19 +283,21 @@ function panel(){let h='';const lv=lvOf(S.xp);
  if(tab==='log')h='<div class="log">'+S.log.map(([d,t])=>`<b>${esc(d)}</b><span>${esc(t)}</span>`).join('')+'</div>';
  $('panel').innerHTML=h;}
 function today(){const D=DIFF[S.diff],T=S.today,need=S.goal.n-S.followers,perDay=Math.ceil(need/S.goal.days/ (S.goal.pull/10));
- $('today').innerHTML=`<div><div class="seg" role="group" aria-label="Today's difficulty">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('')}</div><p class="coach">${S.live?coachLive():`Goal: ${S.goal.n} followers in ${S.goal.days} days. ${need} to go at ${S.goal.pull} per 10 replies, so about ${perDay} replies a day.`}</p></div>
- <div><div class="bar" style="margin:0"><div class="bh"><span>Replies today</span><b>${T.replies} / ${D.r}</b></div><div class="tr"><i style="width:${Math.min(100,T.replies/D.r*100)}%;--c:var(--xp)"></i></div></div><div class="bar"><div class="bh"><span>Posts today</span><b>${T.posts} / ${D.p}</b></div><div class="tr"><i style="width:${Math.min(100,T.posts/D.p*100)}%;--c:var(--gold)"></i></div></div></div>
+ $('today').innerHTML=`<div><p class="coach" style="margin-top:0">${S.live?coachLive():`Goal: ${S.goal.n} followers in ${S.goal.days} days. ${need} to go at ${S.goal.pull} per 10 replies, so about ${perDay} replies a day.`}</p></div>
+ <div><div class="bar" style="margin:0"><div class="bh"><span class="ico-row">${icon('replies','s')}Replies today · ${D.n}</span><b>${T.replies} / ${D.r}</b></div><div class="tr"><i style="width:${Math.min(100,T.replies/D.r*100)}%;--c:var(--xp)"></i></div></div><div class="bar"><div class="bh"><span class="ico-row">${icon('posts','s')}Posts today</span><b>${T.posts} / ${D.p}</b></div><div class="tr"><i style="width:${Math.min(100,T.posts/D.p*100)}%;--c:var(--gold)"></i></div></div></div>
  <div style="text-align:center"><button class="btn pri" data-round="1">Next round</button><div class="meta" style="margin-top:6px">${T.round?`Round ${T.round} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} quests</div></div>`}
+function settings(open){const el=$('settings');el.hidden=!open;if(!open)return;el.innerHTML=`<div class="setbox" role="dialog" aria-modal="true" aria-label="Settings"><h2>${icon('settings')}Settings</h2><b>Daily difficulty</b><div class="seg" role="group" aria-label="Daily difficulty" style="margin-top:8px">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('')}</div><p>${icon('replies','s')} ${DIFF[S.diff].r} replies and ${icon('posts','s')} ${DIFF[S.diff].p} posts a day, ${DIFF[S.diff].size} quests a round.</p><button class="btn pri" data-set="0" style="width:100%">Done</button></div>`}
 function coachLive(){const b=BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);return `Next boss: ${b[1]} at ${b[0]} followers. ${b[0]-S.followers} to go.`}
 function render(){sheet();today();tabs();panel()}
 function fx(el,txt){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx';f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
 function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');const h=$('hero');h.classList.remove('jump');void h.offsetWidth;h.classList.add('jump');
  if(lvOf(S.xp)>before){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div><div class="num">Level ${lvOf(S.xp)}</div><p>${esc(cls().name)} grows stronger</p></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2200)}}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-diff],[data-round],[data-t],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-set],[data-diff],[data-round],[data-t],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls]');if(!t)return;
+ if(t.dataset.set){settings(t.dataset.set==='1');return}
  if(t.dataset.t){tab=t.dataset.t}
  else if(t.dataset.ask){S.asked[t.dataset.ask]=1}
  else if(t.dataset.posted){const q=S.quests.find(x=>x.id===t.dataset.posted);S.done[q.id]='posted';S.pending+=q.xp;if(q.post===true)S.today.posts++;else S.today.replies++;tap(q.id,'posted')}
- else if(t.dataset.diff){S.diff=t.dataset.diff}
+ else if(t.dataset.diff){S.diff=t.dataset.diff;settings(true)}
  else if(t.dataset.round){tab='quests';if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render()}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';$('today').insertAdjacentHTML('beforeend',`<p class="why">Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</p>`)});return}S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={}}
  else if(t.dataset.skip){S.done[t.dataset.skip]='skipped';tap(t.dataset.skip,'skipped')}
  else if(t.dataset.undo){const q=S.quests.find(x=>x.id===t.dataset.undo);if(S.done[q.id]==='posted'){S.pending=Math.max(0,S.pending-q.xp);if(q.post===true)S.today.posts--;else S.today.replies--}delete S.done[q.id];delete S.asked[q.id];tap(q.id,'open')}
