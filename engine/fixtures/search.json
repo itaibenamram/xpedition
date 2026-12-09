@@ -1,0 +1,137 @@
+{
+  "code": 200,
+  "data": {
+    "timeline": [
+      {
+        "type": "tweet",
+        "tweet_id": "101",
+        "screen_name": "reach_fast",
+        "created_at": "Wed Dec 09 09:40:00 +0000 2026",
+        "text": "Claude Code or Cursor for a solo SaaS? Pick one.",
+        "views": "4000",
+        "replies": 8,
+        "favorites": 40,
+        "user_info": {
+          "followers_count": 20000,
+          "description": ""
+        }
+      },
+      {
+        "type": "tweet",
+        "tweet_id": "102",
+        "screen_name": "reach_slow",
+        "created_at": "Wed Dec 09 09:30:00 +0000 2026",
+        "text": "What do you cut first when time is short?",
+        "views": "300",
+        "replies": 5,
+        "favorites": 12,
+        "user_info": {
+          "followers_count": 12000,
+          "description": ""
+        }
+      },
+      {
+        "type": "tweet",
+        "tweet_id": "103",
+        "screen_name": "small_builder",
+        "created_at": "Wed Dec 09 09:50:00 +0000 2026",
+        "text": "Shipping my side project after the kids sleep.",
+        "views": "90",
+        "replies": 2,
+        "favorites": 3,
+        "user_info": {
+          "followers_count": 1800,
+          "description": ""
+        }
+      },
+      {
+        "type": "tweet",
+        "tweet_id": "104",
+        "screen_name": "too_old",
+        "created_at": "Wed Dec 09 08:30:00 +0000 2026",
+        "text": "Old but popular post.",
+        "views": "9000",
+        "replies": 10,
+        "favorites": 80,
+        "user_info": {
+          "followers_count": 15000,
+          "description": ""
+        }
+      },
+      {
+        "type": "tweet",
+        "tweet_id": "105",
+        "screen_name": "crypto_guy",
+        "created_at": "Wed Dec 09 09:45:00 +0000 2026",
+        "text": "New memecoin drop, reply to win",
+        "views": "5000",
+        "replies": 5,
+        "favorites": 50,
+        "user_info": {
+          "followers_count": 20000,
+          "description": ""
+        }
+      },
+      {
+        "type": "tweet",
+        "tweet_id": "106",
+        "screen_name": "my_follower",
+        "created_at": "Wed Dec 09 09:45:00 +0000 2026",
+        "text": "A follower's busy post.",
+        "views": "5000",
+        "replies": 5,
+        "favorites": 50,
+        "user_info": {
+          "followers_count": 20000,
+          "description": ""
+        }
+      },
+      {
+        "type": "tweet",
+        "tweet_id": "107",
+        "screen_name": "seen_before",
+        "created_at": "Wed Dec 09 09:45:00 +0000 2026",
+        "text": "A post from a past round.",
+        "views": "5000",
+        "replies": 5,
+        "favorites": 50,
+        "user_info": {
+          "followers_count": 20000,
+          "description": ""
+        }
+      },
+      {
+        "type": "tweet",
+        "tweet_id": "108",
+        "screen_name": "buried",
+        "created_at": "Wed Dec 09 09:45:00 +0000 2026",
+        "text": "Too many replies already.",
+        "views": "5000",
+        "replies": 90,
+        "favorites": 300,
+        "user_info": {
+          "followers_count": 20000,
+          "description": ""
+        }
+      },
+      {
+        "type": "tweet",
+        "tweet_id": "109",
+        "screen_name": "small_builder2",
+        "created_at": "Wed Dec 09 09:20:00 +0000 2026",
+        "text": "Anyone else's agent ignore long specs?",
+        "views": "40",
+        "replies": 1,
+        "favorites": 1,
+        "user_info": {
+          "followers_count": 900,
+          "description": ""
+        }
+      },
+      {
+        "type": "user",
+        "screen_name": "noise"
+      }
+    ]
+  }
+}

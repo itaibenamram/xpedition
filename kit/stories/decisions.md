@@ -4,3 +4,5 @@
 - **D-2** (2026-12-09) The kit has one theme (dark). Every token is light-dark() with the same value on both sides, so the base kit stays valid.
 - **D-3** (2026-12-09) Itai: the kit read as generic. The base kit chrome is skinned as the game (display font on headings, buttons, chips and tabs; 2px edges; 4px pixel drop shadows; starfield ground; pixel clouds on the hero stage), so every story inherits the mockup's look.
 - **D-4** (2026-12-09) Itai: the UI looked lower-resolution than the 192x256 sprites. Display font changed from Pixelify Sans to Jersey 15 (finer 16-bit pixel steps), outlines thinned to 1px dark + 1px inner highlight like the sprites' shading, radii 8/6/2px, 2px drop shadows, finer bar stripes.
+- **D-5** (2026-12-09) Itai: a round plays in a Claude artifact desk (taps saved in the artifact's database), not in chat or a local page. Players need the artifacts connector.
+- **D-6** (2026-12-09) Itai: replies per round vary with the day's difficulty (Easy 5, Medium 10, Hard 20) instead of a fixed 5.
