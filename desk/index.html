@@ -149,15 +149,13 @@ nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px
 .stage.art .bgs{display:none}.stage.art{background:#000}
 .stage .hero{bottom:calc(24px*var(--px) - 8px)}.stage .foe{bottom:calc(18px*var(--px))}
 @media(max-width:760px){.stage{--px:2}.stage .tag,#heroPlate{display:none}.stage .streak{top:10px!important;bottom:auto}}  /* phones: the hero fills the left; name and class show in the sheet below */
-/* Feet on the ground line: each sprite's empty rows below its feet (measured) are pushed under the line. Pixel shadows sit on the line. */
+/* Feet on the ground line: each sprite's empty rows below its feet (measured) are pushed under the line. Hero strips carry their own shadow; the boss gets a pixel shadow on the line. */
 .stage .hero{bottom:calc(24px*var(--px) - 12px)}
 .stage .foe{bottom:calc((24 - var(--pad,8) + var(--hover,0)) * var(--px) * 1px)}
 .shadow-box{position:absolute;bottom:calc(21.5px*var(--px));height:calc(5px*var(--px));z-index:0;pointer-events:none}
-#heroShadow{left:24%;width:192px;transform:translateX(-50%)}
 .shadow-box i{position:absolute;top:0;bottom:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 4' shape-rendering='crispEdges' preserveAspectRatio='none'%3E%3Cpath fill='%23140c2a' fill-opacity='.5' d='M4 0h8v1H4zM1 1h14v2H1zM4 3h8v1H4z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
-#heroShadow i{left:54px;width:96px}
 .foe-pos{right:6%;width:384px}
-@media(max-width:760px){#heroShadow{left:30%}.foe-pos{right:-56px;width:256px}}
+@media(max-width:760px){.foe-pos{right:-56px;width:256px}}
 /* Animations: artist strips of 4 frames (heroes 192x256 at 1x, bosses 128x128 at the stage scale), played with steps, never smoothed. */
 /* Idle holds frame 1 and breathes by whole native pixels: the generated idle strips change the face between frames. */
 .anim-hero{width:192px;height:256px;background:no-repeat 0 0/768px 256px;image-rendering:pixelated;animation:breathe-h 1.6s steps(1,end) infinite}
@@ -181,7 +179,7 @@ nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px
       <div class="tag"><span class="pill cl" id="clsPill"></span><span class="pill" id="tierPill"></span></div>
       <div class="streak"><span class="num" id="streak"></span><small>day streak</small></div>
       <div class="hero" id="hero" role="img" aria-label="Your character"></div>
-      <div class="shadow-box" id="heroShadow" aria-hidden="true"><i></i></div><div class="shadow-box foe-pos" id="foeShadow" aria-hidden="true"><i></i></div>
+      <div class="shadow-box foe-pos" id="foeShadow" aria-hidden="true"><i></i></div>
       <div class="foe foe-pos anim-boss" id="foe" role="img" aria-label=""></div>
       <div class="plate" id="heroPlate"><b id="heroName"></b><small id="heroLv"></small></div>
       <div class="plate" id="bossPlate"><b id="bossPlateName"></b><small id="bossHpTxt"></small><div class="tr"><i id="bossHp" style="--c:var(--boss)"></i></div></div>
