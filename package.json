@@ -9,7 +9,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test 'engine/*.test.mjs' 'tools/*.test.mjs'",
+    "test": "node --test 'engine/*.test.mjs' 'tools/*.test.mjs' 'bin/*.test.mjs'",
     "lint": "biome check .",
     "format": "biome check --write .",
     "art": "node tools/build-art.mjs",
