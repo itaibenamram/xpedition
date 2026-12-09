@@ -93,3 +93,241 @@ export const currentBoss = (followers) => BOSSES.find((b) => followers < b.at) ?
 /** Class ids open to a player with these counters. */
 export const unlockedClasses = (counters = {}) =>
   CLASSES.filter((c) => !c.unlock || (counters[c.unlock.counter] ?? 0) >= c.unlock.need).map((c) => c.id);
+
+/** Extra pending XP for the skill a Posted reply used (Q1.9). Basics earn none. */
+export const BONUS = Object.freeze({ classSkill: 5, ultimate: 15 });
+
+/** Skills offered per quest, and the most two drafts of one post may share (Q1.8, Q1.12). */
+export const SKILL_SLOTS = 3;
+export const DIVERGE = 0.5;
+
+/** Stats, 0-100. null = not tracked yet: its skills stay locked (Q1.11). */
+export const STATS = Object.freeze({
+  max: 100,
+  freshMin: 20, // SPEED: share of posted replies to posts younger than this
+  perStreakDay: 10, // GRIT: streak days x this
+  pullScale: 20, // PULL: followers per 10 posted replies x this
+  untracked: ['REACH', 'CHARM', 'VOICE'], // until replies are verified (story 5)
+});
+
+/**
+ * Skill trees (names match the class). Tier 1 opens at Lv 1, tier 2 at Lv 3, tier 3 at a stat,
+ * the ultimate (tier 4) at Lv 10 plus a stat, once per round. `rule` is all Claude reads;
+ * `lint` is checked by the engine (Q1.12); `fits` = posts it suits (question, help, joke, take); `icon` = art/icons/<icon>.png.
+ */
+const UNLOCK = [{ level: 1 }, { level: 1 }, { level: 3 }];
+const tree = (cls, [stat, need], [ultStat, ultNeed], skills) =>
+  skills.map((s, i) =>
+    Object.freeze({
+      fits: [],
+      lint: {},
+      ...s,
+      cls,
+      tier: i + 1,
+      ult: i === 3,
+      unlock: i < 2 ? UNLOCK[i + 1] : i === 2 ? { level: 1, stat, need } : { level: 10, stat: ultStat, need: ultNeed },
+    }),
+  );
+const basic = (s) => Object.freeze({ fits: [], lint: {}, ...s, cls: null, tier: 0, ult: false, unlock: { level: 1 } });
+
+export const SKILLS = Object.freeze([
+  basic({ id: 'answer', icon: 'replies', name: 'Answer', rule: 'Answer their question straight.', fits: ['question'] }),
+  basic({
+    id: 'add',
+    icon: 'shape-add',
+    name: 'Add',
+    rule: 'One fact that extends their point.',
+    lint: { question: false },
+    fits: ['take'],
+  }),
+  ...tree(
+    'builder',
+    ['GRIT', 30],
+    ['PULL', 40],
+    [
+      {
+        id: 'workshop-tale',
+        icon: 'shape-story',
+        name: 'Workshop Tale',
+        rule: 'A real moment from your own builds.',
+        lint: { me: true },
+      },
+      {
+        id: 'blueprint',
+        icon: 'shape-help',
+        name: 'Blueprint',
+        rule: 'The fix as 2-3 concrete steps.',
+        lint: { steps: 2 },
+        fits: ['help'],
+      },
+      {
+        id: 'show-the-build',
+        icon: 'posts',
+        name: 'Show the Build',
+        rule: 'What you built for this exact pain.',
+        lint: { me: true },
+        fits: ['help'],
+      },
+      {
+        id: 'ship-log',
+        icon: 'xp',
+        name: 'Ship Log',
+        rule: 'A numbers-backed update tied to their post.',
+        lint: { digit: true },
+      },
+    ],
+  ),
+  ...tree(
+    'archer',
+    ['SPEED', 40],
+    ['CHARM', 40],
+    [
+      {
+        id: 'aimed-shot',
+        icon: 'shape-ask',
+        name: 'Aimed Shot',
+        rule: 'One pointed question.',
+        lint: { question: true },
+        fits: ['take'],
+      },
+      {
+        id: 'called-shot',
+        icon: 'shape-side',
+        name: 'Called Shot',
+        rule: 'A bold prediction.',
+        lint: { question: false },
+        fits: ['take'],
+      },
+      {
+        id: 'second-arrow',
+        icon: 'shape-ask',
+        name: 'Second Arrow',
+        rule: 'A fact, then a follow-up question.',
+        lint: { question: true, lead: true },
+      },
+      {
+        id: 'volley',
+        icon: 'combo',
+        name: 'Volley',
+        rule: 'An either/or question for the author.',
+        lint: { question: true, or: true },
+      },
+    ],
+  ),
+  ...tree(
+    'wizard',
+    ['VOICE', 40],
+    ['REACH', 40],
+    [
+      {
+        id: 'quick-cantrip',
+        icon: 'shape-help',
+        name: 'Quick Cantrip',
+        rule: 'The fix, in one line.',
+        lint: { question: false, maxWords: 20 },
+        fits: ['help', 'question'],
+      },
+      {
+        id: 'tool-tome',
+        icon: 'shape-help',
+        name: 'Tool Tome',
+        rule: 'A tool and why it fits.',
+        lint: { question: false },
+        fits: ['help'],
+      },
+      {
+        id: 'arcane-insight',
+        icon: 'shape-pushback',
+        name: 'Arcane Insight',
+        rule: 'The non-obvious edge case.',
+        lint: { question: false },
+      },
+      {
+        id: 'three-step-spell',
+        icon: 'shape-help',
+        name: 'Three-Step Spell',
+        rule: 'A mini how-to in 3 steps.',
+        lint: { steps: 3 },
+        fits: ['help'],
+      },
+    ],
+  ),
+  ...tree(
+    'jester',
+    ['CHARM', 30],
+    ['REACH', 40],
+    [
+      {
+        id: 'jest',
+        icon: 'shape-quip',
+        name: 'Jest',
+        rule: 'A one-liner, 12 words max.',
+        lint: { maxWords: 12 },
+        fits: ['joke'],
+      },
+      {
+        id: 'fools-mirror',
+        icon: 'shape-quip',
+        name: "Fool's Mirror",
+        rule: 'Roast yourself, not them.',
+        lint: { me: true },
+        fits: ['joke'],
+      },
+      {
+        id: 'echo-gag',
+        icon: 'shape-quip',
+        name: 'Echo Gag',
+        rule: 'Twist a line from their post.',
+        lint: { echo: true },
+        fits: ['joke'],
+      },
+      {
+        id: 'grand-farce',
+        icon: 'shape-quip',
+        name: 'Grand Farce',
+        rule: 'An absurd analogy.',
+        lint: { like: true },
+        fits: ['joke'],
+      },
+    ],
+  ),
+  ...tree(
+    'knight',
+    ['GRIT', 30],
+    ['PULL', 40],
+    [
+      {
+        id: 'take-the-field',
+        icon: 'shape-side',
+        name: 'Take the Field',
+        rule: 'Open with your pick.',
+        lint: { question: false },
+        fits: ['take'],
+      },
+      {
+        id: 'hold-the-line',
+        icon: 'shape-pushback',
+        name: 'Hold the Line',
+        rule: 'Push back, with one reason.',
+        lint: { push: true },
+        fits: ['take'],
+      },
+      {
+        id: 'duel',
+        icon: 'shape-ask',
+        name: 'Duel',
+        rule: 'A counter-question.',
+        lint: { question: true },
+        fits: ['take'],
+      },
+      {
+        id: 'oath',
+        icon: 'shape-side',
+        name: 'Oath',
+        rule: 'A public commitment you will keep.',
+        lint: { me: true, will: true },
+      },
+    ],
+  ),
+]);
+export const skill = (id) => SKILLS.find((s) => s.id === id);

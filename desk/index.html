@@ -167,6 +167,42 @@ nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px
 @keyframes f4h1{to{background-position-x:-576px}}@keyframes f4b1{to{background-position-x:calc(-3*var(--fw))}}
 .hero img{transform:none}
 [hidden]{display:none!important}
+/* Skills, combo and round chest: kit 1.4 parts, copied from kit/kit.css with the kit tokens they read. */
+:root{--track:#160f29;--track-edge:#0f0a1d;--line2:#574a8a;--acc:#ffd23f;--acc-ink:#2b2100;--panel:#2a2047;--mute:#c0b4e0;--warn:#f0b35a;--r-sm:2px;--r:6px;--r-lg:8px;--tap:44px;--font:Rubik,system-ui,sans-serif;--font-display:"Jersey 15",Rubik,sans-serif}
+.x-ic{width:32px;height:32px;image-rendering:pixelated;vertical-align:middle}
+.x-track{height:12px;border-radius:var(--r-sm);background:var(--track);border:1px solid var(--track-edge);overflow:hidden;display:flex}
+.x-track i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--c) 0 5px,color-mix(in srgb,var(--c) 70%,var(--track)) 5px 6px)}.x-track i.gold{--c:var(--acc)}
+.x-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.x-move { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 6px; min-height: var(--tap, 44px); border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); box-shadow: inset 0 1px 0 var(--line2); font: 400 16px var(--font-display); color: var(--ink); }
+.x-move.on { border-color: var(--xp); box-shadow: inset 0 0 0 1px var(--xp); }
+.x-move.cls { border-color: var(--acc); }
+.x-move .x-bonus { position: absolute; top: -9px; right: -4px; padding: 0 4px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 14px var(--font-display); line-height: 16px; }
+.x-combo { display: inline-flex; align-items: center; gap: 4px; font: 400 24px var(--font-display); color: var(--warn); line-height: 1; }
+.x-combo small { font-size: 14px; color: var(--mute); }
+.x-roundchest { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 16px; background: var(--panel); border: 1px solid var(--acc); border-radius: var(--r-lg); box-shadow: inset 0 1px 0 var(--line2); }
+.x-roundchest .x-ic { width: 64px; height: 64px; }
+.x-roundchest .x-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.x-roundchest .x-stats span { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--mute); }
+.x-roundchest .x-stats b { font: 400 22px var(--font-display); color: var(--ink); }
+/* Skill slots and skill tree (kit 1.4) */
+.x-move.lock { color: var(--mute); border-style: dashed; background: transparent; box-shadow: none; }
+.x-move.lock img { filter: brightness(0); opacity: .45; }
+.x-move .x-lockreq { font: 400 12px var(--font); color: var(--mute); }
+.x-move .x-pip { position: absolute; top: 4px; left: 4px; width: 6px; height: 6px; background: var(--acc); box-shadow: 0 0 0 1px var(--acc-ink); }
+.x-moves.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.x-tree { display: grid; gap: 8px; }
+.x-skill { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); }
+.x-skill b { font: 400 18px var(--font-display); }
+.x-skill p { font-size: 12px; color: var(--mute); margin: 0; }
+.x-skill .tag { font: 400 14px var(--font-display); color: var(--acc); }
+.x-skill.lock { border-style: dashed; background: transparent; color: var(--mute); }
+.x-skill.lock img { filter: brightness(0); opacity: .45; }
+.x-skill.ult { border-color: var(--acc); }
+.x-skill .x-track { height: 6px; margin-top: 4px; }
+.x-move{cursor:pointer}.x-move.lock{cursor:default}
+.x-skill .tag{position:static;display:block}
+.x-roundchest{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.rhd .x-combo{margin-left:8px;font-size:24px;color:var(--warn)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="wrap">
@@ -193,7 +229,7 @@ nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px
       </div>
       <div class="box" id="statsBox">
         <div class="stats" id="stats"></div>
-        <p class="note">Stats come from your last 14 days on X and update every round.</p>
+        <p class="note" id="statsNote"></p>
       </div>
     </div>
   </div>
@@ -222,9 +258,9 @@ const DIFF={easy:{n:'Easy',r:15,p:1,size:5},medium:{n:'Medium',r:50,p:2,size:10}
 const START={handle:'@yourhandle',diff:'medium',today:{replies:23,posts:1,round:5},pending:0,goal:{n:50,days:12,pull:1.5},cls:'builder',xp:1640,followers:14,startFollowers:1,streak:2,claimed:[],done:{},
  quests:[
   {id:'p1',post:true,a:'Original post',h:'',f:'',age:0,replies:0,xp:20,conf:80,post_:'',draft:'Day 3 of building a game that turns growing on X into an RPG. My Builder just hit level 5. Replies earned 13 followers so far, posts earned 0. Replies win.',why:'Build-in-public update from today\'s numbers'},
-  {id:'q1',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,replies:4,xp:10,conf:86,post:'Shipping my side project after the kids sleep. What do you cut first when time is short?',draft:'Same boat, two kids and a day job. I cut features, never the daily ship. Smallest thing that works, then I sleep.',why:'Dad builder asking a question, replies to commenters'},
-  {id:'q2',a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,replies:7,xp:10,conf:81,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. It feels like a dev team, Cursor feels like a faster me. Solo, I want the team.',why:'Poll-style, take a side'},
-  {id:'q3',a:'Lena Ships',h:'lenaships',f:'1.8k',age:18,replies:2,xp:10,conf:78,post:'My agent keeps ignoring my 400-line spec. Anyone else?',draft:'Yes! I moved my specs to .html so I actually read what the agent will do. Shorter contract, clear goal, way fewer misses.',why:'Pain point you solved yourself'}],
+  {id:'q1',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,replies:4,xp:10,conf:86,post:'Shipping my side project after the kids sleep. What do you cut first when time is short?',draft:'Same boat, two kids and a day job. I cut features, never the daily ship. Smallest thing that works, then I sleep.',why:'Builder asking a question, replies to commenters',moves:[{skill:'workshop-tale',draft:'I cut features, never the daily ship. Smallest thing that works goes out tonight.',confidence:86,bonus:5},{skill:'blueprint',draft:'1. Cut anything a user cannot see 2. Ship the smallest working slice 3. Polish next week.',confidence:80,bonus:5},{skill:'answer',draft:'Settings pages. Nobody opens them in week one.',confidence:78,bonus:0}]},
+  {id:'q2',a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,replies:7,xp:10,conf:81,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. It feels like a dev team, Cursor feels like a faster me. Solo, I want the team.',why:'Poll-style, take a side',moves:[{skill:'answer',draft:'Claude Code. Cursor feels like a faster me, Claude feels like a team.',confidence:81,bonus:0},{skill:'workshop-tale',draft:'I run Opus to plan and Sol to build. Solo, I want the team, not a faster me.',confidence:79,bonus:5},{skill:'add',draft:'The real pick is where your specs live. Agents follow a short spec, not a big editor.',confidence:76,bonus:0}]},
+  {id:'q3',a:'Lena Ships',h:'lenaships',f:'1.8k',age:18,replies:2,xp:10,conf:78,post:'My agent keeps ignoring my 400-line spec. Anyone else?',draft:'Yes! I moved my specs to .html so I actually read what the agent will do. Shorter contract, clear goal, way fewer misses.',why:'Pain point you solved yourself',moves:[{skill:'blueprint',draft:'1. Cut the spec to one page 2. One goal per run 3. Make it read the spec back first.',confidence:84,bonus:5},{skill:'workshop-tale',draft:'I moved my specs to .html so I read what the agent will build. Way fewer misses.',confidence:82,bonus:5},{skill:'answer',draft:'Yes. 400 lines is a novel to it. One page and one goal per run fixed mine.',confidence:78,bonus:0}]}],
  loot:[
   {id:'l1',h:'mayabuilds',how:'You replied to her post about shipping after bedtime',conf:'direct'},
   {id:'l2',h:'tomcodes',how:'Replied in the same thread as you on the Cursor poll',conf:'likely'},
@@ -234,7 +270,13 @@ const START={handle:'@yourhandle',diff:'medium',today:{replies:23,posts:1,round:
   rival:{h:'@pixelpete',cls:'duelist',me:13,them:9}},
  log:[['Day 2','Questions back get the author to reply about 1 in 2 times.'],['Day 2','Fresh posts under 25 minutes old pull 3x the views.'],['Day 1','Generic praise gets under 30 views. Take a side.']],
  stats:{REACH:31,CHARM:48,SPEED:62,PULL:37,VOICE:22,GRIT:15}};
-const SD={REACH:'Median views per reply',CHARM:'Share of authors who replied back',SPEED:'How fast you reply to fresh posts',PULL:'Followers per 10 replies',VOICE:'Drafts you posted with light edits',GRIT:'Streak and rounds finished'};
+const SD={SPEED:'Share of your replies to posts under 20 minutes old',GRIT:'Streak days x 10',PULL:'Followers per 10 replies x 20',REACH:'Median views per reply, once replies are checked on X',CHARM:'Share of authors who replied back, once replies are checked on X',VOICE:'Drafts you posted with light edits, once replies are checked on X'};
+/* Skills (story play-a-round v4): engine/ arrives with the module script below; until then cards show one draft. */
+let E=null;window.xpEngine=e=>{E=e;if(S)render()};
+const ENG={builder:'builder',scout:'archer',sage:'wizard',jester:'jester',duelist:'knight'};
+const me=()=>({cls:ENG[S.cls]||S.cls,lv:lvOf(S.xp),st:S.stats||{}});
+const req=l=>l.level?`Lv ${l.level}`:`${l.stat} ${l.have??'–'}/${l.need}`;
+const moveXp=(m,r)=>10+(m&&!(E?.skill(m.skill)?.ult&&r?.ultUsed)?m.bonus||0:0);
 let S;let tab='quests';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -283,7 +325,7 @@ function sheet(){const c=cls(),lv=lvOf(S.xp),nx=xpFor(lv+1),cur=lv===1?0:xpFor(l
  $('lv').textContent=lv;$('nlv').textContent=lv+1;$('xpTxt').innerHTML=`${S.xp-cur} / ${nx-cur}${S.pending?`<span class="pend">+${S.pending} checking</span>`:''}`;$('xpBar').style.width=Math.max(0,Math.min(100,(S.xp-cur)/(nx-cur)*100))+'%';
  const b=BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);$('bossName').textContent=b[1];$('bossTxt').textContent=`${S.followers} / ${b[0]}`;$('bossBar').style.width=Math.min(100,S.followers/b[0]*100)+'%';{const f=$('foe'),src=bossImg(b[0]);f.hidden=!src;if(src&&!f.dataset.busy){f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;f.className='foe foe-pos anim-boss';f.setAttribute('aria-label',b[1])}const prev=(BOSSES[BOSSES.indexOf(b)-1]?.[0])??0,hp=Math.max(0,b[0]-S.followers);$('bossPlateName').textContent=b[1];stageArt(b[0]);{const ft=BOSS_FOOT[b[0]],f=$('foe'),sh=$('foeShadow');sh.hidden=!ft;if(ft){f.style.setProperty('--pad',ft[0]);f.style.setProperty('--hover',ft[3]||0);const i=sh.firstChild;i.style.left=(ft[1]-4)/1.28+'%';i.style.width=(ft[2]-ft[1]+8)/1.28+'%'}}$('bossHpTxt').innerHTML=`${icon('hp','s')} ${hp}`;$('bossHp').style.width=Math.min(100,hp/(b[0]-prev)*100)+'%';$('heroName').textContent=S.handle;$('heroLv').textContent='Lv '+lv}
  $('gear').innerHTML=GEAR.map(g=>{const got=g[2]==='lv'?lv>=g[0]:S.followers>=g[0];return `<span class="bd ${got?'got':''}" title="${g[1]}: ${g[2]==='lv'?'reach level '+g[0]:g[0]+' followers'}">${icon(g[3],'l')}${got?g[1]:(g[2]==='lv'?'Lv '+g[0]:g[0]+' fol.')}</span>`}).join('');
- $('statsBox').hidden=!S.stats;if(!S.stats)return;$('stats').innerHTML=Object.entries(S.stats).map(([k,v])=>`<div class="st" title="${SD[k]}"><span>${k}</span><div class="tr"><i style="width:${v}%;--c:${k==='GRIT'?'var(--gold)':'var(--cls)'}"></i></div><b>${v}</b></div>`).join('')}
+ $('statsBox').hidden=!S.stats;if(!S.stats)return;$('stats').innerHTML=Object.entries(S.stats).map(([k,v])=>`<div class="st" title="${SD[k]}"><span>${k}</span><div class="tr"><i style="width:${v??0}%;--c:${k==='GRIT'?'var(--gold)':'var(--cls)'}"></i></div><b>${v??'–'}</b></div>`).join('');$('statsNote').textContent=Object.values(S.stats).includes(null)?'SPEED, GRIT and PULL come from your rounds. REACH, CHARM and VOICE start once replies are checked on X.':'Stats come from your last 14 days on X and update every round.'}
 const CH='<svg class="chest" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="4" width="10" height="7" fill="#9a6b3f"/><rect x="1" y="3" width="10" height="3" fill="#b5824f"/><rect x="1" y="6" width="10" height="1" fill="#1a1226"/><rect x="5" y="5" width="2" height="3" fill="#ffd23f"/></svg>';
 function tabs(){const open=S.quests.filter(q=>!S.done[q.id]).length,unc=S.loot.filter(l=>!S.claimed.includes(l.id)).length;
  const T=[['quests','Quests',open],['loot','Loot',unc],['achievements','Badges',0],['classes','Classes',0],['bosses','Bosses',0],...(S.live?[]:[['guild','Guild (v2)',0]]),['log','Learned',0]];
@@ -291,15 +333,20 @@ function tabs(){const open=S.quests.filter(q=>!S.done[q.id]).length,unc=S.loot.f
 const cv=(id,N)=>`<span class="spr">${sprite(id,lvOf(S.xp),S.followers,N)}</span>`;
 function panel(){let h='';const lv=lvOf(S.xp);
  if(tab==='quests'){const D=DIFF[S.diff],Q=S.quests,st=q=>S.done[q.id],open=Q.filter(q=>!st(q)).length,posted=Q.filter(q=>st(q)==='posted'),R=S.today;
-  const hd=`<div class="rhd"><b>Round ${R.round} of ${Math.ceil(D.r/D.size)}</b><span>${Q.length-open} of ${Q.length} quests done</span></div>`;
-  const fin=Q.length&&!open?`<div class="box rend"><b class="num">Round ${R.round} done</b><div>${posted.length} posted · ${Q.length-posted.length} skipped <span class="pend">+${posted.reduce((a,q)=>a+q.xp,0)} checking</span></div><p class="why">${S.round?.claudeCalls??1} Claude call · $${(S.round?.costUsd??0.002).toFixed(3)} data · ${S.round?.searches??0} new searches</p></div>`:'';
-  const card=q=>{const d=st(q),ask=S.asked[q.id],url=q.url||'https://x.com/intent/post?'+(q.post===true?'':'in_reply_to='+encodeURIComponent(q.id)+'&')+'text='+encodeURIComponent(q.draft),edge=q.post===true?' style="border-color:var(--gold)"':'';
+  const hd=`<div class="rhd"><b>Round ${R.round} of ${Math.ceil(D.r/D.size)}</b>${S.combo>1?`<span class="x-combo" style="margin-left:8px">${icon('combo')}x${S.combo} <small>combo</small></span>`:''}<span>${Q.length-open} of ${Q.length} quests done</span></div>`;
+  const named=q=>E?.skill(q.moves?.[S.sel[q.id]??0]?.skill)?.name,used=Object.entries(posted.reduce((a,q)=>{const n=named(q);if(n)a[n]=(a[n]||0)+1;return a},{})).map(([n,c])=>`${c} ${n}`).join(', ');
+  const fin=Q.length&&!open?`<div class="x-roundchest" style="margin:0 0 12px">${icon('loot','l')}<b class="num" style="font-size:26px">Round ${R.round} cleared</b><div class="x-stats"><span><b>+${posted.reduce((a,q)=>a+q.xp,0)}</b>XP checking</span><span><b>x${S.best||0}</b>best combo</span><span><b>$${(S.round?.costUsd??0.002).toFixed(3)}</b>${S.round?.claudeCalls??1} Claude call</span></div><p class="why">${posted.length} posted · ${Q.length-posted.length} skipped${used?' · '+esc(used):''}</p><button class="btn pri" data-round="1" style="width:100%">Next round</button></div>`:'';
+  const nl=E&&E.nextLocked(me().cls,me().lv,me().st);
+  const slots=q=>{const ms=q.moves||[];if(!E||!ms.some(m=>m.skill))return '';const i=S.sel[q.id]??0;
+   return `<div class="x-moves${nl?' four':''}">${ms.map((m,j)=>{const k=E.skill(m.skill);return `<button class="x-move${k?.cls?' cls':''}${j===i?' on':''}" data-move="${q.id}" data-i="${j}" aria-pressed="${j===i}">${k?`<img class="x-ic" src="../art/icons/${k.icon}.png" alt="">${esc(k.name)}`:'Reply'}${m.bonus?`<span class="x-bonus">+${m.bonus}</span>`:''}${k?.ult?'<span class="x-pip" title="Ultimate: once a round"></span>':''}</button>`}).join('')}${nl?`<span class="x-move lock" title="Locked: ${esc(nl.name)}${nl.lock.untracked?`. ${nl.lock.stat} is tracked once replies are checked on X`:''}"><img class="x-ic" src="../art/icons/${nl.icon}.png" alt="">${esc(nl.name)}<span class="x-lockreq">${req(nl.lock)}</span></span>`:''}</div>`};
+  const pick=q=>{const m=q.moves?.[S.sel[q.id]??0];return m?{draft:m.draft,url:m.intentUrl||m.url,xp:moveXp(m,S.round),conf:m.confidence??q.conf}:{draft:q.draft,url:q.url,xp:q.xp,conf:q.conf}};
+  const card=q=>{const d=st(q),ask=S.asked[q.id],P=pick(q),url=P.url||'https://x.com/intent/post?'+(q.post===true?'':'in_reply_to='+encodeURIComponent(q.id)+'&')+'text='+encodeURIComponent(P.draft),edge=q.post===true?' style="border-color:var(--gold)"':'';
    const top=q.post===true?`<div class="qt"><div class="av" style="background:var(--gold);color:#2b2100">P</div><div><div class="who">Original post</div><div class="meta">Unlocked after round 1</div></div>`:`<div class="qt"><div class="av">${esc(q.a[0])}</div><div><div class="who">${esc(q.a)}</div><div class="meta">${d?(d==='posted'?'Posted':'Skipped'):`@${esc(q.h)} · ${esc(q.f)} · ${q.age} min · ${q.replies} replies`}</div></div>`;
-   const rw=d==='posted'?`<div class="rw"><span class="pend">+${q.xp} checking</span></div>`:d?'':`<div class="rw"><b>+${q.xp} XP</b><small>${q.conf}% sure</small></div>`;
-   if(d==='posted')return `<article class="q fin posted"><div class="qt">${icon(q.post===true?'posts':'replies')}<div><div class="who">${q.post===true?'Posted':`Replied to @${esc(q.h)}`}</div><div class="meta">+${q.xp} XP · checking on X</div></div><span class="stamp">Done</span></div><p class="said">${esc(q.draft)}</p><div class="fin-acts">${q.post===true?'':`<a href="https://x.com/i/status/${esc(q.id)}" target="_blank" rel="noopener">View post</a>`}<button class="link" data-undo="${q.id}">Undo</button></div></article>`;
+   const rw=d==='posted'?`<div class="rw"><span class="pend">+${q.xp} checking</span></div>`:d?'':`<div class="rw"><b>+${P.xp} XP</b><small>${P.conf}% sure</small></div>`;
+   if(d==='posted')return `<article class="q fin posted"><div class="qt">${icon(q.post===true?'posts':'replies')}<div><div class="who">${q.post===true?'Posted':`Replied to @${esc(q.h)}`}</div><div class="meta">+${q.xp} XP · ${named(q)?esc(named(q))+' · ':''}checking on X</div></div><span class="stamp">Done</span></div><p class="said">${esc(P.draft)}</p><div class="fin-acts">${q.post===true?'':`<a href="https://x.com/i/status/${esc(q.id)}" target="_blank" rel="noopener">View post</a>`}<button class="link" data-undo="${q.id}">Undo</button></div></article>`;
    if(d)return `<article class="q fin skipped"><div class="qt"><div class="who">Skipped @${esc(q.h)}</div><button class="link" data-undo="${q.id}" style="margin-left:auto">Undo</button></div></article>`;
    if(ask)return `<article class="q"${edge}>${top}${rw}</div><p>Did you post it?</p><div class="acts"><button class="btn pri" data-posted="${q.id}">Posted</button><button class="btn" data-skip="${q.id}">Skip</button></div></article>`;
-   return `<article class="q"${edge}>${top}${rw}</div>${q.post===true?'':`<p class="post">${esc(q.text||q.post)}</p>`}<p class="dr">${esc(q.draft)}</p><p class="why">Why: ${esc(q.why)}</p><div class="acts"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener" data-ask="${q.id}">${q.post===true?'Post':'Reply'} on X</a><button class="btn" data-skip="${q.id}">Skip</button></div></article>`};
+   return `<article class="q"${edge}>${top}${rw}</div>${q.post===true?'':`<p class="post">${esc(q.text||q.post)}</p>`}${slots(q)}<p class="dr">${esc(P.draft)}</p><p class="why">Why: ${esc(q.why)}</p><div class="acts"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener" data-ask="${q.id}">${q.post===true?'Post':'Reply'} on X</a><button class="btn" data-skip="${q.id}">Skip</button></div></article>`};
   h=Q.length?hd+fin+'<div class="grid">'+[...Q].sort((a,b)=>!!st(a)-!!st(b)).map(card).join('')+'</div>':(S.nextPoolMin==null&&window.xpLive?`<div class="box empty"><b>No round yet</b>Tap Next round to get your first quests.</div>`:`${hd}<div class="box empty"><b>No fresh posts right now</b>Next pool in ${S.nextPoolMin??18} min. Your topics found 0 posts under 60 minutes old.</div>`)}
  if(tab==='loot')h=!S.loot.length?'<div class="box empty"><b>No loot yet</b>New followers show up here after a round checks your replies.</div>':'<div class="list">'+S.loot.map(l=>{const c=S.claimed.includes(l.id),col=l.conf==='direct'?'var(--xp)':l.conf==='likely'?'var(--gold)':'var(--mut)',xp=l.conf==='other'?25:100;
   return `<div class="loot">${CH}<div><div class="who">@${esc(l.h)} followed you<span class="conf" style="color:${col}">${l.conf}</span></div><p>${esc(l.how)}</p></div>${c?`<span class="meta">+${xp} XP claimed</span>`:`<button class="btn gold" data-claim="${l.id}" data-xp="${xp}">Claim +${xp}</button>`}</div>`}).join('')+'</div>';
@@ -308,7 +355,7 @@ function panel(){let h='';const lv=lvOf(S.xp);
    +[3,7,30].map(n=>tile(S.streak>=n,icon('streak','l'),`${n}-day streak`,`Play ${n} days in a row`,S.streak,n)).join('')
    +BOSSES.filter(([n])=>BOSS_ART[n]).map(([n,name])=>tile(S.followers>=n,`<img class="bi" src="${bossImg(n)}" alt="" style="${S.followers>=n?'':'filter:brightness(0);opacity:.45'}">`,`${name} slain`,`Reach ${n} followers`,S.followers,n)).join('')+'</div>'}
  if(tab==='classes')h='<div class="grid">'+CLASSES.map(c=>{const lock=!c.starter&&c.have<c.need,on=c.id===S.cls;
-  return `<div class="cls ${on?'on':''} ${lock?'lock':''}" style="--cc:${c.col}">${cv(c.id,2)}<div><h2>${c.name}${on?' · yours':''}</h2><p>${lock?'Locked':c.starter?'Starter class':'Unlocked'}. ${c.style}</p>${lock?`<p>Unlock: ${c.unlock} (${c.have}/${c.need})</p><div class="tr"><i style="width:${c.have/c.need*100}%;--c:${c.col}"></i></div>`:`<p>Signature move: ${c.move}, +50 XP.</p>${on?'':`<button class="btn" style="margin-top:8px" data-cls="${c.id}">Switch</button>`}`}</div></div>`}).join('')+'</div>';
+  return `<div class="cls ${on?'on':''} ${lock?'lock':''}" style="--cc:${c.col}">${cv(c.id,2)}<div><h2>${c.name}${on?' · yours':''}</h2><p>${lock?'Locked':c.starter?'Starter class':'Unlocked'}. ${c.style}</p>${lock?`<p>Unlock: ${c.unlock} (${c.have}/${c.need})</p><div class="tr"><i style="width:${c.have/c.need*100}%;--c:${c.col}"></i></div>`:`<p>Signature move: ${c.move}, +50 XP.</p>${on?'':`<button class="btn" style="margin-top:8px" data-cls="${c.id}">Switch</button>`}`}</div></div>`}).join('')+'</div>'+skillTree();
  if(tab==='bosses'){const cur=(BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1))[0];h='<div class="list">'+BOSSES.map(([n,name,un])=>{const dead=S.followers>=n,now=n===cur,pre=dead&&n<=S.startFollowers;
   return `<div class="boss ${dead?'dead':''} ${now?'now':''} ${!dead&&!now?'lock':''}"><div>${bossImg(n)?`<img class="art" src="${bossImg(n)}" alt="">`:''}<div class="n">${n>=1000?n/1000+'k':n}</div></div><div><div class="who">${name}${now?' · fighting now':''}</div><p>Unlocks: ${un}${pre?' · cleared before you joined':''}</p></div><span class="meta">${dead?'Defeated':now?`${S.followers}/${n}`:'Locked'}</span></div>`}).join('')+'</div>'}
  if(tab==='guild'){const G=S.guild,R=G.rival;h=`<div class="guild"><div class="box"><h2 style="margin:0 0 4px">${esc(G.name)}</h2><div class="bar"><div class="bh"><span>${esc(G.raid.label)}</span><b>${G.raid.have}/${G.raid.need}</b></div><div class="tr"><i style="width:${G.raid.have/G.raid.need*100}%;--c:var(--boss)"></i></div></div>
@@ -316,6 +363,10 @@ function panel(){let h='';const lv=lvOf(S.xp);
   <div class="box"><h2 style="margin:0 0 10px">Weekly rival</h2><div class="vs"><div>${cv(S.cls,2)}<div class="num">+${R.me}</div><div class="meta">you</div></div><div class="x">VS</div><div>${cv(R.cls,2)}<div class="num">+${R.them}</div><div class="meta">${esc(R.h)}</div></div></div><p class="note">Same follower band, growth this week. Guildmates never reply to each other's posts for points, so there are no engagement rings.</p></div></div>`}
  if(tab==='log')h='<div class="log">'+S.log.map(([d,t])=>`<b>${esc(d)}</b><span>${esc(t)}</span>`).join('')+'</div>';
  $('panel').innerHTML=h;}
+function skillTree(){if(!E)return '';const m=me(),c=cls();
+ const row=s=>{const l=s.lock,prog=l?(l.level?m.lv/l.level:l.have==null?0:l.have/l.need):0,tag=l?(s.ult?`Lv ${s.unlock.level} · ${s.unlock.stat} ${s.unlock.need}`:s.unlock.stat?`${s.unlock.stat} ${s.unlock.need}`:`Lv ${s.unlock.level}`):s.ult?'+15':s.cls?'+5':'';
+  return `<div class="x-skill${l?' lock':''}${s.ult?' ult':''}"><img class="x-ic" src="../art/icons/${s.icon}.png" alt=""><div><b>${esc(s.name)}</b><p>${s.cls?'':'Basic: '}${esc(s.rule)}${s.ult?' Once a round.':''}${l?.untracked?` ${l.stat} is tracked once replies are checked on X.`:''}</p>${l&&!l.untracked?`<div class="x-track"><i class="gold" style="width:${Math.min(100,prog*100)}%"></i></div>`:''}</div><span class="tag">${tag}</span></div>`};
+ return `<div class="box" style="margin-top:12px"><h2 style="margin:0 0 10px">${esc(c.name)} skills</h2><div class="x-tree">${E.tree(m.cls,m.lv,m.st).map(row).join('')}</div><h2 style="margin:16px 0 8px">Stats</h2><div class="x-tree">${Object.keys(SD).map(k=>`<div class="st"><span>${k}</span><span style="grid-column:span 2;color:var(--mut)">${SD[k]}</span></div>`).join('')}</div></div>`}
 function today(){const D=DIFF[S.diff],T=S.today,need=S.goal.n-S.followers,perDay=Math.ceil(need/S.goal.days/ (S.goal.pull/10));
  $('today').innerHTML=`<div><p class="coach" style="margin-top:0">${S.live?coachLive():`Goal: ${S.goal.n} followers in ${S.goal.days} days. ${need} to go at ${S.goal.pull} per 10 replies, so about ${perDay} replies a day.`}</p></div>
  <div><div class="bar" style="margin:0"><div class="bh"><span class="ico-row">${icon('replies','s')}Replies today · ${D.n}</span><b>${T.replies} / ${D.r}</b></div><div class="tr"><i style="width:${Math.min(100,T.replies/D.r*100)}%;--c:var(--xp)"></i></div></div><div class="bar"><div class="bh"><span class="ico-row">${icon('posts','s')}Posts today</span><b>${T.posts} / ${D.p}</b></div><div class="tr"><i style="width:${Math.min(100,T.posts/D.p*100)}%;--c:var(--gold)"></i></div></div></div>
@@ -341,41 +392,45 @@ function render(){sheet();today();tabs();panel()}
 function fx(el,txt){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx';f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
 function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');const h=$('hero');h.classList.remove('jump');void h.offsetWidth;h.classList.add('jump');
  if(lvOf(S.xp)>before){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div><div class="num">Level ${lvOf(S.xp)}</div><p>${esc(cls().name)} grows stronger</p></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2200)}}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-set],[data-diff],[data-round],[data-t],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-set],[data-diff],[data-round],[data-t],[data-move],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls]');if(!t)return;
  if(t.dataset.set){settings(t.dataset.set==='1');return}
  if(t.dataset.t){tab=t.dataset.t}
+ else if(t.dataset.move){S.sel[t.dataset.move]=+t.dataset.i}
  else if(t.dataset.ask){S.asked[t.dataset.ask]=1}
- else if(t.dataset.posted){const q=S.quests.find(x=>x.id===t.dataset.posted);S.done[q.id]='posted';S.pending+=q.xp;setTimeout(()=>heroDo('attack'),50);if(q.post===true)S.today.posts++;else S.today.replies++;tap(q.id,'posted')}
+ else if(t.dataset.posted){const q=S.quests.find(x=>x.id===t.dataset.posted),i=S.sel[q.id]??0,m=q.moves?.[i];q.xp=m?moveXp(m,S.round):q.xp;if(m&&E?.skill(m.skill)?.ult&&S.round)S.round.ultUsed=true;S.done[q.id]='posted';S.pending+=q.xp;S.combo=(S.combo||0)+1;S.best=Math.max(S.best||0,S.combo);setTimeout(()=>{heroDo('attack');fx($('foe'),`+${q.xp} XP checking`)},50);if(q.post===true)S.today.posts++;else S.today.replies++;tap(q.id,'posted',i)}
  else if(t.dataset.diff){S.diff=t.dataset.diff;settings(true)}
- else if(t.dataset.round){tab='quests';if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render()}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';$('today').insertAdjacentHTML('beforeend',`<p class="why">Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</p>`)});return}S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={}}
- else if(t.dataset.skip){S.done[t.dataset.skip]='skipped';tap(t.dataset.skip,'skipped')}
+ else if(t.dataset.round){tab='quests';if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render()}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';$('today').insertAdjacentHTML('beforeend',`<p class="why">Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</p>`)});return}S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={};S.combo=0;S.best=0}
+ else if(t.dataset.skip){S.done[t.dataset.skip]='skipped';S.combo=0;tap(t.dataset.skip,'skipped')}
  else if(t.dataset.undo){const q=S.quests.find(x=>x.id===t.dataset.undo);if(S.done[q.id]==='posted'){S.pending=Math.max(0,S.pending-q.xp);if(q.post===true)S.today.posts--;else S.today.replies--}delete S.done[q.id];delete S.asked[q.id];tap(q.id,'open')}
  else if(t.dataset.claim){S.claimed.push(t.dataset.claim);gain(t,+t.dataset.xp)}
  else if(t.dataset.cls){S.cls=t.dataset.cls}
  render()});
 /* Live play (D-7): desk/round.js sets window.xpLive when the page runs as the player's artifact. Without it the desk shows sample data. */
 const kf=n=>n>=1000?(Math.round(n/100)/10)+'k':String(n);
-function tap(id,status){window.xpLive?.tap(id,status).then(show).catch(()=>{})}
-function show(save,player){if(!save)return;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,replies:q.replies,conf:q.confidence,draft:q.draft,why:q.why,xp:10,url:q.intentUrl,text:q.text}));
- S.done={};for(const q of r?.quests??[])if(q.status!=='open')S.done[q.postId]=q.status;S.pending=(save.pending??[]).reduce((a,x)=>a+x.xp,0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render()}
+function tap(id,status,move){window.xpLive?.tap(id,status,move).then(show).catch(()=>{})}
+function show(save,player){if(!save)return;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,replies:q.replies,conf:q.confidence,draft:q.draft,why:q.why,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves}));
+ S.done={};for(const q of r?.quests??[]){if(q.status!=='open')S.done[q.postId]=q.status;if(q.chosen!=null)S.sel[q.postId]=q.chosen}S.combo=r?.combo??0;S.best=r?.bestCombo??0;S.pending=(save.pending??[]).reduce((a,x)=>a+x.xp,0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render()}
 /* The live player: real handle, followers, XP and learnings replace every sample number. Parts that later stories fill (loot, stats, guild) show as empty. */
 function live(player,save){const day=new Date().toISOString().slice(0,10),rounds=save.rounds??[],todays=rounds.filter(r=>String(r.at).startsWith(day));
  const days=new Set(rounds.map(r=>String(r.at).slice(0,10)));let streak=0;for(let d=new Date();days.has(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-1))streak++;
- Object.assign(S,{live:true,handle:'@'+player.handle,followers:player.followerCount??player.followers?.length??0,startFollowers:player.startFollowers??0,cls:player.cls||S.cls,streak,loot:[],stats:null,
+ Object.assign(S,{live:true,handle:'@'+player.handle,followers:player.followerCount??player.followers?.length??0,startFollowers:player.startFollowers??0,cls:player.cls||S.cls,streak,loot:[],stats:E?E.sheet(save,player).stats:null,
   log:(player.learnings??[]).map(t=>['Voice',t]),today:{round:todays.at(-1)?.n??0,replies:todays.flatMap(r=>r.quests).filter(q=>q.status==='posted').length,posts:0}});
  CLASSES.forEach(c=>{if(!c.starter)c.have=0});$('sampleNote').hidden=true}
 window.xpShow=show;
-function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.guild)S.guild=START.guild;if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;sky();render();const ro=new ResizeObserver(()=>{sky()});ro.observe($('stageBox'))}
+function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.sel)S.sel={};if(!S.guild)S.guild=START.guild;if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;sky();render();const ro=new ResizeObserver(()=>{sky()});ro.observe($('stageBox'))}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
 <script type="module">
-import { connect, loadPlayer, loadSave, nextRound, tap } from './round.js';
+import { nextLocked, tree } from '../engine/stats.mjs';
+import { skill } from '../engine/rules.mjs';
+import { connect, loadPlayer, loadSave, nextRound, sheet, tap } from './round.js';
+window.xpEngine({ skill, tree, nextLocked, sheet });
 const live = await connect();
 // Real progress needs only the database; Next round also needs Treg (mcp) and Claude (sample).
 if (live.db) {
-  if (live.mcp && live.sample) window.xpLive = { next: () => nextRound(live), tap: (id, status) => tap(live.db, id, status) };
+  if (live.mcp && live.sample) window.xpLive = { next: () => nextRound(live), tap: (id, status, move) => tap(live.db, id, status, move) };
   const [save, player] = await Promise.all([loadSave(live.db), loadPlayer(live.db)]);
   if (player.handle) {
     window.xpShow(save, player);

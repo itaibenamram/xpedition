@@ -9,11 +9,12 @@ const HOUR = 3_600_000;
 /** @returns {Save} */
 export const newSave = () => ({ xp: 0, pending: [], seen: [] });
 
-/** Record an action the player says they did. It earns nothing until verified. */
+/** Record an action the player says they did. It earns nothing until verified. `bonus` adds a skill's extra XP (Q1.9). */
 export function claim(save, action) {
   if (!(action.kind in XP)) throw new Error(`unknown action kind: ${action.kind}`);
   if (save.seen.includes(action.id) || save.pending.some((p) => p.id === action.id)) return save;
-  return { ...save, pending: [...save.pending, { ...action, xp: XP[action.kind] }] };
+  const { bonus = 0, ...rest } = action;
+  return { ...save, pending: [...save.pending, { ...rest, xp: XP[action.kind] + bonus, ...(bonus ? { bonus } : {}) }] };
 }
 
 /**

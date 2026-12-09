@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="for approval">
+<meta name="kit:status" content="in development">
 <meta name="kit:version" content="4">
 <meta name="kit:epic" content="v1 loop">
 <title>Flow · Play a round of replies</title>
@@ -144,7 +144,7 @@ Player -> Stats : earns
       <div class="cap"><span class="num">2</span><div>
         <h3>Encounters with three skills</h3>
         <p>Ten encounters on Medium, best first. Each shows the post and the three unlocked skills that fit it best, at least one from the Builder's tree (gold edge, +5). The next locked skill shows as a silhouette with its lock: Show the Build needs GRIT 30. All 30 drafts came from the one Claude call; locked skills are never drafted.</p>
-        <div class="checks"><span class="check" data-check="Q1.2">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · done</span><span class="check" data-check="Q1.8">Q1.8 up to 3 unlocked skills, at least one from the class, from the one call · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.2">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · done</span><span class="check" data-check="Q1.8">Q1.8 up to 3 unlocked skills, at least one from the class, from the one call · done</span></div>
       </div></div>
     </section>
 
@@ -166,7 +166,7 @@ Player -> Stats : earns
       <div class="cap"><span class="num">3</span><div>
         <h3>Pick a skill, Reply on X</h3>
         <p>Tapping a skill opens its draft, confidence and why. Workshop Tale is a real moment from the player's own facts, so it reads nothing like Blueprint's steps. Reply on X opens X with that draft filled in; the player edits and posts there. Back on the desk the card (shown below, after X) asks Posted or Skip.</p>
-        <div class="checks"><span class="check" data-check="Q1.3">Q1.3 every draft shown passed the engine's lint · partly</span><span class="check" data-check="Q1.4">Q1.4 Reply on X is an intent link with the chosen draft; nothing ever posts for the player · partly</span></div>
+        <div class="checks"><span class="check" data-check="Q1.3">Q1.3 every draft shown passed the engine's lint · done</span><span class="check" data-check="Q1.4">Q1.4 Reply on X is an intent link with the chosen draft; nothing ever posts for the player · done</span></div>
       </div></div>
     </section>
 
@@ -184,7 +184,7 @@ Player -> Stats : earns
       <div class="cap"><span class="num">4</span><div>
         <h3>Posted: a hit</h3>
         <p>On the stage above the round, the hero plays its attack strip. "+15 XP" (10 plus the class bonus) floats up, marked checking. The combo goes to x3; a Skip would reset it. The combo is only shown and never adds XP. The ultimate (Ship Log, at Lv 10 and PULL 40) would give +25, once per round.</p>
-        <div class="checks"><span class="check" data-check="Q1.5">Q1.5 Posted adds a pending action shown as "checking", never confirmed XP; Skip earns nothing and is kept for learning · done</span><span class="check" data-check="Q1.9">Q1.9 a class skill adds a pending +5 (ultimate +15, once a round); Skip resets the combo · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.5">Q1.5 Posted adds a pending action shown as "checking", never confirmed XP; Skip earns nothing and is kept for learning · done</span><span class="check" data-check="Q1.9">Q1.9 a class skill adds a pending +5 (ultimate +15, once a round); Skip resets the combo · done</span></div>
       </div></div>
     </section>
 
@@ -202,7 +202,7 @@ Player -> Stats : earns
       <div class="cap"><span class="num">5</span><div>
         <h3>Round chest</h3>
         <p>When the last encounter is settled a chest drops and opens: the round's XP (all still checking), best combo, the skills used, and the cost. Next round is the only main action.</p>
-        <div class="checks"><span class="check" data-check="Q1.6">Q1.6 the round end shows its data cost and Claude calls · done</span><span class="check" data-check="Q1.10">Q1.10 the chest opens only when every encounter is settled · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.6">Q1.6 the round end shows its data cost and Claude calls · done</span><span class="check" data-check="Q1.10">Q1.10 the chest opens only when every encounter is settled · done</span></div>
       </div></div>
     </section>
 
@@ -237,7 +237,7 @@ Player -> Stats : earns
       <div class="cap"><span class="num">7</span><div>
         <h3>Skill tree</h3>
         <p>The Classes tab shows the class's four skills and the two basics, each with its rule. Locked skills are silhouettes with their level or stat lock and progress. Stats come from the player's own play; REACH, CHARM and VOICE wait for verification (story 5), and their locks say so.</p>
-        <div class="checks"><span class="check" data-check="Q1.11">Q1.11 a locked skill is never drafted and unlocks exactly at its level or stat · not started</span><span class="check" data-check="Q1.12">Q1.12 every draft passes its skill's rule; near-duplicate drafts are dropped · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.11">Q1.11 a locked skill is never drafted and unlocks exactly at its level or stat · done</span><span class="check" data-check="Q1.12">Q1.12 every draft passes its skill's rule; near-duplicate drafts are dropped · done</span></div>
       </div></div>
     </section>
   </div>
@@ -265,7 +265,7 @@ Player -> Stats : earns
     <h2 class="sec-hd">Code hygiene</h2>
     <p>Follows <span class="mono">CLAUDE.md</span>: scripts do the work, <span class="mono">engine/</span> stays pure and tested, every game number lives in <span class="mono">engine/rules.mjs</span>, I/O sits outside the engine.</p>
 <pre class="code">v3 changes
-engine/rules.mjs          changed  SKILLS (5 trees of 4 + 2 basics: tier, unlock, rule, lint), XP.classSkill 5, XP.ultimate 15, STAT rules
+engine/rules.mjs          changed  SKILLS (5 trees of 4 + 2 basics: tier, unlock, rule, lint, icon), BONUS (class skill 5, ultimate 15), STATS rules
 engine/stats.mjs          NEW      pure: SPEED, GRIT, PULL from the save (REACH, CHARM, VOICE after story 5); unlockedSkills(level, stats)
 engine/brief.mjs          changed  picks the 3 best-fit unlocked skills per post; lists only those skills' rules
 engine/round.mjs          changed  apply lints each draft by its skill rule, drops near-duplicates, one intent link per move; Q1.3, Q1.8, Q1.12
@@ -320,7 +320,7 @@ kit/kit.css, kit/src/kit.html  changed  kit 1.4: .x-moves, .x-move(.lock), .x-bo
   <section id="open">
     <h2 class="sec-hd">Open for you</h2>
     <ol class="open-q">
-      <li>Approve this flow, or mark changes on it.</li>
+      <li>Approved (Itai: "lets do it. just match the skill name to the class"). Built on PR 16.</li>
       <li>Does the combo change XP? Proposed: no, it is only shown, so XP stays a plain count of verified replies.</li>
       <li>Bonus sizes? Proposed: class skill +5, ultimate +15 once a round, pending like all XP.</li>
       <li>Stat locks before verification ships: REACH, CHARM and VOICE skills stay locked until story 5. Fine? Proposed: yes, so no lock opens on a guess.</li>

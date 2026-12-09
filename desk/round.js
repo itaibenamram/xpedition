@@ -1,10 +1,11 @@
 // The round inside the desk page (D-7). I/O only: Treg through the player's connector (mcp),
 // drafts through Claude (sample), the save in the desk database (db). Every decision is in engine/.
-import { brief } from '../engine/brief.mjs';
+import { assignSkills, brief } from '../engine/brief.mjs';
 import { normalize, rank } from '../engine/rank.mjs';
 import { compact, openQuests, settle, startRound } from '../engine/round.mjs';
-import { DIFFICULTY, POOL } from '../engine/rules.mjs';
+import { DIFFICULTY, levelOf, POOL } from '../engine/rules.mjs';
 import { newSave } from '../engine/score.mjs';
+import { stats, unlockedSkills } from '../engine/stats.mjs';
 import { FOLLOWERS, followerCount, followerHandles, payload, SEARCH_USD, searchCalls } from '../providers/treg.mjs';
 
 /** The three capabilities, each null when this view can't use it (then the desk shows sample data). */
@@ -24,9 +25,20 @@ export const loadPlayer = (db) =>
   read(db, 'player/main', { handle: '', voice: '', topics: [], learnings: [], followers: [] });
 const store = (db, save) => db.doc('save/main').set(compact(save));
 
-/** Posted or Skip (Q1.5): the engine settles it, the save is written back. */
-export async function tap(db, postId, status) {
-  const save = settle(await loadSave(db), postId, status);
+/** The desk's older class ids, read as the engine's. */
+const OLD_IDS = { scout: 'archer', sage: 'wizard', duelist: 'knight' };
+export const classOf = (id) => OLD_IDS[id] ?? id ?? 'builder';
+
+/** The player's class, level and stats: what unlocks skills (Q1.11). */
+export const sheet = (save, player, now = new Date()) => ({
+  cls: classOf(player.cls),
+  level: levelOf(save.xp ?? 0),
+  stats: stats(save, { followersGained: (player.followerCount ?? 0) - (player.startFollowers ?? 0), now }),
+});
+
+/** Posted or Skip (Q1.5, Q1.9): the engine settles it with the chosen move, the save is written back. */
+export async function tap(db, postId, status, move = 0) {
+  const save = settle(await loadSave(db), postId, status, new Date(), move);
   await store(db, save);
   return save;
 }
@@ -67,10 +79,12 @@ export async function nextRound({ db, mcp, sample }, now = new Date()) {
   const picked = rank(posts, { now, size: size - openQuests(save).length, followers: player.followers ?? [], seen });
   if (!picked.length) return { empty: true, player, nextPoolMin: Math.ceil(POOL.refreshMin - (searches ? 0 : ageMin)) };
 
-  const prompt = `${brief({ posts: picked, voice: player.voice, learnings: player.learnings })}\nAnswer with the JSON array only.`;
+  const me = sheet(save, player, now);
+  const offered = assignSkills(picked, unlockedSkills(me.cls, me.level, me.stats));
+  const prompt = `${brief({ posts: offered, cls: me.cls, voice: player.voice, learnings: player.learnings })}\nAnswer with the JSON array only.`;
   const drafts = await sample.json(prompt, { modelTier: 'default' });
   const result = startRound(save, {
-    posts: picked,
+    posts: offered,
     drafts,
     size,
     now,

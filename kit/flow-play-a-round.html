@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="for approval">
+<meta name="kit:status" content="in development">
 <meta name="kit:version" content="4">
 <meta name="kit:epic" content="v1 loop">
 <title>Flow · Play a round of replies</title>
@@ -405,10 +405,10 @@ figcaption b { color: var(--ink); }
 .x-ic { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; }
 .x-ic.s { width: 16px; height: 16px; } .x-ic.l { width: 48px; height: 48px; }
 .x-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
-.x-icons span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-sm, 13px); color: var(--mut); }
+.x-icons span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-sm, 13px); color: var(--mute); }
 .x-icons .x-ic { width: 48px; height: 48px; }
 .x-badges { display: flex; gap: 10px; margin-top: 12px; }
-.x-badges span { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; font-size: 12px; color: var(--mut); border: 1px dashed var(--line); border-radius: var(--r-sm, 6px); padding: 4px 0; }
+.x-badges span { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; font-size: 12px; color: var(--mute); border: 1px dashed var(--line); border-radius: var(--r-sm, 6px); padding: 4px 0; }
 .x-badges span.got { color: var(--gold); border: 1px solid var(--gold); }
 .x-badges span:not(.got) img { filter: brightness(0); opacity: .45; }
 .x-gear { width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--r-md, 6px); border: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line2); background: var(--pn); }
@@ -419,7 +419,7 @@ figcaption b { color: var(--ink); }
 .x-stage.battle .x-streak { top: auto; bottom: 10px; left: 12px; right: auto; }
 .x-plate { position: absolute; top: 48px; z-index: 2; min-width: 160px; padding: 6px 10px; border-radius: var(--r-md, 6px); background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line2); }
 .x-plate.me { left: 12px; } .x-plate.foe { right: 12px; top: 12px; }
-.x-plate small { margin-left: 6px; color: var(--mut); } .x-plate .x-track { margin-top: 4px; height: 10px; }
+.x-plate small { margin-left: 6px; color: var(--mute); } .x-plate .x-track { margin-top: 4px; height: 10px; }
 .x-battle-wrap { container-type: inline-size; }
 @container (max-width: 600px) { .x-stage.battle .x-foe { width: 256px; height: 256px; right: -56px; } .x-stage.battle .x-hero { left: 30%; } }
 /* Moves, combo and round chest (kit 1.4) */
@@ -429,28 +429,28 @@ figcaption b { color: var(--ink); }
 .x-move.cls { border-color: var(--acc); }
 .x-move .x-bonus { position: absolute; top: -9px; right: -4px; padding: 0 4px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 14px var(--font-display); line-height: 16px; }
 .x-combo { display: inline-flex; align-items: center; gap: 4px; font: 400 24px var(--font-display); color: var(--warn); line-height: 1; }
-.x-combo small { font-size: 14px; color: var(--mut); }
+.x-combo small { font-size: 14px; color: var(--mute); }
 .x-roundchest { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 16px; background: var(--panel); border: 1px solid var(--acc); border-radius: var(--r-lg); box-shadow: inset 0 1px 0 var(--line2); }
 .x-roundchest .x-ic { width: 64px; height: 64px; }
 .x-roundchest .x-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
-.x-roundchest .x-stats span { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--mut); }
+.x-roundchest .x-stats span { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--mute); }
 .x-roundchest .x-stats b { font: 400 22px var(--font-display); color: var(--ink); }
 /* Phone steps side by side: captions and check chips wrap inside their step (they overflowed into the next step) */
 .steps.row .step { width: min-content; }
 .steps.row .cap > div { min-width: 0; }
 .steps.row .check { white-space: normal; height: auto; min-height: 20px; padding: 2px 8px; line-height: 1.35; }
 /* Skill slots and skill tree (kit 1.4) */
-.x-move.lock { color: var(--mut); border-style: dashed; background: transparent; box-shadow: none; }
+.x-move.lock { color: var(--mute); border-style: dashed; background: transparent; box-shadow: none; }
 .x-move.lock img { filter: brightness(0); opacity: .45; }
-.x-move .x-lockreq { font: 400 12px var(--font); color: var(--mut); }
+.x-move .x-lockreq { font: 400 12px var(--font); color: var(--mute); }
 .x-move .x-pip { position: absolute; top: 4px; left: 4px; width: 6px; height: 6px; background: var(--acc); box-shadow: 0 0 0 1px var(--acc-ink); }
 .x-moves.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .x-tree { display: grid; gap: 8px; }
 .x-skill { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); }
 .x-skill b { font: 400 18px var(--font-display); }
-.x-skill p { font-size: 12px; color: var(--mut); margin: 0; }
+.x-skill p { font-size: 12px; color: var(--mute); margin: 0; }
 .x-skill .tag { font: 400 14px var(--font-display); color: var(--acc); }
-.x-skill.lock { border-style: dashed; background: transparent; color: var(--mut); }
+.x-skill.lock { border-style: dashed; background: transparent; color: var(--mute); }
 .x-skill.lock img { filter: brightness(0); opacity: .45; }
 .x-skill.ult { border-color: var(--acc); }
 .x-skill .x-track { height: 6px; margin-top: 4px; }
@@ -612,7 +612,7 @@ figcaption b { color: var(--ink); }
       <div class="cap"><span class="num">2</span><div>
         <h3>Encounters with three skills</h3>
         <p>Ten encounters on Medium, best first. Each shows the post and the three unlocked skills that fit it best, at least one from the Builder's tree (gold edge, +5). The next locked skill shows as a silhouette with its lock: Show the Build needs GRIT 30. All 30 drafts came from the one Claude call; locked skills are never drafted.</p>
-        <div class="checks"><span class="check" data-check="Q1.2" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · done</span><span class="check" data-check="Q1.8">Q1.8 up to 3 unlocked skills, at least one from the class, from the one call · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.2" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · done</span><span class="check" data-check="Q1.8" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.8 up to 3 unlocked skills, at least one from the class, from the one call · done</span></div>
       </div></div>
     </section>
 
@@ -634,7 +634,7 @@ figcaption b { color: var(--ink); }
       <div class="cap"><span class="num">3</span><div>
         <h3>Pick a skill, Reply on X</h3>
         <p>Tapping a skill opens its draft, confidence and why. Workshop Tale is a real moment from the player's own facts, so it reads nothing like Blueprint's steps. Reply on X opens X with that draft filled in; the player edits and posts there. Back on the desk the card (shown below, after X) asks Posted or Skip.</p>
-        <div class="checks"><span class="check" data-check="Q1.3">Q1.3 every draft shown passed the engine's lint · partly</span><span class="check" data-check="Q1.4">Q1.4 Reply on X is an intent link with the chosen draft; nothing ever posts for the player · partly</span></div>
+        <div class="checks"><span class="check" data-check="Q1.3" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.3 every draft shown passed the engine's lint · done</span><span class="check" data-check="Q1.4" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.4 Reply on X is an intent link with the chosen draft; nothing ever posts for the player · done</span></div>
       </div></div>
     </section>
 
@@ -652,7 +652,7 @@ figcaption b { color: var(--ink); }
       <div class="cap"><span class="num">4</span><div>
         <h3>Posted: a hit</h3>
         <p>On the stage above the round, the hero plays its attack strip. "+15 XP" (10 plus the class bonus) floats up, marked checking. The combo goes to x3; a Skip would reset it. The combo is only shown and never adds XP. The ultimate (Ship Log, at Lv 10 and PULL 40) would give +25, once per round.</p>
-        <div class="checks"><span class="check" data-check="Q1.5" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.5 Posted adds a pending action shown as "checking", never confirmed XP; Skip earns nothing and is kept for learning · done</span><span class="check" data-check="Q1.9">Q1.9 a class skill adds a pending +5 (ultimate +15, once a round); Skip resets the combo · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.5" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.5 Posted adds a pending action shown as "checking", never confirmed XP; Skip earns nothing and is kept for learning · done</span><span class="check" data-check="Q1.9" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.9 a class skill adds a pending +5 (ultimate +15, once a round); Skip resets the combo · done</span></div>
       </div></div>
     </section>
 
@@ -670,7 +670,7 @@ figcaption b { color: var(--ink); }
       <div class="cap"><span class="num">5</span><div>
         <h3>Round chest</h3>
         <p>When the last encounter is settled a chest drops and opens: the round's XP (all still checking), best combo, the skills used, and the cost. Next round is the only main action.</p>
-        <div class="checks"><span class="check" data-check="Q1.6" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.6 the round end shows its data cost and Claude calls · done</span><span class="check" data-check="Q1.10">Q1.10 the chest opens only when every encounter is settled · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.6" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.6 the round end shows its data cost and Claude calls · done</span><span class="check" data-check="Q1.10" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.10 the chest opens only when every encounter is settled · done</span></div>
       </div></div>
     </section>
 
@@ -705,7 +705,7 @@ figcaption b { color: var(--ink); }
       <div class="cap"><span class="num">7</span><div>
         <h3>Skill tree</h3>
         <p>The Classes tab shows the class's four skills and the two basics, each with its rule. Locked skills are silhouettes with their level or stat lock and progress. Stats come from the player's own play; REACH, CHARM and VOICE wait for verification (story 5), and their locks say so.</p>
-        <div class="checks"><span class="check" data-check="Q1.11">Q1.11 a locked skill is never drafted and unlocks exactly at its level or stat · not started</span><span class="check" data-check="Q1.12">Q1.12 every draft passes its skill's rule; near-duplicate drafts are dropped · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q1.11" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.11 a locked skill is never drafted and unlocks exactly at its level or stat · done</span><span class="check" data-check="Q1.12" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify play-a-round">Q1.12 every draft passes its skill's rule; near-duplicate drafts are dropped · done</span></div>
       </div></div>
     </section>
   </div>
@@ -733,7 +733,7 @@ figcaption b { color: var(--ink); }
     <h2 class="sec-hd">Code hygiene</h2>
     <p>Follows <span class="mono">CLAUDE.md</span>: scripts do the work, <span class="mono">engine/</span> stays pure and tested, every game number lives in <span class="mono">engine/rules.mjs</span>, I/O sits outside the engine.</p>
 <pre class="code">v3 changes
-engine/rules.mjs          changed  SKILLS (5 trees of 4 + 2 basics: tier, unlock, rule, lint), XP.classSkill 5, XP.ultimate 15, STAT rules
+engine/rules.mjs          changed  SKILLS (5 trees of 4 + 2 basics: tier, unlock, rule, lint, icon), BONUS (class skill 5, ultimate 15), STATS rules
 engine/stats.mjs          NEW      pure: SPEED, GRIT, PULL from the save (REACH, CHARM, VOICE after story 5); unlockedSkills(level, stats)
 engine/brief.mjs          changed  picks the 3 best-fit unlocked skills per post; lists only those skills' rules
 engine/round.mjs          changed  apply lints each draft by its skill rule, drops near-duplicates, one intent link per move; Q1.3, Q1.8, Q1.12
@@ -788,7 +788,7 @@ kit/kit.css, kit/src/kit.html  changed  kit 1.4: .x-moves, .x-move(.lock), .x-bo
   <section id="open">
     <h2 class="sec-hd">Open for you</h2>
     <ol class="open-q">
-      <li>Approve this flow, or mark changes on it.</li>
+      <li>Approved (Itai: "lets do it. just match the skill name to the class"). Built on PR 16.</li>
       <li>Does the combo change XP? Proposed: no, it is only shown, so XP stays a plain count of verified replies.</li>
       <li>Bonus sizes? Proposed: class skill +5, ultimate +15 once a round, pending like all XP.</li>
       <li>Stat locks before verification ships: REACH, CHARM and VOICE skills stay locked until story 5. Fine? Proposed: yes, so no lock opens on a guess.</li>
