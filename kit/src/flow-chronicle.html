@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="kit:type" content="flow">
+<meta name="kit:preset" content="blueprint">
+<meta name="kit:status" content="for approval">
+<meta name="kit:version" content="1">
+<meta name="kit:epic" content="v1 loop">
+<title>Flow · Chronicle: how your replies did</title>
+<style>/*KIT_CSS*/</style>
+</head>
+<body>
+<!--KIT_ICONS-->
+<div class="kit-bar">
+  <a href="kit.html"><b>XPedition</b></a><span class="chip line">kit v1.7 · flow 4 · blueprint</span>
+  <nav><a href="#decisions">Decisions</a><a href="#data-model">Data</a><a href="#contract">Contract</a><a href="#screens">Screens</a><a href="#edges">Edge cases</a><a href="#code-hygiene">Code</a></nav>
+  <span class="grow"></span>
+</div>
+<div class="page">
+  <div class="flow-head"><h1>Flow · Chronicle: how your replies did</h1><span class="grow"></span><span class="chip">kit v1.7 · flow 4 · v1</span><span class="chip warn">for your approval</span></div>
+  <p class="story"><b>As a player,</b> I want to see what my replies actually did, the way the X reply desk showed it: my follower climb toward the next boss, every posted reply with its views, likes, replies back and whether that author followed me, which of my skills land, and what each round cost. It lives in one tab, the Chronicle, in the game's look, and it fills itself when the pool refreshes, so I never type a number.</p>
+
+  <div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k">Where</div><div class="v">The Learned tab becomes the Chronicle (learnings stay in it, at the bottom)</div></div>
+    <div class="ops-tile"><div class="k">Where numbers come from</div><div class="v">One <span class="mono">from:handle</span> search and one follower list per pool refresh</div></div>
+    <div class="ops-tile"><div class="k">Claude's job</div><div class="v">None. The Chronicle is scripts and the save only.</div></div>
+    <div class="ops-tile"><div class="k">Cost per refresh</div><div class="v mono">~$0.0015 data · 0 Claude tokens</div></div>
+    <div class="ops-tile"><div class="k">Charts</div><div class="v">One series per chart, mint only, recessive grid, last value labelled, tap for a day</div></div>
+  </div>
+
+  <section class="module" id="data-model">
+    <h2 class="sec-hd">Data model</h2>
+<pre class="model">
+*Day | date · followers · new followers | 0,1
+Follower | handle · first seen · traced to | 1,1
+*Posted reply | text · skill · pool · posted at | 1,2
+Outcome | views · likes · replies back · followed · checked at | 2,2
+Round | posted · skipped · best combo · cost | 0,2
+Learning | text · evidence · day | 2,1
+Import | source desk · done at · counts | 1,3
+Day -> Follower : gains
+Follower -> Posted reply : traced to
+Posted reply -> Outcome : has one
+Round -> Posted reply : holds
+Import -> Posted reply : brings in once
+</pre>
+    <table class="tbl"><tr><th>Thing</th><th>What it holds</th><th>Rule</th></tr>
+      <tr><td>Day</td><td>Follower count and the handles new that day</td><td>One per day; written by the refresh, never typed</td></tr>
+      <tr><td>Follower</td><td>Handle, first seen, the reply it traces to</td><td>Traced when the follower authored a post you replied to</td></tr>
+      <tr><td>Posted reply</td><td>Your real text, skill, pool (reach or follow), posted at</td><td>Made when you tap Posted (story 1)</td></tr>
+      <tr><td>Outcome</td><td>Views, likes, replies back, followed, checked at, or <span class="mono">not found</span></td><td>Only fetched numbers; empty means "checking"</td></tr>
+      <tr><td>Round</td><td>Posted, skipped, best combo, cost</td><td>Already in the save; shown, not recomputed</td></tr>
+      <tr><td>Learning</td><td>Text, evidence, day</td><td>From the player's learnings, as in the Learned tab today</td></tr>
+      <tr><td>Import</td><td>Source desk, done at, how many replies and days</td><td>Runs once; a second run adds nothing</td></tr>
+    </table>
+    <p class="xs mute">In code: <span class="mono">save.chronicle</span> = <span class="mono">{ days: { "2026-12-09": { followers, new: [] } }, outcomes: { tweetId: { views, likes, back, followed, at } }, imported }</span>, in the desk database's <span class="mono">save/main</span>.</p>
+  </section>
+
+  <section class="module" id="contract">
+    <h2 class="sec-hd">Data and contract</h2>
+    <div class="grid2">
+<pre class="code">refresh (scripts, with the pool)
+1. from:handle since:last check   → outcomes by conversation id
+2. followers of handle (newest)   → today's Day, new handles
+3. trace: new handle = author of a
+   posted reply → followed: true
+no Claude call · ~$0.0015</pre>
+<pre class="code">engine/chronicle.mjs › summary(save, now)
+{ "followers": 17, "toBoss": 8, "perDay": 2.7,
+  "eta": "2026-12-12",
+  "posted": 46, "avgViews": 31, "back": 9, "traced": 6,
+  "skills": [ { "id": "workshop-tale", "avg": 58, "n": 14 },
+              { "id": "add", "avg": null, "n": 2 } ] }</pre>
+    </div>
+  </section>
+
+  <h2 class="sec-hd" id="screens">Screens</h2>
+  <div class="steps row">
+    <section class="step" data-from="Desk › Learned tab (renamed Chronicle)">
+      <div class="frame phone" style="height:420px"><div class="status"><span>18:20</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="row"><img class="x-ic" src="../art/icons/log.png" alt=""><b class="x-num">Chronicle</b><span class="grow"></span><span class="sm mute">checked 18:00</span></div>
+          <div class="x-tiles"><div class="x-tile"><b>17</b><small>followers</small></div><div class="x-tile"><b>8</b><small>to Echo Wisp</small></div><div class="x-tile"><b>+2.7</b><small>per day</small></div><div class="x-tile"><b>~3 days</b><small>at this pace</small></div><div class="x-tile"><b>46</b><small>replies posted</small></div><div class="x-tile"><b>31</b><small>avg views</small></div><div class="x-tile"><b>9</b><small>replies back</small></div><div class="x-tile"><b>6</b><small>follows traced</small></div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">1</span><div>
+        <h3>Chronicle at a glance</h3>
+        <p>The Learned tab becomes the Chronicle. Eight tiles, all from your save and the latest check, nothing fetched to draw them: followers, to the next boss, per day, ETA; replies posted, average views, replies back, follows traced.</p>
+        <div class="checks"><span class="check" data-check="Q4.1">Q4.1 tiles come from the save only and match the battle log · not started</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="frame phone" style="height:340px"><div class="status"><span>18:20</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="row"><img class="x-ic" src="../art/icons/log.png" alt=""><b class="x-num">The climb</b><span class="grow"></span><span class="sm mute">checked 18:00</span></div>
+          <div class="x-quest"><svg class="x-climb" viewBox="0 0 340 200" role="img" aria-label="Followers per day, Dec 3 to Dec 9: 1, 2, 4, 6, 9, 13, 17. The First Ten defeated on Dec 7; Echo Wisp at 25 in about 3 days at this pace."><line class="grid" x1="28" x2="300" y1="174" y2="174"/><text x="22" y="178" text-anchor="end">0</text><line class="grid" x1="28" x2="300" y1="121" y2="121"/><text x="22" y="125" text-anchor="end">10</text><line class="grid" x1="28" x2="300" y1="41" y2="41"/><text x="22" y="45" text-anchor="end">25</text><polygon class="wash" points="28,174 28,169 62,163 96,153 130,142 164,126 198,105 232,83 232,174"/><polyline class="line" points="28,169 62,163 96,153 130,142 164,126 198,105 232,83"/><polyline class="eta" points="232,83 300,41"/><circle class="dot" cx="232" cy="83" r="5"/><text class="v" x="228" y="73" text-anchor="end">17</text><image href="../art/icons/bosses.png" x="148" y="87" width="32" height="32" style="image-rendering:pixelated"/><image href="../art/icons/bosses.png" x="284" y="7" width="32" height="32" style="image-rendering:pixelated;opacity:.6"/><text x="28" y="194">Dec 3</text><text x="232" y="194" text-anchor="middle">Dec 9</text><text x="300" y="194" text-anchor="middle">~Dec 12</text></svg></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">2</span><div>
+        <h3>The climb</h3>
+        <p>Followers per day as one mint line on a recessive grid, with each boss milestone as a gridline and the boss icon where it falls. The dashed stretch is the pace to the next boss, shown only after 2 days of data. Hover or tap a day for its count.</p>
+        <div class="checks"><span class="check" data-check="Q4.2">Q4.2 one point per day, every milestone in range, ETA only after 2+ days · not started</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="frame phone" style="height:640px"><div class="status"><span>18:21</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="row"><img class="x-ic" src="../art/icons/log.png" alt=""><b class="x-num">Battle log</b><span class="grow"></span><span class="sm mute">checked 18:00</span></div>
+          <div class="x-quest"><div class="x-logrow"><span class="x-av">M</span><div style="min-width:0"><b class="sm">@maya_ships</b> <span class="k">Workshop Tale</span><div class="t">Agents break halfway down the page more than anyone admits.</div></div><div class="m"><span title="views">488 v</span><span title="likes">21 ♥</span><span title="replies back">3 ↩</span><img class="x-ic s" src="../art/icons/followers.png" alt="follow" title="followed you"></div><div class="vb"><i style="width:100%"></i></div></div><div class="x-logrow"><span class="x-av">D</span><div style="min-width:0"><b class="sm">@devon_builds</b> <span class="k">Answer</span><div class="t">Small and done beats big and late, every time I ship.</div></div><div class="m"><span title="views">212 v</span><span title="likes">9 ♥</span><span title="replies back">2 ↩</span></div><div class="vb"><i style="width:43%"></i></div></div><div class="x-logrow"><span class="x-av">R</span><div style="min-width:0"><b class="sm">@ravi_codes</b> <span class="k">Workshop Tale</span><div class="t">Opus plans, Sol builds. Solo, I want the team.</div></div><div class="m"><span title="views">198 v</span><span title="likes">6 ♥</span><span title="replies back">1 ↩</span><img class="x-ic s" src="../art/icons/followers.png" alt="follow" title="followed you"></div><div class="vb"><i style="width:41%"></i></div></div><div class="x-logrow"><span class="x-av">S</span><div style="min-width:0"><b class="sm">@sol_indie</b> <span class="k">Blueprint</span><div class="t">I moved my specs to .html so I read what the agent builds.</div></div><div class="m"><span title="views">61 v</span><span title="likes">2 ♥</span><span title="replies back">2 ↩</span><img class="x-ic s" src="../art/icons/followers.png" alt="follow" title="followed you"></div><div class="vb"><i style="width:13%"></i></div></div><div class="x-logrow"><span class="x-av">P</span><div style="min-width:0"><b class="sm">@pixel_pete</b> <span class="k">Add</span><div class="t">Disagree a bit: unreadable agent chatter is a logging problem.</div></div><div class="m"><span class="xs mute">checking</span></div></div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">3</span><div>
+        <h3>Battle log</h3>
+        <p>Every posted reply, best first: views as a bar, likes, replies back, and the follower icon when that author followed you. A reply not checked yet says "checking"; one the check could not find says "not found". Tap a row to open it on X.</p>
+        <div class="checks"><span class="check" data-check="Q4.3">Q4.3 each posted reply once; only numbers that were fetched; checking before the first check · not started</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="frame phone" style="height:440px"><div class="status"><span>18:21</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="row"><img class="x-ic" src="../art/icons/log.png" alt=""><b class="x-num">Skills that land</b><span class="grow"></span><span class="sm mute">checked 18:00</span></div>
+          <div class="x-quest"><div class="x-skillbar"><img class="x-ic" src="../art/icons/shape-story.png" alt=""><span>Workshop Tale</span><div class="bar"><i style=width:100%></i></div><b>58</b></div><div class="x-skillbar"><img class="x-ic" src="../art/icons/replies.png" alt=""><span>Answer</span><div class="bar"><i style=width:50%></i></div><b>29</b></div><div class="x-skillbar"><img class="x-ic" src="../art/icons/shape-help.png" alt=""><span>Blueprint</span><div class="bar"><i style=width:41%></i></div><b>24</b></div><div class="x-skillbar thin"><img class="x-ic" src="../art/icons/shape-add.png" alt=""><span>Add</span><div class="bar"><span class=xs>needs 3 checked</span></div><b>–</b></div><p class="xs mute" style="margin:6px 0 0">Avg views per reply · Builder · last 14 days</p></div>
+          <div class="x-tiles"><div class="x-tile"><b>41</b><small>avg views, reach posts</small></div><div class="x-tile"><b>4 of 6</b><small>follows from follow posts</small></div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">4</span><div>
+        <h3>Skills that land</h3>
+        <p>Average views per skill you posted, one hue, longest first, the count of replies beside it on hover. A skill shows an average only from 3 checked replies; below that it says so. Underneath, the same split by pool: reach posts vs follow posts.</p>
+        <div class="checks"><span class="check" data-check="Q4.4">Q4.4 an average only from 3+ checked replies, otherwise "needs 3 checked" · not started</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="frame phone" style="height:580px"><div class="status"><span>18:22</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="row"><img class="x-ic" src="../art/icons/log.png" alt=""><b class="x-num">Rounds</b><span class="grow"></span><span class="sm mute">checked 18:00</span></div>
+          <div class="x-quest"><div class="x-logrow"><span class="x-av">5</span><div><b class="sm">Round 5</b><div class="t">8 posted · 2 skipped · best combo x5</div></div><div class="m"><span>$0.002</span></div></div><div class="x-logrow"><span class="x-av">4</span><div><b class="sm">Round 4</b><div class="t">9 posted · 1 skipped · best combo x6</div></div><div class="m"><span>$0.003</span></div></div><div class="x-logrow"><span class="x-av">3</span><div><b class="sm">Round 3</b><div class="t">7 posted · 3 skipped · best combo x4</div></div><div class="m"><span>$0.002</span></div></div></div>
+          <div class="x-quest"><div class="row"><img class="x-ic" src="../art/icons/xp.png" alt=""><b class="sm">Learned</b></div><div class="x-logrow"><span class="x-av">2</span><div class="t">Questions back get the author to reply about 1 in 2 times.</div><span></span></div><div class="x-logrow"><span class="x-av">2</span><div class="t">Your own build stories beat generic takes on views.</div><span></span></div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">5</span><div>
+        <h3>Rounds and learnings</h3>
+        <p>Each round: posted, skipped, best combo and what it cost. Below, the learnings the voice file picked up, newest first, as before.</p>
+        <div class="checks"><span class="check" data-check="Q4.5">Q4.5 outcomes refresh with the pool, one search, no Claude call · not started</span></div>
+      </div></div>
+    </section>
+    <section class="step">
+      <div class="frame phone" style="height:300px"><div class="status"><span>18:19</span><span>XPedition</span></div>
+        <div class="phone-body">
+          <div class="x-quest"><div class="row"><img class="x-ic" src="../art/icons/loot.png" alt=""><b>Bring your history?</b></div><p class="sm">Your X reply desk has 46 posted replies with views and 3 days of followers. Bring them into the Chronicle once.</p><div class="x-acts"><span class="btn x-go">Bring it in</span><span class="btn">Not now</span></div></div>
+        </div>
+      </div>
+      <div class="cap"><span class="num">6</span><div>
+        <h3>Your reply desk history comes along</h3>
+        <p>On first open after this ships, the desk offers to bring in the X reply desk's history once: every posted reply with its outcome, and the follower log. The chronicle starts full, not empty.</p>
+        <div class="checks"><span class="check" data-check="Q4.6">Q4.6 a one-time import of the reply desk history; running it twice adds nothing · not started</span></div>
+      </div></div>
+    </section>
+  </div>
+
+  <section class="module" id="edges">
+    <h2 class="sec-hd">Edge cases</h2>
+    <table class="tbl"><tr><th>When</th><th>What happens</th></tr>
+      <tr><td>X's search hasn't indexed a reply yet</td><td>The row says "checking"; after 48 hours unfound it says "not found" and stays out of averages</td></tr>
+      <tr><td>The follower list comes back empty</td><td>Retry once; if still empty, keep yesterday's Day and say "followers not checked"</td></tr>
+      <tr><td>Only one day of data</td><td>The climb shows one dot and no pace line</td></tr>
+      <tr><td>Treg balance too low</td><td>No refresh; the Chronicle shows the last check time</td></tr>
+      <tr><td>Import run twice</td><td>Replies are keyed by tweet id, days by date: nothing doubles</td></tr>
+    </table>
+  </section>
+
+  <section class="module" id="code-hygiene">
+    <h2 class="sec-hd">Code hygiene</h2>
+    <p>Follows <span class="mono">CLAUDE.md</span>: every number in <span class="mono">engine/rules.mjs</span>, <span class="mono">engine/</span> pure and tested, no Claude call for data.</p>
+<pre class="code">engine/rules.mjs        changed  CHRONICLE (min checked per skill 3, not-found after 48h, ETA needs 2 days)
+engine/chronicle.mjs    NEW      pure: summary, climb points, ETA, skill averages, battle log order
+engine/score.mjs        changed  outcomes feed verification (shared with story 5)
+providers/treg.mjs      changed  fromSearch(handle, since), followers(handle)
+desk/round.js           changed  refresh outcomes and followers with the pool
+desk/index.html         changed  Chronicle tab: tiles, climb, battle log, skill bars, rounds, learnings
+tools/import-desk.mjs   NEW      one-time import of the X reply desk's replies and follower log</pre>
+    <p class="sm mute">Migration: new key <span class="mono">save.chronicle</span> only; a save without it starts empty and offers the import. Tests: one per check, named for it (<span class="mono">chronicle.test.mjs › Q4.1 …</span>).</p>
+  </section>
+
+  <h2 class="sec-hd">What this flow needs</h2>
+  <table class="needs">
+    <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
+    <tr><td class="mono">Q4.1, Q4.2</td><td>Tiles from the save, the climb with bosses and pace</td><td><span class="chip">not started</span></td></tr>
+    <tr><td class="mono">Q4.3, Q4.4</td><td>Battle log with fetched numbers only, skill averages from 3+</td><td><span class="chip">not started</span></td></tr>
+    <tr><td class="mono">Q4.5, Q4.6</td><td>Refresh with the pool, one-time import</td><td><span class="chip">not started</span></td></tr>
+  </table>
+
+  <section id="open">
+    <h2 class="sec-hd">Open for you</h2>
+    <ol class="open-q">
+      <li>Approve this flow, or mark changes on it.</li>
+      <li>Build it together with verification (story 5)? Both use the same from: search, so one refresh feeds the Chronicle and turns pending XP into earned XP. Proposed: yes, one PR.</li>
+      <li>Bring in your X reply desk history once (replies, outcomes, follower log)? Proposed: yes, on first open.</li>
+      <li>The kit said "no charts" so far. This adds one chart style (the climb) and bars. Fine? Proposed: yes, kit 1.7.</li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>
