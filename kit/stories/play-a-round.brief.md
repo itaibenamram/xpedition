@@ -10,7 +10,7 @@ sources: [Itai 2026-12-09 "we can start building", concept doc "Daily loop v1", 
 depends_on: []
 stores_data: yes
 epic: v1 loop
-status: for approval
+status: in development
 prs: [2, 16]
 version: 5
 ---
