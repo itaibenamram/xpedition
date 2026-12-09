@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.7">
+<meta name="kit:version" content="1.9">
 <title>XPedition design kit · v1.4</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -44,6 +44,9 @@
   --sky2: light-dark(#84c4e6, #84c4e6);
   --ground: light-dark(#8f86b8, #8f86b8);
   --shade: light-dark(rgb(0 0 0 / .35), rgb(0 0 0 / .35));
+  --say: light-dark(#fffdf6, #fffdf6);      /* speech bubbles: the boss says the post */
+  --say-me: light-dark(#e8fff4, #e8fff4);   /* the hero says the draft */
+  --say-ink: light-dark(#1b1424, #1b1424);
   --cloud: light-dark(#eef8fc, #eef8fc);
   --star: light-dark(rgb(255 255 255 / .18), rgb(255 255 255 / .18));
   --brand: var(--acc);
@@ -516,6 +519,54 @@ button.x-stat { position: relative; }
 .x-skillbar .bar i { display: block; height: 100%; background: var(--xp); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
 .x-skillbar b { font: 400 16px var(--font-display); text-align: right; }
 .x-skillbar.thin { color: var(--mute); } .x-skillbar.thin .bar i { background: none; }
+
+/* Battle layout (kit 1.8, D-11): phone = Card hand, desktop = Arena. The boss speaks the post, the hero speaks the draft. */
+.x-field { position: relative; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2)); container-type: inline-size; }
+.x-field .layer { position: absolute; inset: auto 0 var(--floor, 0px) 0; height: 320px; background-repeat: repeat-x; background-position: center bottom; background-size: 640px 320px; image-rendering: pixelated; }
+.x-field .sp-hero, .x-field .sp-foe { position: absolute; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.x-field .sp-hero { width: 192px; height: 256px; background-size: 768px 256px; z-index: 2; }  /* frame 1 of the idle strip, 1x */
+.x-field .sp-foe { width: 256px; height: 256px; background-size: 1024px 256px; z-index: 1; }  /* boss 2x */
+.x-field .x-plate { top: 10px; }
+.x-field.hand { --floor: 168px; background: linear-gradient(to top, var(--track) var(--floor), transparent var(--floor)), linear-gradient(var(--sky1), var(--sky2)); }  /* phone: the ground sits above the card hand, so cards never cover the fight */
+.x-field.hand .layer, .x-field.wide .layer { height: 480px; background-size: 960px 480px; }  /* 3x so the stage fills the sky up to the plates; never a flat band above it */
+.x-field.wide { --floor: 168px; background: linear-gradient(to top, var(--track) var(--floor), transparent var(--floor)), linear-gradient(var(--sky1), var(--sky2)); }  /* desktop Arena: the same hand as the phone, under a wide stage */
+.x-field.wide .x-hand { bottom: 86px; gap: 12px; }
+.x-tabbar.dock { left: 50%; right: auto; width: 420px; transform: translateX(-50%); }  /* desktop: the phone command bar, docked under the cards */
+.x-pips.top { position: absolute; left: 0; right: 0; top: 14px; z-index: 3; }
+.x-sayacts kbd { margin-left: 6px; font: 400 12px var(--font-display); opacity: .7; }
+.x-field.wide .x-skillcard { width: 112px; height: 132px; font-size: 18px; }
+.x-field.wide .x-skillcard small { font-size: 13px; }
+.x-skillcard kbd { position: absolute; top: 4px; left: 6px; font: 400 13px var(--font-display); color: var(--faint); }  /* desktop: number key picks the card */
+.x-say .x-sayacts { display: flex; gap: 6px; margin-top: 8px; }
+.x-say .x-sayacts .btn { height: 32px; padding: 0 10px; font-size: 13px; }  /* the reply action sits on the hero's own bubble, small */
+.x-say { position: absolute; z-index: 4; padding: 8px 10px; border-radius: var(--r); background: var(--say); color: var(--say-ink); border: 2px solid var(--say-ink); box-shadow: 0 2px 0 var(--say-ink); font-size: 13px; line-height: 1.35; }
+.x-say b { display: block; font: 400 16px var(--font-display); }
+.x-say b small { font: 12px var(--font); opacity: .7; margin-left: 4px; }
+.x-say::after { content: ""; position: absolute; bottom: -8px; width: 12px; height: 12px; background: inherit; border-right: 2px solid var(--say-ink); border-bottom: 2px solid var(--say-ink); transform: rotate(45deg); }
+.x-say.foe::after { right: 40px; } .x-say.me::after { left: 40px; }
+.x-say.me { background: var(--say-me); }
+.x-say .t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }  /* long posts: 4 lines, tap the bubble for the rest */
+.x-say.foe.short .t { -webkit-line-clamp: 1; }  /* while the hero speaks, the boss bubble shrinks to one line */
+.x-say .x-swipe { display: block; margin-top: 6px; font-size: 12px; opacity: .7; }
+.x-hand { position: absolute; left: 0; right: 0; bottom: 90px; z-index: 5; display: flex; justify-content: center; align-items: flex-end; gap: 8px; }
+.x-skillcard { position: relative; width: 84px; height: 112px; padding: 6px 4px; border-radius: var(--r); border: 2px solid var(--track-edge); background: linear-gradient(var(--sunk), var(--panel)); box-shadow: inset 0 1px 0 var(--line2), 0 3px 0 var(--track-edge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; font: 400 15px var(--font-display); line-height: 1.05; color: var(--ink); }
+.x-skillcard small { font: 11px var(--font); color: var(--mute); }
+.x-skillcard.up { transform: translateY(-16px); border-color: var(--acc); box-shadow: 0 0 0 2px var(--acc), 0 3px 0 var(--track-edge); }
+.x-skillcard .x-bonus { position: absolute; top: -9px; right: -6px; padding: 0 4px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 14px var(--font-display); line-height: 16px; }
+.x-skillcard.lock { background: var(--track); color: var(--faint); border-style: dashed; border-color: var(--line); box-shadow: none; }
+.x-skillcard.lock img { filter: brightness(0); opacity: .5; }
+.x-tabbar { position: absolute; left: 8px; right: 8px; bottom: 12px; z-index: 6; height: 56px; padding: 0 6px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; border-radius: var(--r); background: linear-gradient(var(--panel), var(--track)); border: 2px solid var(--say-ink); box-shadow: inset 0 0 0 1px var(--track-edge), inset 0 2px 0 var(--line2), 0 3px 0 var(--say-ink); }  /* a framed command bar, like a JRPG menu window */
+.x-tabbar > span { display: grid; place-items: center; height: 100%; }
+.x-tabbar > span > img { width: 44px; height: 44px; padding: 5px; box-sizing: border-box; border-radius: var(--r-sm); background: var(--sunk); border: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line2), 0 2px 0 var(--track-edge); }  /* each slot a raised tile, the icon 32px */
+.x-tabbar > span.on > img { background: color-mix(in srgb, var(--acc) 22%, var(--sunk)); border-color: var(--acc); box-shadow: inset 0 1px 0 var(--line2), 0 2px 0 var(--acc); transform: translateY(-2px); }
+.x-tabbar .x-herobtn { width: 60px; height: 60px; margin: -24px auto 0; border-radius: var(--r); border: 2px solid var(--say-ink); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--acc) 35%, var(--panel)), var(--panel) 70%); display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--acc), inset 0 0 0 4px var(--say-ink), 0 3px 0 var(--say-ink); }  /* the crest: one for every class, the XPedition icon at 1x (52px), never a cropped hero */
+.x-tabbar .x-herobtn img { width: 52px; height: 52px; margin: -2px; image-rendering: pixelated; }
+.x-tabbar > span.on .x-herobtn { box-shadow: inset 0 0 0 2px var(--acc), inset 0 0 0 4px var(--say-ink), 0 0 0 2px var(--acc), 0 3px 0 var(--say-ink); }
+.x-herosheet { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
+.x-herosheet .face { width: 96px; height: 128px; border-radius: var(--r); background: var(--sunk) no-repeat 0 -4px / 384px 128px; image-rendering: pixelated; border: 1px solid var(--track-edge); }
+.x-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: var(--r); background: var(--track); }
+.x-seg span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border-radius: var(--r-sm); font: 400 17px var(--font-display); color: var(--mute); }
+.x-seg span.on { background: var(--sunk); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -759,6 +810,18 @@ button.x-stat { position: relative; }
     <figure class="surface pad">
       <div class="col"><div class="x-quest"><div class="x-logrow"><span class="x-av">M</span><div style="min-width:0"><b class="sm">@maya_ships</b> <span class="k">Workshop Tale</span><div class="t">Agents break halfway down the page more than anyone admits.</div></div><div class="m"><span title="views">488 v</span><span title="likes">21 ♥</span><span title="replies back">3 ↩</span><img class="x-ic s" src="../art/icons/followers.png" alt="follow" title="followed you"></div><div class="vb"><i style="width:100%"></i></div></div><div class="x-logrow"><span class="x-av">P</span><div style="min-width:0"><b class="sm">@pixel_pete</b> <span class="k">Add</span><div class="t">Disagree a bit: unreadable agent chatter is a logging problem.</div></div><div class="m"><span class="xs mute">checking</span></div></div></div><div class="x-quest"><div class="x-skillbar"><img class="x-ic" src="../art/icons/shape-story.png" alt=""><span>Workshop Tale</span><div class="bar"><i style=width:100%></i></div><b>58</b></div><div class="x-skillbar"><img class="x-ic" src="../art/icons/replies.png" alt=""><span>Answer</span><div class="bar"><i style=width:50%></i></div><b>29</b></div><div class="x-skillbar"><img class="x-ic" src="../art/icons/shape-help.png" alt=""><span>Blueprint</span><div class="bar"><i style=width:41%></i></div><b>24</b></div><div class="x-skillbar thin"><img class="x-ic" src="../art/icons/shape-add.png" alt=""><span>Add</span><div class="bar"><span class=xs>needs 3 checked</span></div><b>–</b></div></div></div>
       <figcaption><span class="new">new</span> A <b>battle log row</b>: author, skill, the reply, then views, likes, replies back and the follower icon; a mint views bar under it. <b>Skill bars</b>: one hue, longest first, the value at the end; under 3 checked replies a skill says <b>"needs 3 checked"</b> instead of a bar.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="battle-layout">Battle layout</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div style="width:390px;max-width:100%"><div class="x-field hand" style="height:640px"><div class="layer" style="background-image:url(../art/stages/stage_25_far.png)"></div><div class="layer" style="background-image:url(../art/stages/stage_25_mid.png)"></div><div class="layer" style="background-image:url(../art/stages/stage_25_ground.png)"></div><div class="x-plate me"><b>@yourhandle</b><small>Lv 5</small></div><div class="x-plate foe"><b>Echo Wisp</b><small>11 HP</small><div class="x-track"><i class="boss" style="width:56%"></i></div></div><div class="sp-hero" style="left:-14px;bottom:200px;background-image:url(../art/anim/builder/male/idle.png)"></div><div class="sp-foe" style="right:-60px;bottom:244px;background-image:url(../art/anim/bosses/25_echo_wisp_idle.png)"></div><div class="x-say foe" style="left:96px;right:12px;top:60px"><b>@maya_ships<small>3.1k · 22 min</small></b>Shipping my side project on weekends. What do you cut first when time is short?</div><div class="x-hand"><div class="x-skillcard up"><span class="x-bonus">+5</span><img class="x-ic" src="../art/icons/shape-story.png" alt="">Workshop Tale<small>a story</small></div><div class="x-skillcard "><span class="x-bonus">+5</span><img class="x-ic" src="../art/icons/shape-help.png" alt="">Blueprint<small>2-3 steps</small></div><div class="x-skillcard "><img class="x-ic" src="../art/icons/replies.png" alt="">Answer<small>straight</small></div><div class="x-skillcard lock"><img class="x-ic" src="../art/icons/posts.png" alt="">Show the Build<small>GRIT 30</small></div></div><div class="x-tabbar"><span class="on"><img class="x-ic" src="../art/icons/quests.png" alt="quests"></span><span class=""><img class="x-ic" src="../art/icons/loot.png" alt="loot"></span><span><span class="x-herobtn"><img src="../art/logo/xp_icon.png" alt="Hero"></span></span><span class=""><img class="x-ic" src="../art/icons/achievements.png" alt="achievements"></span><span class=""><img class="x-ic" src="../art/icons/settings.png" alt="settings"></span></div></div></div>
+      <figcaption><span class="new">new</span> <b>Card hand (phone)</b>: the battle fills the screen. <b>The boss says the post</b> in a cream speech bubble (<span class="mono">.x-say.foe</span>), the hero says the draft in a mint one (<span class="mono">.x-say.me</span>). <b>Long posts</b> clamp to 4 lines (tap for more); while the hero speaks the boss bubble shrinks to 1 line (<span class="mono">.short</span>). Skills are <b>cards</b> (<span class="mono">.x-skillcard</span>, 84x112): lifted = chosen, dashed and face down = locked. The <b>hero button</b> sits raised in the middle of the bottom bar (<span class="mono">.x-tabbar</span>). Hero 1x, boss 2x, stage art 2x.</figcaption>
+    </figure>
+    <figure class="surface pad" style="grid-column:1/-1;overflow-x:auto">
+      <div style="width:1200px;height:600px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden"><div class="x-field wide" style="height:600px"><div class="layer" style="background-image:url(../art/stages/stage_25_far.png)"></div><div class="layer" style="background-image:url(../art/stages/stage_25_mid.png)"></div><div class="layer" style="background-image:url(../art/stages/stage_25_ground.png)"></div><div class="x-plate me"><b>@yourhandle</b><small>Lv 5</small></div><div class="x-plate foe"><b>Echo Wisp</b><small>11 HP</small><div class="x-track"><i class="boss" style="width:56%"></i></div></div><div class="x-pips top"><i class="done"></i><i class="done"></i><i class="skip"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sp-hero" style="left:160px;bottom:200px;background-image:url(../art/anim/builder/male/idle.png)"></div><div class="sp-foe" style="right:160px;bottom:244px;background-image:url(../art/anim/bosses/25_echo_wisp_idle.png)"></div><div class="x-say foe" style="right:110px;width:340px;top:64px"><b>@maya_ships<small>3.1k · 22 min</small></b><span class="t">Shipping my side project on weekends. What do you cut first when time is short?</span></div><div class="x-say me" style="left:330px;width:330px;top:170px"><b>Workshop Tale <small>+5</small></b>I cut features, never the daily ship. Smallest thing that works goes out, the rest waits.<div class="x-sayacts"><span class="btn x-go">Reply on X <kbd>Enter</kbd></span><span class="btn">Skip <kbd>→</kbd></span></div></div><div class="x-hand"><div class="x-skillcard up "><kbd>1</kbd><span class="x-bonus">+5</span><img class="x-ic" src="../art/icons/shape-story.png" alt="">Workshop Tale<small>a story</small></div><div class="x-skillcard  "><kbd>2</kbd><span class="x-bonus">+5</span><img class="x-ic" src="../art/icons/shape-help.png" alt="">Blueprint<small>2-3 steps</small></div><div class="x-skillcard  "><kbd>3</kbd><img class="x-ic" src="../art/icons/replies.png" alt="">Answer<small>straight</small></div><div class="x-skillcard  lock"><kbd>4</kbd><img class="x-ic" src="../art/icons/posts.png" alt="">Show the Build<small>GRIT 30</small></div></div><div class="x-tabbar dock"><span class="on"><img src="../art/icons/quests.png" alt="quests"></span><span><img src="../art/icons/loot.png" alt="loot"></span><span><span class="x-herobtn"><img src="../art/logo/xp_icon.png" alt="Hero"></span></span><span><img src="../art/icons/achievements.png" alt="achievements"></span><span><img src="../art/icons/settings.png" alt="settings"></span></div></div></div>
+      <figcaption><span class="new">new</span> <b>Wide hand (desktop)</b>: <span class="mono">.x-field.wide</span> is the phone battle made wide, never a different layout. Cards grow to 112px and show their <b>number key</b> (<span class="mono">kbd</span>); the hero's bubble carries <b>small</b> Reply on X and Skip (<span class="mono">.x-sayacts</span>); the command bar docks under the cards (<span class="mono">.x-tabbar.dock</span>). <b>No sidebar</b>: hero, loot and chronicle open as windows over the stage. Round pips sit top centre (<span class="mono">.x-pips.top</span>).</figcaption>
     </figure>
   </div>
 

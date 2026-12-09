@@ -1,296 +1,204 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>XPedition desk</title>
-<meta name="claude:search" content="An RPG-style character sheet for growing an X account by replying. A pixel-art JRPG-style hero levels up with XP from posted replies, author replies and new followers, fights a ladder of follower milestone bosses, and unlocks new classes through achievements. A daily difficulty picker (Easy, Medium, Hard) sets reply and post targets split into rounds. Tabs hold today's reply and post quests, follower loot to claim, classes, bosses, a guild with a weekly raid and rival, and a learnings log. Sample data.">
+<meta name="claude:search" content="XPedition, a pixel-art RPG for growing an X account by replying. The battle fills the screen: the milestone boss speaks a fresh post in a speech bubble, your skills are a hand of cards, and the hero speaks the chosen draft. Swipe a card up to reply on X, then mark it Posted for pending XP and a combo. Quest board patrons visit for original posts. A bottom command bar opens Loot, the Hero sheet (stats, skills, chronicle), Badges and Settings. Sample data until the player's rounds are written in.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday game: a pocket RPG menu you open once a day
-   IDEA the character sheet + quest log of a 16-bit handheld RPG; your X profile is the hero
-   PICTURE the hero on a sky stage, hand-placed 32x40 pixel sprite scaled by whole numbers, gear by level, XP bar and boss bar
-   COLOUR one night-violet world in both themes, mint XP, coral boss, gold level, class colour on the hero
-   TYPE Jersey 15 for names and numbers + Rubik for text
-   LAYOUT laptop: stage left, sheet right, tabs below; phone: stage, bars, stats, tabs */
-:root{color-scheme:dark;--bg:#1d1533;--pn:#2a2047;--pn2:#33285a;--line:#43366f;--ink:#f6f1ff;--mut:#c0b4e0;--xp:#5ee6a8;--boss:#ff6b57;--gold:#ffd23f;--cls:#ffd23f}
+/* play-a-round v7 (D-11, D-12): the desk is the battle. Phone = Card hand, desktop = Wide hand (the same screen made wide, no sidebar).
+   Parts and tokens are copied from kit/kit.css (kit 1.8). Whole-number scale only: hero 1x, boss and patrons 2x, stage layers 3x. */
+:root{color-scheme:dark;--bg:#1d1533;--panel:#2a2047;--sunk:#33285a;--line:#43366f;--line2:#574a8a;--ink:#f6f1ff;--mute:#c0b4e0;--faint:#8d80b5;--acc:#ffd23f;--acc-ink:#2b2100;--accb:#3a3020;--warn:#f0b35a;--bad:#ff7a7a;--xp:#5ee6a8;--xp-ink:#10261c;--boss:#ff6b57;--track:#160f29;--track-edge:#0f0a1d;--sky1:#4f9fd4;--sky2:#84c4e6;--say:#fffdf6;--say-me:#e8fff4;--say-ink:#1b1424;--cls:#ffd23f;--r-sm:2px;--r:6px;--r-lg:8px;--tap:44px;--font:Rubik,system-ui,sans-serif;--font-display:"Jersey 15",Rubik,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{background:var(--bg)}
-body{margin:0;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num{font-family:"Jersey 15",Rubik,sans-serif;font-weight:700}
-.wrap{max-width:1180px;margin:0 auto;padding:16px max(4vw,16px) 48px}
-.sheet{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
-.stage{position:relative;border-radius:8px;overflow:hidden;background:linear-gradient(#4f9fd4 0 22%,#68b2dd 22% 42%,#84c4e6 42% 60%,#a2d5ee 60%);min-height:360px;border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a}
-.stage svg.bgs{position:absolute;inset:0;width:100%;height:100%}
-.spr svg,.hero svg{display:block;margin:0 auto;image-rendering:pixelated}.spr{display:block;margin:0 auto}
-.hero{position:absolute;left:50%;bottom:6%;transform:translateX(-50%)}.hero img{height:min(78%,300px)}
-.hero.jump{animation:jump .7s ease-out}
-@keyframes jump{30%{transform:translate(-50%,-18%)}60%{transform:translate(-50%,0)}80%{transform:translate(-50%,-4%)}}
-.tag{position:absolute;left:14px;top:12px;display:flex;gap:8px;flex-wrap:wrap}
-.pill{font:600 13px Rubik;padding:4px 10px;border-radius:20px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);white-space:nowrap}
-.pill.cl{color:var(--cls);border-color:var(--cls)}
-.streak{position:absolute;right:12px;top:10px;text-align:right;background:rgba(20,14,40,.55);border-radius:6px;padding:6px 10px}
-.streak .num{font-size:30px;line-height:1;color:var(--gold)}.streak small{display:block;font-size:13px;color:var(--mut)}
-.side{display:flex;flex-direction:column;gap:12px}
-.box{background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:14px}
-.lvrow{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
-h1{font-size:clamp(30px,4.6vw,44px);line-height:1.05;margin:0}
-.lv{font-size:clamp(34px,5vw,52px);line-height:1;color:var(--gold);margin-left:auto}.lv small{font-size:16px;color:var(--mut);margin-right:6px}
-.sub{color:var(--mut);font-size:14px;margin:2px 0 0}
-.bar{margin-top:12px}
-.bh{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);margin-bottom:4px}.bh b{color:var(--ink);font-family:"Jersey 15";font-size:16px;white-space:nowrap}
-.tr{height:12px;border-radius:2px;background:#160f29;border:1px solid #0f0a1d;overflow:hidden}
-.tr i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1);background:repeating-linear-gradient(90deg,var(--c) 0 5px,color-mix(in srgb,var(--c) 70%,#000) 5px 6px)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px}
-.st{display:grid;grid-template-columns:4.6em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px}
-.st span:first-child{font-family:"Jersey 15";font-weight:700}
-.st .tr{height:10px;border-width:1px}.st b{font-family:"Jersey 15";text-align:right}
-.note{font-size:13px;color:var(--mut);margin:8px 0 0}
-#statsBox{position:relative}#statsBox .stats{margin-right:40px}#statsBox .note{display:none}#statsBox.info .note{display:block}
-.x-info{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer}.x-info img{width:32px;height:32px;image-rendering:pixelated}
-button.st{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
-button.st{position:relative}.st .tip{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:min(240px,90vw);padding:8px 10px;background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a,0 2px 0 #0f0a1d;border-radius:6px;font-size:12px;font-family:inherit;font-weight:400;color:var(--ink,#fff);line-height:1.3;pointer-events:none}.st.open .tip{display:block}@media (hover:hover){.st:hover .tip{display:block}}
-nav{display:flex;gap:6px;margin:18px 0 12px;overflow-x:auto;scrollbar-width:none}
-nav button{flex:1 0 auto;min-height:46px;padding:0 16px;border-radius:6px;border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;background:var(--pn);color:var(--mut);font:700 16px "Jersey 15";cursor:pointer}
-nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-nav .b{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:8px;background:var(--boss);color:#fff;font-size:13px}
-button:focus-visible,a:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
-.q{background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:opacity .3s}
-.q.done{opacity:.5}
-.qt{display:flex;gap:10px;align-items:center}
-.av{width:40px;height:40px;border-radius:8px;display:grid;place-content:center;background:var(--pn2);font:700 18px "Jersey 15";flex:none}
-.who{font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meta{font-size:13px;color:var(--mut)}
-.rw{margin-left:auto;text-align:right;flex:none}.rw b{font-family:"Jersey 15";color:var(--xp);font-size:18px;display:block;line-height:1}.rw small{font-size:13px;color:var(--mut)}
-.post{font-size:14px;color:var(--mut);margin:0}
-.dr{margin:0;padding:10px 12px;background:#1a1230;border-radius:8px;border-left:4px solid var(--cls)}
-.why{font-size:13px;color:var(--mut);margin:0}
-.pend{color:var(--gold);font:700 16px "Jersey 15"}
-.rhd{display:flex;align-items:center;gap:8px;margin:0 0 10px}.rhd b{font:700 22px "Jersey 15"}.rhd span{margin-left:auto;color:var(--mut);font-size:14px}
-.rend{display:grid;gap:6px;margin:0 0 12px}.empty{text-align:center;color:var(--mut);padding:24px 12px}.empty b{display:block;color:var(--ink);margin-bottom:4px}
-.acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;background:var(--pn2);color:var(--ink);font:700 16px "Jersey 15";text-decoration:none;cursor:pointer}
-.btn.pri{background:var(--xp);border-color:var(--xp);color:#10261c}
-.btn.gold{background:var(--gold);border-color:var(--gold);color:#2b2100}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{color:var(--ink);font:16px/1.5 var(--font)}
+h2,.num{font-family:var(--font-display);font-weight:700}
+h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:26px;line-height:1.1}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+.ic{width:32px;height:32px;image-rendering:pixelated;vertical-align:middle;flex:none}.ic.s{width:16px;height:16px}.ic.l{width:48px;height:48px}
+.x-ic{width:32px;height:32px;image-rendering:pixelated;vertical-align:middle}
+.ico-row{display:inline-flex;align-items:center;gap:6px}
+.meta{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:var(--r);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2);background:var(--sunk);color:var(--ink);font:700 16px var(--font-display);text-decoration:none;cursor:pointer}
+.btn.pri,.btn.x-go{background:var(--xp);border-color:var(--xp);color:var(--xp-ink)}
+.btn.gold{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .btn:active{transform:translateY(2px)}
-.loot{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:12px}
-.chest{width:48px;height:48px}
-.loot p{margin:0;font-size:14px;color:var(--mut)}.loot .who{white-space:normal}
-.conf{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid currentColor;margin-left:6px;white-space:nowrap}
+.box{background:var(--panel);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2);border-radius:var(--r-lg);padding:14px}
+.x-track{height:12px;border-radius:var(--r-sm);background:var(--track);border:1px solid var(--track-edge);overflow:hidden;display:flex}
+.x-track i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1);background:repeating-linear-gradient(90deg,var(--c) 0 5px,color-mix(in srgb,var(--c) 70%,var(--track)) 5px 6px)}
+.bh{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);margin:10px 0 4px}.bh b{color:var(--ink);font:700 16px var(--font-display);white-space:nowrap}
+.pend{color:var(--acc);font-size:13px;margin-left:6px}
+
+/* The field: the whole screen is the battle. The ground sits above the card hand, so cards never cover the fight. */
+.x-field{--floor:168px;--ground:calc(var(--floor) + 72px);--px:2;position:relative;height:100dvh;min-height:600px;overflow:hidden;container-type:inline-size;background:linear-gradient(to top,var(--track) var(--floor),transparent var(--floor)),linear-gradient(var(--sky1),var(--sky2))}
+.x-field .layer{position:absolute;inset:auto 0 var(--floor) 0;height:480px;background-repeat:repeat-x;background-position:center bottom;background-size:960px 480px;image-rendering:pixelated}
+.x-plate{position:absolute;top:10px;z-index:3;min-width:150px;padding:6px 10px;border-radius:var(--r);background:color-mix(in srgb,var(--bg) 85%,transparent);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2)}
+.x-plate b{font:700 17px var(--font-display)}.x-plate small{margin-left:6px;color:var(--mute)}.x-plate .x-track{margin-top:4px;height:10px}
+.x-plate.me{left:12px}.x-plate.foe{right:12px}
+.hero{position:absolute;z-index:2;left:var(--hx,-14px);bottom:calc(var(--ground) - 12px)}
+.sp-foe{position:absolute;z-index:1;right:var(--fx,-60px);width:256px;bottom:calc(var(--ground) - (var(--pad,8) - var(--hover,0)) * 2px)}
+.shadow-box{position:absolute;right:var(--fx,-60px);width:256px;bottom:calc(var(--ground) - 5px);height:10px;z-index:0;pointer-events:none}
+.shadow-box i{position:absolute;top:0;bottom:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 4' shape-rendering='crispEdges' preserveAspectRatio='none'%3E%3Cpath fill='%23140c2a' fill-opacity='.5' d='M4 0h8v1H4zM1 1h14v2H1zM4 3h8v1H4z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.x-patron{--s:2;position:absolute;z-index:2;right:var(--fx,-60px);bottom:calc(var(--ground) - 12px);width:calc(128px*var(--s));height:calc(160px*var(--s));background:no-repeat 0 0/calc(512px*var(--s)) calc(160px*var(--s));image-rendering:pixelated;animation:x-patron-idle 1.2s steps(4) infinite}
+@keyframes x-patron-idle{to{background-position-x:calc(-512px*var(--s))}}
+.x-field.visit .sp-foe,.x-field.visit .shadow-box,.x-field.visit #bossPlate{display:none}
+/* Strips of 4 frames from the artist. Idle holds frame 1 and breathes by whole pixels; one-shot strips start from frame 1. */
+.anim-hero{width:192px;height:256px;background:no-repeat 0 0/768px 256px;image-rendering:pixelated;animation:breathe-h 1.6s steps(1,end) infinite}
+.anim-boss{--fw:calc(128px*var(--px));height:var(--fw);background:no-repeat 0 0/calc(4*var(--fw)) var(--fw);image-rendering:pixelated;animation:breathe-b 2s steps(1,end) infinite}
+@keyframes breathe-h{50%{translate:0 -2px}}@keyframes breathe-b{50%{translate:0 calc(-1px*var(--px))}}
+.anim-hero.once{animation:f4h1 .5s steps(4,jump-none) 1 forwards}.anim-boss.once{animation:f4b1 .6s steps(4,jump-none) 1 forwards}
+.anim-hero.hold{animation:f4h1 .9s steps(4,jump-none) 1 forwards}.anim-boss.hold{animation:f4b1 1.2s steps(4,jump-none) 1 forwards}
+@keyframes f4h1{to{background-position-x:-576px}}@keyframes f4b1{to{background-position-x:calc(-3*var(--fw))}}
+
+/* Round pips (D-10): mint posted, red skipped, a ring on the one shown. */
+.top{position:absolute;left:0;right:0;top:58px;z-index:3;display:grid;justify-items:center;gap:4px;pointer-events:none}
+.top>*{pointer-events:auto}
+.rl{font:700 15px var(--font-display);color:var(--ink);text-shadow:0 1px 0 var(--say-ink);display:flex;gap:10px;align-items:center}
+.x-pips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:0 12px}
+.x-pips i{width:12px;height:12px;border-radius:var(--r-sm);background:var(--track);border:1px solid var(--track-edge);cursor:pointer}
+.x-pips i.done{background:var(--xp)}.x-pips i.skip{background:var(--bad)}.x-pips i.now{background:var(--acc)}.x-pips i.at{outline:2px solid var(--ink);outline-offset:1px}
+.x-combo{display:inline-flex;align-items:center;gap:4px;font:400 20px var(--font-display);color:var(--warn);line-height:1}.x-combo .x-ic{width:16px;height:16px}
+
+/* Speech bubbles: the boss says the post, the hero says the draft. */
+.says{position:absolute;z-index:4;top:112px;left:12px;right:12px;display:flex;flex-direction:column;gap:14px}
+.x-say{position:relative;padding:8px 10px;border-radius:var(--r);background:var(--say);color:var(--say-ink);border:2px solid var(--say-ink);box-shadow:0 2px 0 var(--say-ink);font-size:14px;line-height:1.35}
+.x-say b{display:block;font:400 17px var(--font-display)}
+.x-say b small{font:12px var(--font);opacity:.7;margin-left:4px}
+.x-say::after{content:"";position:absolute;bottom:-8px;width:12px;height:12px;background:inherit;border-right:2px solid var(--say-ink);border-bottom:2px solid var(--say-ink);transform:rotate(45deg)}
+.x-say.foe{margin-left:72px;cursor:pointer;touch-action:pan-y}.x-say.foe::after{right:40px}
+.x-say.me{margin-right:48px;background:var(--say-me)}.x-say.me::after{left:40px}
+.x-say .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.x-say.foe.short .t{-webkit-line-clamp:1}.x-say.open .t{display:block}
+.x-say .x-swipe{display:block;margin-top:6px;font-size:12px;opacity:.7}
+.x-say .x-sayacts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.x-say .x-sayacts .btn{min-height:32px;height:32px;padding:0 10px;font-size:15px;box-shadow:none;border-color:var(--say-ink)}
+.x-say .x-sayacts .btn:not(.x-go):not(.pri){background:var(--say);color:var(--say-ink)}
+.x-sayacts kbd{margin-left:4px;font:400 12px var(--font-display);opacity:.7}
+.x-say .ex{display:block;font-size:12px;opacity:.75;margin-top:4px}
+.x-timer{display:inline-block;padding:0 6px;border-radius:var(--r-sm);background:var(--accb);color:var(--acc);font:400 14px var(--font-display);margin-left:6px}
+
+/* The hand: three best-fit skills, class skills +5, the next locked skill face down with its lock. */
+.x-hand{position:absolute;left:0;right:0;bottom:90px;z-index:5;display:flex;justify-content:center;align-items:flex-end;gap:8px;padding:0 8px}
+.x-skillcard{position:relative;width:84px;height:112px;padding:6px 4px;border-radius:var(--r);border:2px solid var(--track-edge);background:linear-gradient(var(--sunk),var(--panel));box-shadow:inset 0 1px 0 var(--line2),0 3px 0 var(--track-edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font:400 15px var(--font-display);line-height:1.05;color:var(--ink);cursor:pointer;transition:transform .15s ease-out}
+.x-skillcard small{font:11px var(--font);color:var(--mute)}
+.x-skillcard.cls{border-color:var(--acc)}
+.x-skillcard.up{transform:translateY(-16px);border-color:var(--xp);box-shadow:0 0 0 2px var(--xp),0 3px 0 var(--track-edge);touch-action:none}
+.x-skillcard .x-bonus{position:absolute;top:-9px;right:-6px;padding:0 4px;border-radius:var(--r-sm);background:var(--acc);color:var(--acc-ink);font:400 14px var(--font-display);line-height:16px}
+.x-skillcard .x-pip{position:absolute;top:4px;right:4px;width:6px;height:6px;background:var(--acc);box-shadow:0 0 0 1px var(--acc-ink)}
+.x-skillcard.lock{background:var(--track);color:var(--faint);border-style:dashed;border-color:var(--line);box-shadow:none;cursor:default}
+.x-skillcard.lock img{filter:brightness(0);opacity:.5}
+.x-skillcard kbd{position:absolute;top:4px;left:6px;font:400 13px var(--font-display);color:var(--faint)}
+.x-skillcard.boon{width:96px}
+.nr{display:grid;justify-items:center;gap:6px}.nr .btn{min-width:220px;min-height:52px;font-size:22px}.nr small{color:var(--mute);font-size:13px}
+.x-roundchest{display:grid;justify-items:center;gap:8px;text-align:center;padding:16px;background:var(--panel);border:1px solid var(--acc);border-radius:var(--r-lg);box-shadow:inset 0 1px 0 var(--line2);max-width:420px;width:100%;margin:0 auto;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.x-roundchest .x-ic{width:64px;height:64px}
+.x-stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.x-stats3 span{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mute)}.x-stats3 b{font:400 22px var(--font-display);color:var(--ink)}
+
+/* Command bar: Battle, Loot, Hero (the XPedition crest for every class), Badges, Settings. */
+.x-tabbar{position:absolute;left:8px;right:8px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;height:56px;padding:0 6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;border-radius:var(--r);background:linear-gradient(var(--panel),var(--track));border:2px solid var(--say-ink);box-shadow:inset 0 0 0 1px var(--track-edge),inset 0 2px 0 var(--line2),0 3px 0 var(--say-ink)}
+.x-tabbar>span{display:grid;place-items:center;height:100%}
+.x-tabbar button{position:relative;background:none;border:0;padding:0;cursor:pointer;display:grid;place-items:center}
+.x-tabbar .tile img{width:44px;height:44px;padding:5px;border-radius:var(--r-sm);background:var(--sunk);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2),0 2px 0 var(--track-edge);image-rendering:pixelated}
+.x-tabbar>span.on .tile img{background:color-mix(in srgb,var(--acc) 22%,var(--sunk));border-color:var(--acc);box-shadow:inset 0 1px 0 var(--line2),0 2px 0 var(--acc);transform:translateY(-2px)}
+.x-tabbar .x-herobtn{width:60px;height:60px;margin:-24px auto 0;border-radius:var(--r);border:2px solid var(--say-ink);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc) 35%,var(--panel)),var(--panel) 70%);box-shadow:inset 0 0 0 2px var(--acc),inset 0 0 0 4px var(--say-ink),0 3px 0 var(--say-ink)}
+.x-tabbar .x-herobtn img{width:52px;height:52px;image-rendering:pixelated}
+.x-tabbar>span.on .x-herobtn{box-shadow:inset 0 0 0 2px var(--acc),inset 0 0 0 4px var(--say-ink),0 0 0 2px var(--acc),0 3px 0 var(--say-ink)}
+.x-tabbar .b{position:absolute;top:-6px;right:-8px;min-width:20px;padding:0 5px;border-radius:8px;background:var(--boss);color:#fff;font:700 13px var(--font-display);line-height:18px}
+
+/* Windows over the paused stage: Loot, Hero, Badges, Settings. */
+.over{position:absolute;z-index:7;left:0;right:0;top:0;bottom:calc(80px + env(safe-area-inset-bottom));overflow:auto;padding:16px 12px 24px;background:var(--bg);display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
 .list{display:flex;flex-direction:column;gap:10px}
-.cls{background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:12px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
-.cls.on{border-color:var(--cc);box-shadow:inset 0 0 0 1px var(--cc)}
-.cls.lock .spr{filter:brightness(0) opacity(.55)}
-.cls h2{font-size:20px;margin:0;color:var(--cc)}.cls.lock h2{color:var(--mut)}.cls p{margin:2px 0 0;font-size:14px;color:var(--mut)}
-.cls .tr{height:10px;border-width:1px;margin-top:6px}
-.boss{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:10px 12px}
+.empty{text-align:center;color:var(--mute);padding:24px 12px}.empty b{display:block;color:var(--ink);margin-bottom:4px}
+.loot{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2);border-radius:var(--r-lg);padding:12px}
+.loot p{margin:0;font-size:14px;color:var(--mute)}.who{font-weight:600;line-height:1.2}
+.chest{width:48px;height:48px}
+.conf{font-size:13px;font-weight:600;padding:2px 8px;border-radius:var(--r);border:1px solid currentColor;margin-left:6px;white-space:nowrap}
+.x-herosheet{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.x-herosheet .face{width:96px;height:128px;border-radius:var(--r);background:var(--sunk) no-repeat 0 -4px/384px 128px;image-rendering:pixelated;border:1px solid var(--track-edge)}
+.gear{display:flex;gap:10px;flex-wrap:wrap}
+.gear .bd{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);width:64px;text-align:center;line-height:1.1}
+.gear .bd.got{color:var(--acc)}.bd:not(.got) img,.ach:not(.got) img{filter:brightness(0);opacity:.45}
+#statsBox{position:relative}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin-right:40px}
+#statsBox .note{display:none;font-size:13px;color:var(--mute);margin:8px 0 0}#statsBox.info .note{display:block}
+.x-info{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer}.x-info img{width:32px;height:32px;image-rendering:pixelated}
+.st{position:relative;display:grid;grid-template-columns:4.6em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px;background:none;border:0;padding:0;text-align:left;cursor:pointer;width:100%}
+.st>span:first-child{font:700 15px var(--font-display)}.st .x-track{height:10px}.st b{font-family:var(--font-display);text-align:right}
+.st .tip{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:min(240px,90vw);padding:8px 10px;background:var(--panel);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2),0 2px 0 var(--track-edge);border-radius:var(--r);font-size:12px;line-height:1.3;pointer-events:none}.st.open .tip{display:block}@media (hover:hover){.st:hover .tip{display:block}}
+.coach{font-size:14px;color:var(--mute);margin:0}
+.x-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}
+.x-slot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:1px solid var(--track-edge);border-radius:var(--r);background:var(--track);font-size:12px;color:var(--mute);text-align:center;line-height:1.2;cursor:pointer}
+.x-slot .face{width:64px;height:64px;background:no-repeat -32px -6px;image-rendering:pixelated;border-radius:var(--r-sm)}
+.x-slot .mystery{width:64px;height:64px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:var(--r);font:400 28px var(--font-display);color:var(--faint)}
+.x-slot.done{border-color:var(--xp)}.x-slot.now{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
+.x-slot.missed .face{filter:brightness(0);opacity:.45}.x-slot.missed{color:var(--bad)}
+.x-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:var(--r);background:var(--track)}
+.x-seg button{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border:0;border-radius:var(--r-sm);background:none;font:400 18px var(--font-display);color:var(--mute);cursor:pointer}
+.x-seg button[aria-selected=true],.x-seg button[aria-pressed=true]{background:var(--sunk);color:var(--ink)}
+.x-seg button[aria-pressed=true].gold{background:var(--acc);color:var(--acc-ink)}
+.x-tree{display:grid;gap:8px}
+.x-skill{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--track-edge);border-radius:var(--r);background:var(--track)}
+.x-skill b{font:400 18px var(--font-display)}.x-skill p{font-size:12px;color:var(--mute);margin:0}
+.x-skill .tag{font:400 14px var(--font-display);color:var(--acc)}
+.x-skill.lock{border-style:dashed;background:transparent;color:var(--mute)}.x-skill.lock img{filter:brightness(0);opacity:.45}
+.x-skill.ult{border-color:var(--acc)}.x-skill .x-track{height:6px;margin-top:4px}
+.clsc{background:var(--panel);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2);border-radius:var(--r-lg);padding:12px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
+.clsc>img{height:80px;width:auto;margin:0 auto}
+.clsc.on{border-color:var(--cc);box-shadow:inset 0 0 0 1px var(--cc)}.clsc.lock>img{filter:brightness(0) opacity(.55)}
+.clsc b{font:700 20px var(--font-display);color:var(--cc)}.clsc.lock b{color:var(--mute)}.clsc p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.clsc .x-track{height:10px;margin-top:6px}
+.boss{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2);border-radius:var(--r-lg);padding:10px 12px}
 .boss.now{border-color:var(--boss)}.boss.dead{opacity:.6}
-.boss .n{font:700 22px "Jersey 15";color:var(--boss);text-align:center;white-space:nowrap}.boss.dead .n{color:var(--xp)}
-.boss p{margin:0;font-size:14px;color:var(--mut)}
-.guild{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
-.mem{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.mem:last-child{border:0}.mem b{font-family:"Jersey 15";color:var(--gold);white-space:nowrap}
-.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;text-align:center}
-.vs .num{font-size:26px}.vs .x{font:700 22px "Jersey 15";color:var(--boss)}
-.log{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:14px}
-.log b{font-family:"Jersey 15";color:var(--gold);white-space:nowrap}.log span{font-size:15px}
-.gear{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.gear span{font-size:13px;padding:4px 10px;border-radius:8px;border:1px dashed var(--line);color:var(--mut)}.gear span.got{border-style:solid;border-color:var(--gold);color:var(--gold)}
-.fx{position:fixed;pointer-events:none;font:700 22px "Jersey 15";color:var(--xp);text-shadow:0 2px 0 #000;animation:up 1s ease-out forwards;z-index:9}
+.boss .n{font:700 22px var(--font-display);color:var(--boss);text-align:center}.boss.dead .n{color:var(--xp)}
+.boss p{margin:0;font-size:14px;color:var(--mute)}.boss .art{width:64px;height:64px;display:block;margin:0 auto;image-rendering:pixelated}.boss.lock .art{filter:brightness(0);opacity:.45}
+.log{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}.log b{font-family:var(--font-display);color:var(--acc);white-space:nowrap}.log span{font-size:15px}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ach{background:var(--panel);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2);border-radius:var(--r);padding:12px;text-align:center}
+.ach.got{border-color:var(--acc)}.ach b{display:block;margin-top:6px}.ach p{margin:4px 0 8px;font-size:13px;color:var(--mute)}
+.ach img.bi{width:64px;height:64px;image-rendering:pixelated}
+.fx{position:fixed;pointer-events:none;font:700 22px var(--font-display);color:var(--xp);text-shadow:0 2px 0 #000;animation:up 1s ease-out forwards;z-index:9}
 @keyframes up{to{transform:translateY(-60px);opacity:0}}
 .lvup{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:rgba(15,10,29,.82);z-index:10;animation:fade 2.2s ease forwards;pointer-events:none}
-.lvup .num{font-size:clamp(48px,12vw,96px);color:var(--gold);line-height:1;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
-.lvup p{margin:8px 0 0;font-size:18px}
+.lvup .num{font-size:clamp(48px,12vw,96px);color:var(--acc);line-height:1;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.3)}}@keyframes fade{0%,75%{opacity:1}100%{opacity:0}}
-.today{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:16px;align-items:center}
-.seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;border-radius:6px;border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;background:var(--pn2);color:var(--mut);font:700 16px "Jersey 15";cursor:pointer;padding:0 12px}.seg button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2b2100}
-.coach{font-size:14px;color:var(--mut);margin:8px 0 0}
-.pend{color:var(--gold);font-size:13px;margin-left:6px}
-@media(max-width:760px){.today{grid-template-columns:minmax(0,1fr)}}
-.brand{display:flex;align-items:center;gap:10px;margin:0 0 12px}.brand>img{display:block;width:312px;height:104px;image-rendering:pixelated}
-.foe{position:absolute;right:10px;bottom:10px;width:128px;height:128px;image-rendering:pixelated;animation:x-bob 2.4s steps(2) infinite}
-@keyframes x-bob{50%{transform:translateY(-2px)}}
-.boss .art{width:64px;height:64px;display:block;margin:0 auto}.boss.lock .art{filter:brightness(0);opacity:.45}
-@media(max-width:760px){.brand>img{width:156px;height:52px}.foe{width:128px;height:128px}}
-.sample{font-size:13px;color:var(--mut);margin:18px 0 0}
-@media(max-width:760px){.sheet{grid-template-columns:minmax(0,1fr)}.stage{min-height:320px}}
-/* Battle stage: the hero (1x) squares off against the boss (3x, 2x on phones), whole-number scale only. The boss's HP is the followers left to its milestone. */
-.sheet{grid-template-columns:minmax(0,1fr)!important}
-.stage{min-height:460px}
-.hero{left:24%;bottom:7%}.hero img{height:256px!important}
-.foe{right:6%;bottom:5%;width:384px;height:384px}
-.plate{position:absolute;top:12px;background:rgba(20,14,40,.82);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:6px;padding:6px 10px;min-width:180px;color:#fff}
-.plate b{font-family:var(--disp,inherit);font-size:18px;letter-spacing:.5px}.plate small{color:var(--mut);margin-left:6px}
-.plate .tr{margin-top:5px;height:10px}
-#bossPlate{right:12px;top:12px}#heroPlate{left:14px;top:52px}
-.streak{top:auto!important;bottom:10px;left:14px;right:auto!important;text-align:left!important;z-index:2}.foe{z-index:0}.hero{z-index:1}
-@media(max-width:760px){.stage{min-height:380px}.hero{left:30%}.foe{width:256px;height:256px;right:-56px}.plate{min-width:140px}.plate b{font-size:15px}}
-/* Icons: 16px pixel masters from art/icons, shown at 2x or 3x only. Locked badges are dark silhouettes. */
-.ic{width:32px;height:32px;image-rendering:pixelated;vertical-align:middle;flex:none}.ic.s{width:16px;height:16px}.ic.l{width:48px;height:48px}
-nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.gear{gap:10px}.gear .bd{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);width:64px;text-align:center;line-height:1.1}
-.gear .bd.got{color:var(--gold)}.bd:not(.got) img,.ach:not(.got) img{filter:brightness(0);opacity:.45}
-.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.ach{background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:6px;padding:12px;text-align:center}
-.ach.got{border-color:var(--gold)}.ach b{display:block;margin-top:6px}.ach p{margin:4px 0 8px;font-size:13px;color:var(--mut)}
-.ach img.bi{width:64px;height:64px;image-rendering:pixelated}
-.ico-row{display:inline-flex;align-items:center;gap:6px}
-@media(max-width:760px){nav button .lbl{display:none}nav button{padding:0 10px}}
-/* Hero faces the boss (screen-right). Settings sit behind the gear, top right. */
-.hero img{transform:scaleX(-1)}
-.brand{display:flex;align-items:center;justify-content:space-between}
-.gearbtn{width:52px;height:52px;border-radius:6px;border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;background:var(--pn);display:grid;place-items:center;cursor:pointer}
-.sheetbg{position:fixed;inset:0;background:rgba(10,6,20,.7);display:grid;place-items:center;z-index:20;padding:16px}
-.setbox{width:min(420px,100%);background:var(--bg);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:16px}
-.setbox h2{display:flex;align-items:center;gap:8px;margin:0 0 12px}.setbox .seg{display:flex;gap:6px}.setbox .seg button{flex:1}
-.setbox p{color:var(--mut);font-size:14px;margin:10px 0 14px}
-/* Finished quests: compact, never faded. Posted shows a stamp, the reply and the pending XP; skipped is one line. */
-.q.fin{align-self:start;gap:8px}.q.fin.posted{border-left:4px solid var(--xp)}.q.fin.skipped{padding:10px 14px;color:var(--mut)}
-.q.fin .stamp{margin-left:auto;font:700 14px "Jersey 15";color:#0f2a1d;background:var(--xp);border-radius:2px;padding:2px 8px;transform:rotate(-4deg);box-shadow:0 2px 0 #0f0a1d}
-.q.fin .said{margin:0;color:var(--mut);font-size:14px;border-left:2px solid var(--line);padding-left:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.fin-acts{display:flex;gap:16px;justify-content:flex-end;font-size:14px}.fin-acts a{color:var(--mut)}
-.link{background:none;border:0;padding:4px 0;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:32px}
-/* Stage art: one stage per boss, 3 layers of 320x160, tiled sideways, 3x on desktop and 2x on phones. Ground line y=136 (24 native px from the bottom). */
-.stage{--px:3;height:calc(160px*var(--px));min-height:0!important}
-.layer{position:absolute;inset:0;background-repeat:repeat-x;background-position:center bottom;background-size:calc(320px*var(--px)) calc(160px*var(--px));image-rendering:pixelated}
-.stage.art .bgs{display:none}.stage.art{background:#000}
-.stage .hero{bottom:calc(24px*var(--px) - 8px)}.stage .foe{bottom:calc(18px*var(--px))}
-@media(max-width:760px){.stage{--px:2}.stage .tag,#heroPlate{display:none}.stage .streak{top:10px!important;bottom:auto}}  /* phones: the hero fills the left; name and class show in the sheet below */
-/* Feet on the ground line: each sprite's empty rows below its feet (measured) are pushed under the line. Hero strips carry their own shadow; the boss gets a pixel shadow on the line. */
-.stage .hero{bottom:calc(24px*var(--px) - 12px)}
-.stage .foe{bottom:calc((24 - var(--pad,8) + var(--hover,0)) * var(--px) * 1px)}
-.shadow-box{position:absolute;bottom:calc(21.5px*var(--px));height:calc(5px*var(--px));z-index:0;pointer-events:none}
-.shadow-box i{position:absolute;top:0;bottom:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 4' shape-rendering='crispEdges' preserveAspectRatio='none'%3E%3Cpath fill='%23140c2a' fill-opacity='.5' d='M4 0h8v1H4zM1 1h14v2H1zM4 3h8v1H4z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
-.foe-pos{right:6%;width:384px}
-@media(max-width:760px){.foe-pos{right:-56px;width:256px}}
-/* Animations: artist strips of 4 frames (heroes 192x256 at 1x, bosses 128x128 at the stage scale), played with steps, never smoothed. */
-/* Idle holds frame 1 and breathes by whole native pixels: the generated idle strips change the face between frames. */
-.anim-hero{width:192px;height:256px;background:no-repeat 0 0/768px 256px;image-rendering:pixelated;animation:breathe-h 1.6s steps(1,end) infinite}
-.anim-boss{--fw:calc(128px*var(--px));height:var(--fw)!important;background:no-repeat 0 0/calc(4*var(--fw)) var(--fw);image-rendering:pixelated;animation:breathe-b 2s steps(1,end) infinite!important}
-@keyframes breathe-h{50%{translate:0 -2px}}@keyframes breathe-b{50%{translate:0 calc(-1px*var(--px))}}
-/* One-shot strips: a keyframe name of their own, so each play starts from frame 1. */
-.anim-hero.once{animation:f4h1 .5s steps(4,jump-none) 1 forwards}.anim-boss.once{animation:f4b1 .6s steps(4,jump-none) 1 forwards!important}
-.anim-hero.hold{animation:f4h1 .9s steps(4,jump-none) 1 forwards}.anim-boss.hold{animation:f4b1 1.2s steps(4,jump-none) 1 forwards!important}
-@keyframes f4h1{to{background-position-x:-576px}}@keyframes f4b1{to{background-position-x:calc(-3*var(--fw))}}
-.hero img{transform:none}
-[hidden]{display:none!important}
-/* Skills, combo and round chest: kit 1.4 parts, copied from kit/kit.css with the kit tokens they read. */
-:root{--track:#160f29;--track-edge:#0f0a1d;--line2:#574a8a;--acc:#ffd23f;--acc-ink:#2b2100;--panel:#2a2047;--mute:#c0b4e0;--warn:#f0b35a;--bad:#ff7a7a;--r-sm:2px;--r:6px;--r-lg:8px;--tap:44px;--font:Rubik,system-ui,sans-serif;--font-display:"Jersey 15",Rubik,sans-serif}
-.x-ic{width:32px;height:32px;image-rendering:pixelated;vertical-align:middle}
-.x-track{height:12px;border-radius:var(--r-sm);background:var(--track);border:1px solid var(--track-edge);overflow:hidden;display:flex}
-.x-track i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--c) 0 5px,color-mix(in srgb,var(--c) 70%,var(--track)) 5px 6px)}.x-track i.gold{--c:var(--acc)}
-.x-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.x-move { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 6px; min-height: var(--tap, 44px); border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); box-shadow: inset 0 1px 0 var(--line2); font: 400 16px var(--font-display); color: var(--ink); }
-.x-move.on { border-color: var(--xp); box-shadow: inset 0 0 0 1px var(--xp); }
-.x-move.cls { border-color: var(--acc); }
-.x-move .x-bonus { position: absolute; top: -9px; right: -4px; padding: 0 4px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 14px var(--font-display); line-height: 16px; }
-.x-combo { display: inline-flex; align-items: center; gap: 4px; font: 400 24px var(--font-display); color: var(--warn); line-height: 1; }
-.x-combo small { font-size: 14px; color: var(--mute); }
-.x-roundchest { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 16px; background: var(--panel); border: 1px solid var(--acc); border-radius: var(--r-lg); box-shadow: inset 0 1px 0 var(--line2); }
-.x-roundchest .x-ic { width: 64px; height: 64px; }
-.x-roundchest .x-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
-.x-roundchest .x-stats span { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--mute); }
-.x-roundchest .x-stats b { font: 400 22px var(--font-display); color: var(--ink); }
-/* Skill slots and skill tree (kit 1.4) */
-.x-move.lock { color: var(--mute); border-style: dashed; background: transparent; box-shadow: none; }
-.x-move.lock img { filter: brightness(0); opacity: .45; }
-.x-move .x-lockreq { font: 400 12px var(--font); color: var(--mute); }
-.x-move .x-pip { position: absolute; top: 4px; left: 4px; width: 6px; height: 6px; background: var(--acc); box-shadow: 0 0 0 1px var(--acc-ink); }
-.x-moves.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.x-tree { display: grid; gap: 8px; }
-.x-skill { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); }
-.x-skill b { font: 400 18px var(--font-display); }
-.x-skill p { font-size: 12px; color: var(--mute); margin: 0; }
-.x-skill .tag { font: 400 14px var(--font-display); color: var(--acc); }
-.x-skill.lock { border-style: dashed; background: transparent; color: var(--mute); }
-.x-skill.lock img { filter: brightness(0); opacity: .45; }
-.x-skill.ult { border-color: var(--acc); }
-.x-skill .x-track { height: 6px; margin-top: 4px; }
-/* One encounter at a time (kit 1.5): centred skill names, round pips, a single lighter card that slides in */
-.x-move { justify-content: center; text-align: center; line-height: 1.1; }
-.x-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-.x-pips i { width: 10px; height: 10px; border-radius: var(--r-sm); background: var(--track); border: 1px solid var(--track-edge); }
-.x-pips i.done { background: var(--xp); } .x-pips i.skip { background: var(--line); } .x-pips i.now { background: var(--acc); }
-.x-enc { width: 100%; max-width: 560px; margin-inline: auto; animation: x-enc-in .25s ease-out; }
-@keyframes x-enc-in { from { transform: translateX(24px); opacity: 0; } }
-.x-move{cursor:pointer}.x-move.lock{cursor:default}
-/* Encounter navigation (kit 1.5): arrows beside the card on wide screens, swipe on phones. Skipped pips are red; the shown encounter gets a ring. */
-.x-pips i.skip { background: var(--bad); } .x-pips i.at { outline: 2px solid var(--ink); outline-offset: 1px; }
-.x-pips i { width: 12px; height: 12px; }
-.x-encnav { display: grid; grid-template-columns: var(--tap, 44px) minmax(0, 560px) var(--tap, 44px); justify-content: center; gap: 8px; align-items: center; }
-.x-arrow { width: var(--tap, 44px); height: var(--tap, 44px); display: grid; place-items: center; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--panel); box-shadow: inset 0 1px 0 var(--line2); color: var(--ink); font: 400 28px var(--font-display); line-height: 1; cursor: pointer; }
-.x-arrow:disabled { opacity: .35; cursor: default; }
-.x-encnav > :nth-child(2) { touch-action: pan-y; }
-.x-enc.back { animation-name: x-enc-back; } @keyframes x-enc-back { from { transform: translateX(-24px); opacity: 0; } }
-@media (max-width: 600px) { .x-encnav { grid-template-columns: minmax(0, 1fr); } .x-encnav .x-arrow { display: none; } }
-.enc{max-width:560px;margin-inline:auto;width:100%}.x-pips{margin:0 0 12px}.x-pips i{cursor:pointer}
-.enc .post{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.enc .post.open{display:block}
-.x-skill .tag{position:static;display:block}
-.x-roundchest{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
-.rhd .x-combo{margin-left:8px;font-size:24px;color:var(--warn)}
+.x-enc-in{animation:x-enc-in .25s ease-out}.x-enc-in.back{animation-name:x-enc-back}
+@keyframes x-enc-in{from{transform:translateX(24px);opacity:0}}@keyframes x-enc-back{from{transform:translateX(-24px);opacity:0}}
+.sample{font-size:13px;color:var(--mute);margin:0}
+.wide-only{display:none}
+
+/* Desktop: Wide hand (D-12). The same screen made wide; bigger cards with keys 1-4, the command bar docked under the cards. */
+@media (min-width:900px){
+ .wide-only{display:inline}.phone-only{display:none}
+ .x-field{--hx:calc(50% - 400px);--fx:calc(50% - 420px);min-height:640px}
+ .top{top:14px}
+ .says{top:72px;left:50%;right:auto;width:min(860px,calc(100% - 24px));transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px 24px}
+ .x-say.foe{grid-column:2;margin:0}.x-say.me{grid-column:1;grid-row:2;margin:0 0 0 120px}
+ .says>.x-roundchest{grid-column:1/-1}
+ .x-hand{bottom:86px;gap:12px}
+ .x-skillcard{width:112px;height:132px;font-size:18px}.x-skillcard small{font-size:13px}.x-skillcard.boon{width:128px}
+ .x-tabbar{left:50%;right:auto;width:420px;transform:translateX(-50%)}
+ .over{left:50%;right:auto;width:min(760px,calc(100% - 24px));transform:translateX(-50%);top:16px;bottom:96px;border:1px solid var(--track-edge);border-radius:var(--r-lg);box-shadow:inset 0 1px 0 var(--line2),0 6px 0 rgba(0,0,0,.35);padding:20px}
+}
+/* Tall screens: the stage at 4x so it fills the sky up to the plates, never a flat band above it. */
+@media (min-height:800px){.x-field{--ground:calc(var(--floor) + 96px)}.x-field .layer{height:640px;background-size:1280px 640px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* Patrons and the quest board (kit 1.6): post quests are visits from original patrons, one per post window. */
-.x-patron { --s: 1; width: calc(128px * var(--s)); height: calc(160px * var(--s)); background: no-repeat 0 0 / calc(512px * var(--s)) calc(160px * var(--s)); image-rendering: pixelated; animation: x-patron-idle 1.2s steps(4) infinite; }
-@keyframes x-patron-idle { to { background-position-x: calc(-512px * var(--s)); } }
-.x-stage .x-patron { --s: 2; position: absolute; bottom: 2%; right: 6%; z-index: 2; }  /* 2x on the stage: the patron stands as tall as the hero, where the boss stood */
-.x-stage.battle.visit { min-height: 340px; }
-.x-stage.visit .x-foe { display: none; }  /* the boss steps aside while a patron visits */
-@container (max-width: 600px) { .x-stage.visit .x-patron { right: -40px; } }
-.x-portrait { width: 128px; height: 128px; flex: none; image-rendering: pixelated; background: var(--track); border: 1px solid var(--track-edge); border-radius: var(--r); }
-.x-visit .who { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; align-items: center; }
-.x-visit .who b { font: 400 22px var(--font-display); display: block; }
-.x-timer { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-sm); background: var(--accb); color: var(--acc); font: 400 16px var(--font-display); }
-.x-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
-.x-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border: 1px solid var(--track-edge); border-radius: var(--r); background: var(--track); font-size: 12px; color: var(--mute); text-align: center; line-height: 1.2; }
-.x-slot .face { width: 64px; height: 64px; background: no-repeat -32px -6px; image-rendering: pixelated; border-radius: var(--r-sm); }  /* the whole face from the 128 portrait at 1x */
-.x-slot .mystery { width: 64px; height: 64px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: var(--r); font: 400 28px var(--font-display); color: var(--faint); }
-.x-slot.done { border-color: var(--xp); } .x-slot.now { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); color: var(--acc); }
-.x-slot.missed .face { filter: brightness(0); opacity: .45; } .x-slot.missed { color: var(--bad); }
-.x-draft { padding: 10px 12px; background: var(--track); border-radius: var(--r); border-left: 4px solid var(--acc); }
-.x-acts { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 8px; }
-/* Quest board on the desk (flow 3): the patron stands where the boss stood, at 2x like the hero. */
-.stage .x-patron{--s:2;position:absolute;right:6%;bottom:calc(24px*var(--px) - 12px);z-index:2}
-.stage.visit #foe,.stage.visit #foeShadow,.stage.visit #bossPlate{display:none}
-@media(max-width:760px){.stage .x-patron{right:-40px}}
-.boardhd{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);margin:10px 0 6px}
-.x-visit .offer{margin:6px 0 0;font-size:14px}.x-visit .boons{margin-top:2px}.x-move small{font-size:11px;color:var(--mut)}
-.x-draft .ex{display:block;font-size:12px;color:var(--mut);margin-top:6px}
 </style></head><body>
-<div class="wrap">
-  <header class="brand"><img src="../art/logo/xpedition_wordmark.png" alt="XPedition"><button class="gearbtn" data-set="1" aria-label="Settings" title="Settings"><img class="ic" src="../art/icons/settings.png" alt=""></button></header>
-  <div class="sheetbg" id="settings" hidden></div>
-  <div class="sheet">
-    <div class="stage" id="stageBox">
-      <svg class="bgs" id="bgs" aria-hidden="true"></svg>
-      <div class="layer" id="lfar"></div><div class="layer" id="lmid"></div><div class="layer" id="lground"></div>
-      <div class="tag"><span class="pill cl" id="clsPill"></span><span class="pill" id="tierPill"></span></div>
-      <div class="streak"><span class="num" id="streak"></span><small>day streak</small></div>
-      <div class="hero" id="hero" role="img" aria-label="Your character"></div>
-      <div class="shadow-box foe-pos" id="foeShadow" aria-hidden="true"><i></i></div>
-      <div class="foe foe-pos anim-boss" id="foe" role="img" aria-label=""></div>
-      <div class="x-patron" id="patron" role="img" aria-label="" hidden></div>
-      <div class="plate" id="heroPlate"><b id="heroName"></b><small id="heroLv"></small></div>
-      <div class="plate" id="bossPlate"><b id="bossPlateName"></b><small id="bossHpTxt"></small><div class="tr"><i id="bossHp" style="--c:var(--boss)"></i></div></div>
-    </div>
-    <div class="side">
-      <div class="box">
-        <div class="lvrow"><div><h1 id="handle"></h1><p class="sub" id="title"></p></div><div class="lv num"><small>Lv</small><span id="lv"></span></div></div>
-        <div class="bar"><div class="bh"><span class="ico-row"><img class="ic s" src="../art/icons/xp.png" alt="">XP to level <span id="nlv"></span></span><b id="xpTxt"></b></div><div class="tr"><i id="xpBar" style="--c:var(--xp)"></i></div></div>
-        <div class="bar"><div class="bh"><span class="ico-row"><img class="ic s" src="../art/icons/bosses.png" alt=""><span id="bossName"></span></span><b id="bossTxt"></b></div><div class="tr"><i id="bossBar" style="--c:var(--boss)"></i></div></div>
-        <div class="gear" id="gear"></div>
-      </div>
-      <div class="box" id="statsBox">
-        <button class="x-info" id="statsInfo" aria-label="About stats" aria-expanded="false"><img src="../art/icons/info.png" alt=""></button>
-        <div class="stats" id="stats"></div>
-        <p class="note" id="statsNote"></p>
-      </div>
-    </div>
-  </div>
-  <div class="box today" id="today"></div>
-  <nav role="tablist" id="tabs"></nav>
-  <section id="panel"></section>
-  <p class="sample" id="sampleNote">Sample data: the skill writes your real rounds into this page.</p>
-</div>
+<main class="x-field" id="field" aria-label="Battle">
+  <div class="layer" id="lfar"></div><div class="layer" id="lmid"></div><div class="layer" id="lground"></div>
+  <div class="x-plate me" id="heroPlate"><b id="heroName"></b><small id="heroLv"></small></div>
+  <div class="x-plate foe" id="bossPlate"><b id="bossPlateName"></b><small id="bossHpTxt"></small><div class="x-track"><i id="bossHp" style="--c:var(--boss)"></i></div></div>
+  <div class="top" id="top"></div>
+  <div class="hero" id="hero" role="img" aria-label="Your character"></div>
+  <div class="shadow-box" id="foeShadow" aria-hidden="true"><i></i></div>
+  <div class="sp-foe anim-boss" id="foe" role="img" aria-label=""></div>
+  <div class="x-patron" id="patron" role="img" aria-label="" hidden></div>
+  <div class="says" id="say" aria-live="polite"></div>
+  <div class="x-hand" id="hand"></div>
+  <section class="over" id="over" hidden></section>
+  <nav class="x-tabbar" id="bar" aria-label="Menu"></nav>
+</main>
 <script>
 {
-const K='#1a1226';
 const CLASSES=[
  {id:'builder',name:'Builder',col:'#ffb23f',starter:true,style:'Shows the thing you made. "I built this for that exact pain."',move:'Name what you built and get the author to reply'},
  {id:'scout',name:'Archer',col:'#3fcf8e',starter:true,style:'Asks the sharp question everyone else skipped.',move:'A question back that starts a 3+ reply thread'},
@@ -298,7 +206,7 @@ const CLASSES=[
  {id:'jester',name:'Jester',col:'#ff5a6e',unlock:'One reply with 20+ likes',have:12,need:20,style:'Funny, relatable, a bit self-roasting.',move:'Out-like the post\'s median reply'},
  {id:'duelist',name:'Knight',col:'#4cc3ff',unlock:'5 replies that drew a counter-reply',have:2,need:5,style:'Picks a side on polls and debates, no hedging.',move:'Take a side and get a counter-reply'}];
 const BOSSES=[[10,'The First Ten','Guild invites'],[25,'Echo Wisp','Daily quests x2'],[50,'Half Hundred','Goal coach'],[100,'Hundred Club Golem','Original-post quests'],[250,'The Mute Wall','Rival matches'],[500,'The Creator Gate','Real X unlock: Creator Subscriptions'],[1000,'The Thousand','Mentor badge'],[2500,'Signal Tower','Prestige gear'],[5000,'The Algorithm','Legend title'],[10000,'Blue Dragon','Prestige: the ladder restarts at x2']];
-/* Measured from the art: empty rows under the feet, and the feet's span (x from, x to) in the 128px frame. Echo Wisp floats. */
+/* Measured from the art: empty rows under the feet, and the feet's span (x from, x to) in the 128px frame. */
 const BOSS_FOOT={10:[5,13,114],25:[11,54,101],50:[5,30,102],100:[5,35,101],250:[5,28,94],500:[5,36,84]};
 const BOSS_ART={10:'10_the_first_ten',25:'25_echo_wisp',50:'50_half_hundred',100:'100_hundred_club_golem',250:'250_the_mute_wall',500:'500_the_creator_gate'};
 const bossImg=n=>BOSS_ART[n]?`../art/bosses/${BOSS_ART[n]}.png`:'';
@@ -307,148 +215,133 @@ const icon=(n,c='')=>`<img class="ic ${c}" src="../art/icons/${n}.png" alt="">`;
 const DIFF={easy:{n:'Easy',r:15,p:1,size:5},medium:{n:'Medium',r:50,p:2,size:10},hard:{n:'Hard',r:100,p:3,size:20}};
 const START={handle:'@yourhandle',diff:'medium',today:{replies:23,posts:1,round:5},pending:0,goal:{n:50,days:12,pull:1.5},cls:'builder',xp:1640,followers:14,startFollowers:1,streak:2,claimed:[],done:{},
  quests:[
-  
-  {id:'q1',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,replies:4,xp:10,conf:86,post:'Shipping my side project on weekends. What do you cut first when time is short?',draft:'Same boat, two kids and a day job. I cut features, never the daily ship. Smallest thing that works, then I sleep.',why:'Builder asking a question, replies to commenters',moves:[{skill:'workshop-tale',draft:'I cut features, never the daily ship. Smallest thing that works goes out tonight.',confidence:86,bonus:5},{skill:'blueprint',draft:'1. Cut anything a user cannot see 2. Ship the smallest working slice 3. Polish next week.',confidence:80,bonus:5},{skill:'answer',draft:'Settings pages. Nobody opens them in week one.',confidence:78,bonus:0}]},
-  {id:'q2',a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,replies:7,xp:10,conf:81,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. It feels like a dev team, Cursor feels like a faster me. Solo, I want the team.',why:'Poll-style, take a side',moves:[{skill:'answer',draft:'Claude Code. Cursor feels like a faster me, Claude feels like a team.',confidence:81,bonus:0},{skill:'workshop-tale',draft:'I run Opus to plan and Sol to build. Solo, I want the team, not a faster me.',confidence:79,bonus:5},{skill:'add',draft:'The real pick is where your specs live. Agents follow a short spec, not a big editor.',confidence:76,bonus:0}]},
-  {id:'q3',a:'Lena Ships',h:'lenaships',f:'1.8k',age:18,replies:2,xp:10,conf:78,post:'My agent keeps ignoring my 400-line spec. Anyone else?',draft:'Yes! I moved my specs to .html so I actually read what the agent will do. Shorter contract, clear goal, way fewer misses.',why:'Pain point you solved yourself',moves:[{skill:'blueprint',draft:'1. Cut the spec to one page 2. One goal per run 3. Make it read the spec back first.',confidence:84,bonus:5},{skill:'workshop-tale',draft:'I moved my specs to .html so I read what the agent will build. Way fewer misses.',confidence:82,bonus:5},{skill:'answer',draft:'Yes. 400 lines is a novel to it. One page and one goal per run fixed mine.',confidence:78,bonus:0}]}],
+  {id:'q1',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,xp:10,post:'Shipping my side project on weekends. What do you cut first when time is short? I keep cutting the wrong things: tests, then onboarding, then the landing page, and every launch slips another week anyway.',draft:'Same boat. I cut features, never the daily ship.',moves:[{skill:'workshop-tale',draft:'I cut features, never the daily ship. Smallest thing that works goes out tonight.',bonus:5},{skill:'blueprint',draft:'1. Cut anything a user cannot see 2. Ship the smallest working slice 3. Polish next week.',bonus:5},{skill:'answer',draft:'Settings pages. Nobody opens them in week one.',bonus:0}]},
+  {id:'q2',a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,xp:10,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. Solo, I want the team.',moves:[{skill:'answer',draft:'Claude Code. Cursor feels like a faster me, Claude feels like a team.',bonus:0},{skill:'workshop-tale',draft:'I run Opus to plan and Sol to build. Solo, I want the team, not a faster me.',bonus:5},{skill:'add',draft:'The real pick is where your specs live. Agents follow a short spec, not a big editor.',bonus:0}]},
+  {id:'q3',a:'Lena Ships',h:'lenaships',f:'1.8k',age:18,xp:10,post:'My agent keeps ignoring my 400-line spec. Anyone else?',draft:'Yes. One page and one goal per run fixed mine.',moves:[{skill:'blueprint',draft:'1. Cut the spec to one page 2. One goal per run 3. Make it read the spec back first.',bonus:5},{skill:'workshop-tale',draft:'I moved my specs to .html so I read what the agent will build. Way fewer misses.',bonus:5},{skill:'answer',draft:'Yes. 400 lines is a novel to it. One page and one goal per run fixed mine.',bonus:0}]}],
  loot:[
   {id:'l1',h:'mayabuilds',how:'You replied to her post about shipping after bedtime',conf:'direct'},
   {id:'l2',h:'tomcodes',how:'Replied in the same thread as you on the Cursor poll',conf:'likely'},
   {id:'l3',h:'quietbuilder',how:'Found you another way',conf:'other'}],
- guild:{name:'Night Shift Builders',raid:{label:'Weekly raid: 40 author replies as a guild',have:27,need:40},
-  members:[['@yourhandle','builder',6,'+13'],['@ana_ships','scout',8,'+21'],['@kodaidev','sage',11,'+9'],['@remy_makes','builder',4,'+6'],['@dadstack','jester',7,'+15']],
-  rival:{h:'@pixelpete',cls:'duelist',me:13,them:9}},
  log:[['Day 2','Questions back get the author to reply about 1 in 2 times.'],['Day 2','Fresh posts under 25 minutes old pull 3x the views.'],['Day 1','Generic praise gets under 30 views. Take a side.']],
  stats:{REACH:31,CHARM:48,SPEED:62,PULL:37,VOICE:22,GRIT:15}};
-document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(i){const b=$('statsBox');i.setAttribute('aria-expanded',b.classList.toggle('info'));return}const t=e.target.closest('button.st');if(t){const o=!t.classList.contains('open');document.querySelectorAll('button.st.open').forEach(x=>{x.classList.remove('open');x.setAttribute('aria-expanded','false')});if(o){t.classList.add('open');t.setAttribute('aria-expanded','true')}}});
 const SD={SPEED:'Share of your replies to posts under 20 minutes old',GRIT:'Streak days x 10',PULL:'Followers per 10 replies x 20',REACH:'Median views per reply, once replies are checked on X',CHARM:'Share of authors who replied back, once replies are checked on X',VOICE:'Drafts you posted with light edits, once replies are checked on X'};
-/* Skills (story play-a-round v4): engine/ arrives with the module script below; until then cards show one draft. */
+/* engine/ arrives with the module script below; until then the hand holds one card. */
 let E=null;window.xpEngine=e=>{E=e;if(S)render()};
 const ENG={builder:'builder',scout:'archer',sage:'wizard',jester:'jester',duelist:'knight'};
 const me=()=>({cls:ENG[S.cls]||S.cls,lv:lvOf(S.xp),st:S.stats||{}});
 const req=l=>l.level?`Lv ${l.level}`:`${l.stat} ${l.have??'–'}/${l.need}`;
 const moveXp=(m,r)=>10+(m&&!(E?.skill(m.skill)?.ult&&r?.ultUsed)?m.bonus||0:0);
-let S;let tab='quests';
+let S,tab='quests';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lvOf=xp=>Math.max(1,Math.floor(Math.sqrt(xp/50)));
 const xpFor=n=>50*n*n;
 const cls=id=>CLASSES.find(c=>c.id===(id||S.cls))||CLASSES[0];
-/* Art: hand-placed pixel sprites on a 32x40 grid, drawn as SVG rects and scaled by whole numbers only */
-const PAL={K:'#1b1424',S:'#f4c9a4',s:'#d99a7a',E:'#1b1424',w:'#ffffff',M:'#a8504a',R:'#f08b80',B:'#3b4a7a',b:'#2b3560',T:'#5a3a22',t:'#3a2412',G:'#ffd23f',Y:'#ffd23f',y:'#d49a00',l:'#fff2a0',m:'#d7dee8',n:'#8494ad',o:'#7af0ff',x:'#e2454f',q:'#4cc3ff',z:'rgba(0,0,0,.28)'};
-const CP={builder:{A:'#f08a24',a:'#b85d12',L:'#ffb866',H:'#5a3a2a',h:'#3e2618'},scout:{A:'#3fae6e',a:'#257a4a',L:'#7ad9a0',H:'#7a4a2a',h:'#55301a'},sage:{A:'#7b5cff',a:'#5238c4',L:'#a995ff',H:'#e6e1f0',h:'#b9b2cc'},jester:{A:'#e2454f',a:'#a82a35',L:'#ff8a92',H:'#f2b04a',h:'#c4802a'},duelist:{A:'#3a7bd5',a:'#25569e',L:'#7fb0f0',H:'#2a2a3a',h:'#1a1a26'}};
-const BASE={4:'...........KKKKKKKKKK',5:'.........KKHHHHHHHHHHKK',6:'........KHHHHHHHHHHHHHHK',7:'.......KHHHHHHHHHHHHHHHhK',8:'.......KHHHHHHHHHHHHHHhhK',9:'.......KHHSSSSSSSSSSSHhhK',10:'.......KHSSSSSSSSSSSSShhK',11:'.......KSSSEwSSSSEwSSSshK',12:'.......KSSSEESSSSEESSSshK',13:'.......KSSRSSSSSSSSSRsshK',14:'.......KSSSSSSSMMSSSSsshK',15:'........KSSSSSSSSSSSSssK',16:'.........KKSSSSSSSSSsKK',17:'...........KKSSSSsKK',18:'.........KKAAAAAAAAAAKK',19:'........KAALAAAAAAAAaaK',20:'.......KAKALAAAAAAAaaKaK',21:'.......KAKALAAAAAAAaaKaK',22:'.......KAKALAAAAAAAaaKaK',23:'.......KAKGGGGGGGGGGGKaK',24:'.......KAKaAAAAAAAAaaKaK',25:'.......KSKaAAAAAAAAaaKsK',26:'.......KSSKAAAAAAAAaKssK',27:'........KK.KAAAAAAaK.KK',28:'...........KBBBBBBbbK',29:'...........KBBBBKBbbK',30:'...........KBBBKKBbbK',31:'...........KBBBK.KBbK',32:'...........KBBBK.KBbK',33:'...........KTTTK.KTtK',34:'..........KTTTTK.KTTtK',35:'..........KKKKKK.KKKKK',36:'.........zzzzzzzzzzzzzz'};
-const FIST={22:'........................KSSTSK',23:'........................KKKTKK',24:'.....................KK_',25:'.....................K__',26:'....................K___'};
-const LAYERS={
- builder:[{2:'...........KKKKKKKKKK',3:'.........KKYYlYYYYYYKK',4:'........KYYYlYYYYYYYyyK',5:'........KYYYlYYYYYYYyyK',6:'.....KKKKKKKKKKKKKKKKKKKKK',7:'.....KyyyyyyyyyyyyyyyyyyyK',8:'......KKKKKKKKKKKKKKKKKKK',24:'.........mn'},
-  {10:'.........................KKKKKKK',11:'.........................KmmmmnK',12:'.........................KnnnnnK',13:'.........................KKKKKKK',14:'..........................KTK',15:'..........................KTK',16:'..........................KTK',17:'..........................KTK',18:'..........................KTK',19:'..........................KTK',20:'..........................KTK',21:'..........................KTK',...FIST,24:'..........................KTK',25:'..........................KKK'}],
- scout:[{3:'..........KKKKKKKKKKKK',4:'.........KAAAAAAAAAAAaK',5:'........KAALAAAAAAAAAaaK',6:'.......KAALAAAAAAAAAAAaaK',7:'.......KALAAAAAAAAAAAAAaK',8:'.......KAAHHHHHHHHHHHHaaK',9:'.......KA..............aK',10:'.......KA..............aK',11:'.......KA..............aK',12:'.......KA..............aK',13:'.......KA..............aK',14:'.......KA..............aK',15:'........KA............aK',17:'.........KxxxxxxxxxxK',19:'..........T',20:'...........TT',21:'.............TT',22:'...............TT'}],
- sage:[{0:'...............KK',1:'..............KAK',2:'.............KAAaK',3:'............KALAAaK',4:'...........KAALAAAaK',5:'..........KAALAAAAAaK',6:'....KKKKKKKKKKKKKKKKKKKKKK',7:'....KaaaaGaaaaaaaaaaGaaaaK',8:'......KKKKKKKKKKKKKKKKKKK',28:'..........KAAAAAAAAAaaK',29:'..........KAAAAAAAAAaaK',30:'.........KALAAAAAAAAAaaK',31:'.........KALAAAAAAAAAaaK',32:'.........KAAAAAAAAAAAaaK',33:'........KAAAAAAAAAAAAAaaK',34:'........KKKKKKKKKKKKKKKKK',35:'..........______________',36:'........zzzzzzzzzzzzzzzzz'},
-  {2:'..........................KKKK',3:'.........................KowooK',4:'.........................KooooK',5:'..........................KKKK',...Object.fromEntries([6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,24,25,26,27,28,29,30,31,32,33].map(r=>[r,'..........................KTK'])),...FIST,34:'..........................KKK'}],
- jester:[{1:'.....KGK..............KGK',2:'......KAK............KqK',3:'.......KAAK........KqqK',4:'........KAAAKKKKKKKqqqK',5:'........KAAAAAAAqqqqqqK',6:'.......KAAAAAAAAqqqqqqqK',7:'.......KGGGGGGGGGGGGGGGGK',19:'................qqqqq',20:'................qqqqq',21:'................qqqqq',22:'................qqqqq',24:'................qqq',25:'................qqq',26:'................qqq'},
-  {13:'..........................KK',14:'.........................KxxK',15:'.........................KxxK',16:'..........................KK',17:'.............................KK',18:'............................KqqK',19:'............................KqqK',20:'.............................KK'}],
- duelist:[{1:'...............KxxK',2:'..............KxxK',3:'.........KKKKKKKKKKKKK',4:'........KmmlmmmmmmmmnnK',5:'.......KmmlmmmmmmmmmmnnnK',6:'.......KmmlmmmmmmmmmmnnnK',7:'.......KmmmmmmmmmmmmmnnnK',8:'.......KnnnnnnnnnnnnnnnnK',9:'.......Km..............nK',10:'.......Km..............nK',18:'......KmmmK..........KmmmK',21:'............G',22:'...........GGG',24:'............G'},
-  {...Object.fromEntries([8,9,10,11,12,13,14,15,16,17,18,19,20].map(r=>[r,'..........................KwK'])),7:'...........................K',21:'........................KGGGGGK',...FIST}]};
-function grid(id,lv,f){const g=[];for(let r=0;r<40;r++)g.push(Array(32).fill('.'));
- const put=(rows)=>{for(const r in rows){[...rows[r]].forEach((ch,c)=>{if(ch!=='.'&&c<32)g[r][c]=ch})}};
- put(BASE);(LAYERS[id]||[]).forEach(put);
- if(lv>=3){g[18]=[...'........KCCCCCCCCCCCCCCK........'];g[19]=[...'.......KCCCCCCCCCCCCCCCCK.......'];g[20][7]='K';g[20][24]='K';for(let c=9;c<=22;c++)g[20][c]=g[20][c]==='K'?'K':g[20][c];}
- if(lv>=6){for(let r=4;r<=36;r++){g[r][2]='K';g[r][3]='T';g[r][4]='K'}for(let r=5;r<=11;r++)for(let c=5;c<=9-(r>8?r-8:0);c++)g[r][c]=(r===5||r===11-(0)||c===9-(r>8?r-8:0))?'K':'A';g[3][3]='G'}
- if(f>=10&&g[21][13]!=='.')g[21][13]='G';
- if(f>=50)[[2,4],[6,28],[14,2],[30,29],[1,22]].forEach(([r,c])=>{if(g[r][c]==='.')g[r][c]='G'});
- return g}
+const curBoss=()=>BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);
+const wide=()=>matchMedia('(min-width:900px)').matches;
 const ART={builder:'../art/px/builder_male.png',scout:'../art/px/archer_female.png',sage:'../art/px/wizard_male.png',jester:'../art/px/jester_female.png',duelist:'../art/px/knight_male.png'};
-function sprite(id,lv,f,N){if(ART[id]){const big=N>=4;return `<img src="${ART[id]}" alt="" style="height:${big?256:40*N}px;width:auto;display:block;margin:0 auto;image-rendering:${big?'pixelated':'auto'}">`}const g=grid(id,lv,f),P=Object.assign({},PAL,CP[id]||CP.builder);P.C=shade(P.A,-.45);let o='';
- g.forEach((row,r)=>{let c=0;while(c<32){const ch=row[c];if(ch==='.'||ch==='_'){c++;continue}let e=c;while(e+1<32&&row[e+1]===ch)e++;o+=`<rect x="${c}" y="${r}" width="${e-c+1}" height="1" fill="${P[ch]||'#f0f'}"/>`;c=e+1}});
- return `<svg viewBox="0 0 32 40" width="${32*N}" height="${40*N}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${o}</svg>`}
-function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=f<0?0:255,a=Math.abs(f);r=Math.round(r+(m-r)*a);g=Math.round(g+(m-g)*a);b=Math.round(b+(m-b)*a);return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
-function heroScale(){const w=$('stageBox').clientWidth||300;return Math.max(3,Math.min(7,Math.floor(w*0.5/32)))}
-function sky(){const s=$('bgs'),W=s.clientWidth||400,H=s.clientHeight||360,u=4;let o='';
- const cloud=(x,y,k,col)=>{const shape=['....XXXX......','..XXXXXXXX.XX..','.XXXXXXXXXXXXXX','XXXXXXXXXXXXXXXX','.XXXXXXXXXXXXXX.'];shape.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='X')o+=`<rect x="${x+c*u*k}" y="${y+r*u*k}" width="${u*k}" height="${u*k}" fill="${col}"/>`}))};
- cloud(W*.05,H*.14,1,'#eaf6fb');cloud(W*.62,H*.08,1,'#ffffff');cloud(W*.35,H*.36,1.5,'#d3ecf6');cloud(-20,H*.5,2,'#c3e3f1');cloud(W*.7,H*.46,2,'#c3e3f1');
- o+=`<rect x="0" y="${Math.round(H*.74)}" width="${W}" height="${H}" fill="#8f86b8"/><rect x="0" y="${Math.round(H*.74)}" width="${W}" height="4" fill="#b3abd6"/>`;
- s.innerHTML=o}
-function sheet(){const c=cls(),lv=lvOf(S.xp),nx=xpFor(lv+1),cur=lv===1?0:xpFor(lv);
- document.documentElement.style.setProperty('--cls',c.col);
- {const k=heroStrip('idle');if($('hero').dataset.k!==k){$('hero').dataset.k=k;$('hero').innerHTML=heroAnim()}}$('clsPill').textContent=c.name;
- const tier=1+GEAR.filter(g=>g[2]==='lv'?lv>=g[0]:S.followers>=g[0]).length;$('tierPill').textContent='Tier '+tier;
- $('streak').innerHTML=`${icon('streak')} ${S.streak}`;$('handle').textContent=S.handle;$('title').innerHTML=`<span class="ico-row">${icon('followers','s')}${S.followers} followers</span>`;
- $('lv').textContent=lv;$('nlv').textContent=lv+1;$('xpTxt').innerHTML=`${S.xp-cur} / ${nx-cur}${S.pending?`<span class="pend">+${S.pending} checking</span>`:''}`;$('xpBar').style.width=Math.max(0,Math.min(100,(S.xp-cur)/(nx-cur)*100))+'%';
- const b=BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);$('bossName').textContent=b[1];$('bossTxt').textContent=`${S.followers} / ${b[0]}`;$('bossBar').style.width=Math.min(100,S.followers/b[0]*100)+'%';{const f=$('foe'),src=bossImg(b[0]);f.hidden=!src;if(src&&!f.dataset.busy){f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;f.className='foe foe-pos anim-boss';f.setAttribute('aria-label',b[1])}const prev=(BOSSES[BOSSES.indexOf(b)-1]?.[0])??0,hp=Math.max(0,b[0]-S.followers);$('bossPlateName').textContent=b[1];stageArt(b[0]);{const ft=BOSS_FOOT[b[0]],f=$('foe'),sh=$('foeShadow');sh.hidden=!ft;if(ft){f.style.setProperty('--pad',ft[0]);f.style.setProperty('--hover',ft[3]||0);const i=sh.firstChild;i.style.left=(ft[1]-4)/1.28+'%';i.style.width=(ft[2]-ft[1]+8)/1.28+'%'}}$('bossHpTxt').innerHTML=`${icon('hp','s')} ${hp}`;$('bossHp').style.width=Math.min(100,hp/(b[0]-prev)*100)+'%';$('heroName').textContent=S.handle;$('heroLv').textContent='Lv '+lv}
- $('gear').innerHTML=GEAR.map(g=>{const got=g[2]==='lv'?lv>=g[0]:S.followers>=g[0];return `<span class="bd ${got?'got':''}" title="${g[1]}: ${g[2]==='lv'?'reach level '+g[0]:g[0]+' followers'}">${icon(g[3],'l')}${got?g[1]:(g[2]==='lv'?'Lv '+g[0]:g[0]+' fol.')}</span>`}).join('');
- $('statsBox').hidden=!S.stats;if(!S.stats)return;$('stats').innerHTML=Object.entries(S.stats).map(([k,v])=>`<button class="st" aria-expanded="false"><span>${k}</span><div class="tr"><i style="width:${v??0}%;--c:${k==='GRIT'?'var(--gold)':'var(--cls)'}"></i></div><b>${v??'–'}</b><span class="tip">${SD[k]}</span></button>`).join('');$('statsNote').textContent=Object.values(S.stats).includes(null)?'SPEED, GRIT and PULL come from your rounds. REACH, CHARM and VOICE start once replies are checked on X.':'Stats come from your last 14 days on X and update every round.'}
 const CH='<svg class="chest" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="4" width="10" height="7" fill="#9a6b3f"/><rect x="1" y="3" width="10" height="3" fill="#b5824f"/><rect x="1" y="6" width="10" height="1" fill="#1a1226"/><rect x="5" y="5" width="2" height="3" fill="#ffd23f"/></svg>';
-function tabs(){const open=S.quests.filter(q=>!S.done[q.id]).length,unc=S.loot.filter(l=>!S.claimed.includes(l.id)).length;
- const T=[['quests','Quests',open],['loot','Loot',unc],['achievements','Badges',0],['classes','Classes',0],['bosses','Bosses',0],...(S.live?[]:[['guild','Guild (v2)',0]]),['log','Learned',0]];
- $('tabs').innerHTML=T.map(([id,n,c])=>`<button role="tab" aria-selected="${tab===id}" aria-label="${n}" title="${n}" data-t="${id}">${id==='guild'?'':icon(id)}<span class="lbl">${n}</span>${c?`<span class="b">${c}</span>`:''}</button>`).join('')}
-const cv=(id,N)=>`<span class="spr">${sprite(id,lvOf(S.xp),S.followers,N)}</span>`;
-function panel(){let h='';const lv=lvOf(S.xp);
- if(tab==='quests'){const D=DIFF[S.diff],Q=S.quests,st=q=>S.done[q.id],open=Q.filter(q=>!st(q)).length,posted=Q.filter(q=>st(q)==='posted'),R=S.today;
-  const cur=Q.find(q=>q.id===S.cur)||Q.find(q=>!st(q));
-  const hd=`<div class="rhd"><b>Round ${R.round} of ${Math.ceil(D.r/D.size)}</b>${S.combo>1?`<span class="x-combo" style="margin-left:8px">${icon('combo')}x${S.combo} <small>combo</small></span>`:''}<span>${cur?`Encounter ${Q.indexOf(cur)+1} of ${Q.length}`:`${Q.length} of ${Q.length} done`}</span></div>`;
-  const named=q=>E?.skill(q.moves?.[S.sel[q.id]??0]?.skill)?.name,used=Object.entries(posted.reduce((a,q)=>{const n=named(q);if(n)a[n]=(a[n]||0)+1;return a},{})).map(([n,c])=>`${c} ${n}`).join(', ');
-  const fin=Q.length&&!open?`<div class="x-roundchest" style="margin:0 0 12px">${icon('loot','l')}<b class="num" style="font-size:26px">Round ${R.round} cleared</b><div class="x-stats"><span><b>+${posted.reduce((a,q)=>a+q.xp,0)}</b>XP checking</span><span><b>x${S.best||0}</b>best combo</span><span><b>$${(S.round?.costUsd??0.002).toFixed(3)}</b>${S.round?.claudeCalls??1} Claude call</span></div><p class="why">${posted.length} posted · ${Q.length-posted.length} skipped${used?' · '+esc(used):''}</p><button class="btn pri" data-round="1" style="width:100%">Next round</button></div>`:'';
-  const nl=E&&E.nextLocked(me().cls,me().lv,me().st);
-  const slots=q=>{const ms=q.moves||[];if(!E||!ms.some(m=>m.skill))return '';const i=S.sel[q.id]??0;
-   return `<div class="x-moves${nl?' four':''}">${ms.map((m,j)=>{const k=E.skill(m.skill);return `<button class="x-move${k?.cls?' cls':''}${j===i?' on':''}" data-move="${q.id}" data-i="${j}" aria-pressed="${j===i}">${k?`<img class="x-ic" src="../art/icons/${k.icon}.png" alt="">${esc(k.name)}`:'Reply'}${m.bonus?`<span class="x-bonus">+${m.bonus}</span>`:''}${k?.ult?'<span class="x-pip" title="Ultimate: once a round"></span>':''}</button>`}).join('')}${nl?`<span class="x-move lock" title="Locked: ${esc(nl.name)}${nl.lock.untracked?`. ${nl.lock.stat} is tracked once replies are checked on X`:''}"><img class="x-ic" src="../art/icons/${nl.icon}.png" alt="">${esc(nl.name)}<span class="x-lockreq">${req(nl.lock)}</span></span>`:''}</div>`};
-  const pick=q=>{const m=q.moves?.[S.sel[q.id]??0];return m?{draft:m.draft,url:m.intentUrl||m.url,xp:moveXp(m,S.round),conf:m.confidence??q.conf}:{draft:q.draft,url:q.url,xp:q.xp,conf:q.conf}};
-  const card=q=>{const d=st(q),ask=S.asked[q.id],P=pick(q),url=P.url||'https://x.com/intent/post?'+(q.post===true?'':'in_reply_to='+encodeURIComponent(q.id)+'&')+'text='+encodeURIComponent(P.draft),edge=q.post===true?' style="border-color:var(--gold)"':'';
-   const top=q.post===true?`<div class="qt"><div class="av" style="background:var(--gold);color:#2b2100">P</div><div><div class="who">Original post</div><div class="meta">Unlocked after round 1</div></div>`:`<div class="qt"><div class="av">${esc(q.a[0])}</div><div><div class="who">${esc(q.a)}</div><div class="meta">${d?(d==='posted'?'Posted':'Skipped'):`${esc(q.f)} · ${q.age} min`}</div></div>`;
-   const rw=d==='posted'?`<div class="rw"><span class="pend">+${q.xp} checking</span></div>`:d?'':`<div class="rw"><b>+${P.xp} XP</b></div>`;
-   if(d==='posted')return `<article class="q fin posted"><div class="qt">${icon(q.post===true?'posts':'replies')}<div><div class="who">${q.post===true?'Posted':`Replied to @${esc(q.h)}`}</div><div class="meta">+${q.xp} XP · ${named(q)?esc(named(q))+' · ':''}checking on X</div></div><span class="stamp">Done</span></div><p class="said">${esc(P.draft)}</p><div class="fin-acts">${q.post===true?'':`<a href="https://x.com/i/status/${esc(q.id)}" target="_blank" rel="noopener">View post</a>`}<button class="link" data-undo="${q.id}">Undo</button></div></article>`;
-   if(d)return `<article class="q fin skipped"><div class="qt"><div class="who">Skipped @${esc(q.h)}</div><button class="link" data-undo="${q.id}" style="margin-left:auto">Undo</button></div></article>`;
-   if(ask)return `<article class="q"${edge}>${top}${rw}</div><p>Did you post it?</p><div class="acts"><button class="btn pri" data-posted="${q.id}">Posted</button><button class="btn" data-skip="${q.id}">Skip</button></div></article>`;
-   return `<article class="q"${edge}>${top}${rw}</div>${q.post===true?'':`<p class="post${S.more===q.id?' open':''}" data-more="${q.id}">${esc(q.text||q.post)}</p>`}${slots(q)}<p class="dr">${esc(P.draft)}</p><div class="acts"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener" data-ask="${q.id}">${q.post===true?'Post':'Reply'} on X</a><button class="btn" data-skip="${q.id}">Skip</button></div></article>`};
-  const fresh=cur&&cur.id!==S.shown;S.shown=cur?.id;
-  const pipsH=`<div class="x-pips" role="list" aria-label="Encounters">${Q.map((q,j)=>`<i role="listitem" class="${st(q)==='posted'?'done':st(q)?'skip':q===cur?'now':''}${q===cur?' at':''}" data-cur="${q.id}" title="${j+1}: ${esc(q.a)}"></i>`).join('')}</div>`;
-  h=Q.length?hd+pipsH+fin+(cur?`<div class="x-encnav"><button class="x-arrow" data-step="-1" aria-label="Previous encounter" ${Q.indexOf(cur)?'':'disabled'}>‹</button><div class="enc${fresh?' x-enc'+(S.dir<0?' back':''):''}" id="encCard">${card(cur)}</div><button class="x-arrow" data-step="1" aria-label="Next encounter" ${Q.indexOf(cur)<Q.length-1?'':'disabled'}>›</button></div>`:''):(S.nextPoolMin==null&&window.xpLive?`<div class="box empty"><b>No round yet</b>Tap Next round to get your first quests.</div>`:`${hd}<div class="box empty"><b>No fresh posts right now</b>Next pool in ${S.nextPoolMin??18} min. Your topics found 0 posts under 60 minutes old.</div>`)}
- if(tab==='loot')h=!S.loot.length?'<div class="box empty"><b>No loot yet</b>New followers show up here after a round checks your replies.</div>':'<div class="list">'+S.loot.map(l=>{const c=S.claimed.includes(l.id),col=l.conf==='direct'?'var(--xp)':l.conf==='likely'?'var(--gold)':'var(--mut)',xp=l.conf==='other'?25:100;
-  return `<div class="loot">${CH}<div><div class="who">@${esc(l.h)} followed you<span class="conf" style="color:${col}">${l.conf}</span></div><p>${esc(l.how)}</p></div>${c?`<span class="meta">+${xp} XP claimed</span>`:`<button class="btn gold" data-claim="${l.id}" data-xp="${xp}">Claim +${xp}</button>`}</div>`}).join('')+'</div>';
- if(tab==='achievements'){const tile=(got,img,name,rule,have,need)=>`<div class="ach ${got?'got':''}">${img}<b>${name}</b><p>${rule}</p>${got?'<span class="meta" style="color:var(--gold)">Earned</span>':`<div class="tr"><i style="width:${Math.min(100,have/need*100)}%;--c:var(--gold)"></i></div><span class="meta">${have} / ${need}</span>`}</div>`;
-  h='<div class="achs">'+GEAR.map(g=>{const have=g[2]==='lv'?lv:S.followers;return tile(have>=g[0],icon(g[3],'l'),g[1],g[2]==='lv'?`Reach level ${g[0]}`:`${g[0]} followers`,have,g[0])}).join('')
-   +[3,7,30].map(n=>tile(S.streak>=n,icon('streak','l'),`${n}-day streak`,`Play ${n} days in a row`,S.streak,n)).join('')
-   +BOSSES.filter(([n])=>BOSS_ART[n]).map(([n,name])=>tile(S.followers>=n,`<img class="bi" src="${bossImg(n)}" alt="" style="${S.followers>=n?'':'filter:brightness(0);opacity:.45'}">`,`${name} slain`,`Reach ${n} followers`,S.followers,n)).join('')+'</div>'}
- if(tab==='classes')h='<div class="grid">'+CLASSES.map(c=>{const lock=!c.starter&&c.have<c.need,on=c.id===S.cls;
-  return `<div class="cls ${on?'on':''} ${lock?'lock':''}" style="--cc:${c.col}">${cv(c.id,2)}<div><h2>${c.name}${on?' · yours':''}</h2><p>${lock?'Locked':c.starter?'Starter class':'Unlocked'}. ${c.style}</p>${lock?`<p>Unlock: ${c.unlock} (${c.have}/${c.need})</p><div class="tr"><i style="width:${c.have/c.need*100}%;--c:${c.col}"></i></div>`:`<p>Signature move: ${c.move}, +50 XP.</p>${on?'':`<button class="btn" style="margin-top:8px" data-cls="${c.id}">Switch</button>`}`}</div></div>`}).join('')+'</div>'+skillTree();
- if(tab==='bosses'){const cur=(BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1))[0];h='<div class="list">'+BOSSES.map(([n,name,un])=>{const dead=S.followers>=n,now=n===cur,pre=dead&&n<=S.startFollowers;
-  return `<div class="boss ${dead?'dead':''} ${now?'now':''} ${!dead&&!now?'lock':''}"><div>${bossImg(n)?`<img class="art" src="${bossImg(n)}" alt="">`:''}<div class="n">${n>=1000?n/1000+'k':n}</div></div><div><div class="who">${name}${now?' · fighting now':''}</div><p>Unlocks: ${un}${pre?' · cleared before you joined':''}</p></div><span class="meta">${dead?'Defeated':now?`${S.followers}/${n}`:'Locked'}</span></div>`}).join('')+'</div>'}
- if(tab==='guild'){const G=S.guild,R=G.rival;h=`<div class="guild"><div class="box"><h2 style="margin:0 0 4px">${esc(G.name)}</h2><div class="bar"><div class="bh"><span>${esc(G.raid.label)}</span><b>${G.raid.have}/${G.raid.need}</b></div><div class="tr"><i style="width:${G.raid.have/G.raid.need*100}%;--c:var(--boss)"></i></div></div>
-  <div style="margin-top:10px">${G.members.map(([hd,c,l,g])=>`<div class="mem">${cv(c,2)}<div><div class="who">${esc(hd)}</div><div class="meta">${cls(c).name} · Lv ${l}</div></div><b>${esc(g)} this week</b></div>`).join('')}</div></div>
-  <div class="box"><h2 style="margin:0 0 10px">Weekly rival</h2><div class="vs"><div>${cv(S.cls,2)}<div class="num">+${R.me}</div><div class="meta">you</div></div><div class="x">VS</div><div>${cv(R.cls,2)}<div class="num">+${R.them}</div><div class="meta">${esc(R.h)}</div></div></div><p class="note">Same follower band, growth this week. Guildmates never reply to each other's posts for points, so there are no engagement rings.</p></div></div>`}
- if(tab==='log')h='<div class="log">'+S.log.map(([d,t])=>`<b>${esc(d)}</b><span>${esc(t)}</span>`).join('')+'</div>';
- $('panel').innerHTML=h;}
-function skillTree(){if(!E)return '';const m=me(),c=cls();
- const row=s=>{const l=s.lock,prog=l?(l.level?m.lv/l.level:l.have==null?0:l.have/l.need):0,tag=l?(s.ult?`Lv ${s.unlock.level} · ${s.unlock.stat} ${s.unlock.need}`:s.unlock.stat?`${s.unlock.stat} ${s.unlock.need}`:`Lv ${s.unlock.level}`):s.ult?'+15':s.cls?'+5':'';
-  return `<div class="x-skill${l?' lock':''}${s.ult?' ult':''}"><img class="x-ic" src="../art/icons/${s.icon}.png" alt=""><div><b>${esc(s.name)}</b><p>${s.cls?'':'Basic: '}${esc(s.rule)}${s.ult?' Once a round.':''}${l?.untracked?` ${l.stat} is tracked once replies are checked on X.`:''}</p>${l&&!l.untracked?`<div class="x-track"><i class="gold" style="width:${Math.min(100,prog*100)}%"></i></div>`:''}</div><span class="tag">${tag}</span></div>`};
- return `<div class="box" style="margin-top:12px"><h2 style="margin:0 0 10px">${esc(c.name)} skills</h2><div class="x-tree">${E.tree(m.cls,m.lv,m.st).map(row).join('')}</div><h2 style="margin:16px 0 8px">Stats</h2><div class="x-tree">${Object.keys(SD).map(k=>`<div class="st"><span>${k}</span><span style="grid-column:span 2;color:var(--mut)">${SD[k]}</span></div>`).join('')}</div></div>`}
-function today(){const D=DIFF[S.diff],T=S.today,need=S.goal.n-S.followers,perDay=Math.ceil(need/S.goal.days/ (S.goal.pull/10));
- $('today').innerHTML=`<div><p class="coach" style="margin-top:0">${S.live?coachLive():`Goal: ${S.goal.n} followers in ${S.goal.days} days. ${need} to go at ${S.goal.pull} per 10 replies, so about ${perDay} replies a day.`}</p></div>
- <div><div class="bar" style="margin:0"><div class="bh"><span class="ico-row">${icon('replies','s')}Replies today · ${D.n}</span><b>${T.replies} / ${D.r}</b></div><div class="tr"><i style="width:${Math.min(100,T.replies/D.r*100)}%;--c:var(--xp)"></i></div></div>${boardHtml()}</div>
- <div style="text-align:center"><button class="btn pri" data-round="1">Next round</button><div class="meta" style="margin-top:6px">${T.round?`Round ${T.round} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} quests</div></div>`}
-/* Quest board (flow 3): posts are patron visits inside windows, never a list. The engine decides; the desk draws. */
+
+/* The stage: plates, hero, boss (its HP is the followers left to its milestone) and the stage art. */
+function stage(){const c=cls(),lv=lvOf(S.xp),b=curBoss(),f=$('foe');
+ document.documentElement.style.setProperty('--cls',c.col);
+ {const k=heroStrip('idle'),h=$('hero');if(h.dataset.k!==k){h.dataset.k=k;h.innerHTML=heroAnim()}}
+ f.hidden=!BOSS_ART[b[0]];if(BOSS_ART[b[0]]&&!f.dataset.busy){f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;f.className='sp-foe anim-boss';f.setAttribute('aria-label',b[1])}
+ const prev=(BOSSES[BOSSES.indexOf(b)-1]?.[0])??0,hp=Math.max(0,b[0]-S.followers);
+ $('bossPlateName').textContent=b[1];stageArt(b[0]);foot(b[0]);
+ $('bossHpTxt').innerHTML=`${icon('hp','s')} ${hp}`;$('bossHp').style.width=Math.min(100,hp/(b[0]-prev)*100)+'%';
+ $('heroName').textContent=S.handle;$('heroLv').textContent='Lv '+lv}
+function foot(n){const ft=BOSS_FOOT[n],f=$('foe'),sh=$('foeShadow');sh.hidden=!ft;if(!ft)return;f.style.setProperty('--pad',ft[0]);f.style.setProperty('--hover',ft[3]||0);const i=sh.firstChild;i.style.left=(ft[1]-4)/1.28+'%';i.style.width=(ft[2]-ft[1]+8)/1.28+'%'}
+function stageArt(n){for(const l of ['far','mid','ground'])$('l'+l).style.backgroundImage=BOSS_ART[n]?`url(../art/stages/stage_${n}_${l}.png)`:''}
+
+/* The battle: one encounter at a time. The boss says the post, the hand holds the skills, the hero says the lifted card's draft. */
+const st=q=>S.done[q.id];
+const cards=q=>E&&q.moves?.some(m=>m.skill)?q.moves:[{draft:q.draft}];
+const pick=q=>{const m=cards(q)[S.sel[q.id]??0]||cards(q)[0];return {m,k:m.skill&&E?.skill(m.skill),draft:m.draft,xp:m.skill?moveXp(m,S.round):q.xp,url:m.intentUrl||m.url||q.url||'https://x.com/intent/post?in_reply_to='+encodeURIComponent(q.id)+'&text='+encodeURIComponent(m.draft)}};
+function battle(){const Q=S.quests,D=DIFF[S.diff],R=S.today,B=boardNow(),vw=visitNow(B);
+ stagePatron(vw!=null?B.ws[vw]:null);
+ const cur=Q.find(q=>q.id===S.cur)||Q.find(q=>!st(q)),fresh=cur&&cur.id!==S.shown;S.shown=cur?.id;
+ let top='',say='',hand='';
+ if(Q.length&&vw==null)top=`<div class="rl">Round ${R.round} of ${Math.ceil(D.r/D.size)}${S.combo>1?`<span class="x-combo"><img class="x-ic" src="../art/icons/combo.png" alt="">x${S.combo}</span>`:''}</div><div class="x-pips" role="list" aria-label="Encounters">${Q.map((q,j)=>`<i role="listitem" class="${st(q)==='posted'?'done':st(q)?'skip':q===cur?'now':''}${q===cur?' at':''}" data-cur="${q.id}" title="${j+1}: ${esc(q.a)}"></i>`).join('')}</div>`;
+ if(vw!=null)[say,hand]=visit(B,B.ws[vw]);
+ else if(cur&&(S.cur||Q.some(q=>!st(q))))[say,hand]=encounter(cur,fresh);
+ else if(Q.length)say=chest(Q);
+ else{const b=curBoss();say=`<div class="x-say foe"><b>${esc(b[1])}<small>${b[0]-S.followers} followers to go</small></b><span class="t">${S.nextPoolMin!=null?`No fresh posts right now. Next pool in ${S.nextPoolMin} min.`:'Bring me fresh posts. Every reply you land brings followers closer.'}</span></div>`;hand=nextBtn()}
+ $('top').innerHTML=top;$('say').innerHTML=say;$('hand').innerHTML=hand;
+ if(fresh&&vw==null){const s=$('say');s.classList.remove('x-enc-in','back');void s.offsetWidth;s.classList.add('x-enc-in');if(S.dir<0)s.classList.add('back')}}
+function nextBtn(){const D=DIFF[S.diff],T=S.today;return `<div class="nr"><button class="btn pri" data-round="1">Next round</button><small>${T.round?`Round ${T.round+1} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} encounters</small></div>`}
+function encounter(q,fresh){const d=st(q),lift=S.lift===q.id&&!d,ask=S.asked[q.id],P=pick(q),W=wide();
+ const foe=`<div class="x-say foe${(lift||d)&&S.more!==q.id?' short':''}${S.more===q.id?' open':''}" id="foeSay" data-more="${q.id}" tabindex="0" role="button" aria-label="Post by @${esc(q.h)}. Tap for the whole post"><b>@${esc(q.h)}<small>${esc(q.f)} · ${q.age} min</small></b><span class="t">${esc(q.text||q.post)}</span>${!d&&!lift?`<span class="x-swipe">${W?'Pick a card: keys 1 to 4. Arrows move between posts.':'Pick a card. Swipe here for another post.'}</span>`:''}</div>`;
+ const name=P.k?`${esc(P.k.name)}${P.m.bonus?` <small>+${P.m.bonus}</small>`:''}`:'Your reply';
+ let hero='';
+ if(d==='posted')hero=`<div class="x-say me"><b>Posted <small>+${q.xp} XP checking</small></b><span class="t">${esc(P.draft)}</span><div class="x-sayacts"><a class="btn" href="https://x.com/i/status/${esc(q.id)}" target="_blank" rel="noopener">View post</a><button class="btn" data-undo="${q.id}">Undo</button></div></div>`;
+ else if(d)hero=`<div class="x-say me"><b>Skipped</b><div class="x-sayacts"><button class="btn" data-undo="${q.id}">Undo</button></div></div>`;
+ else if(ask)hero=`<div class="x-say me"><b>Did you post it?</b><span class="t">${esc(P.draft)}</span>${W?'':'<span class="x-swipe">Swipe the card up again for Posted</span>'}<div class="x-sayacts"><button class="btn pri" data-posted="${q.id}">Posted<kbd class="wide-only">Enter</kbd></button><button class="btn" data-skip="${q.id}">Skip<kbd class="wide-only">S</kbd></button></div></div>`;
+ else if(lift)hero=`<div class="x-say me"><b>${name}</b>${esc(P.draft)}${W?'':'<span class="x-swipe">Swipe the card up to reply on X</span>'}<div class="x-sayacts"><a class="btn x-go" id="goX" href="${esc(P.url)}" target="_blank" rel="noopener" data-ask="${q.id}">Reply on X<kbd class="wide-only">Enter</kbd></a><button class="btn" data-skip="${q.id}">Skip<kbd class="wide-only">S</kbd></button></div></div>`;
+ if(d)return [foe+hero,''];
+ const i=S.sel[q.id]??0,nl=E&&E.nextLocked(me().cls,me().lv,me().st);
+ const hand=cards(q).map((m,j)=>{const k=m.skill&&E?.skill(m.skill),up=lift&&j===i;return `<button class="x-skillcard${k?.cls?' cls':''}${up?' up':''}" data-move="${q.id}" data-i="${j}" aria-pressed="${up}"${up?' id="liftCard"':''}><kbd class="wide-only">${j+1}</kbd>${m.bonus?`<span class="x-bonus">+${m.bonus}</span>`:''}<img class="x-ic" src="../art/icons/${k?k.icon:'replies'}.png" alt="">${k?esc(k.name):'Reply'}${k?.ult?'<span class="x-pip" title="Ultimate: once a round"></span>':''}</button>`}).join('')
+  +(nl?`<span class="x-skillcard lock" title="Locked: ${esc(nl.name)}${nl.lock.untracked?`. ${nl.lock.stat} is tracked once replies are checked on X`:''}"><kbd class="wide-only">${cards(q).length+1}</kbd><img class="x-ic" src="../art/icons/${nl.icon}.png" alt="">${esc(nl.name)}<small>${req(nl.lock)}</small></span>`:'');
+ return [foe+hero,hand]}
+function chest(Q){const posted=Q.filter(q=>st(q)==='posted'),R=S.today,used=Object.entries(posted.reduce((a,q)=>{const n=pick(q).k?.name;if(n)a[n]=(a[n]||0)+1;return a},{})).map(([n,c])=>`${c} ${n}`).join(', ');
+ return `<div class="x-roundchest">${icon('loot','l')}<b class="num" style="font-size:26px">Round ${R.round} cleared</b><div class="x-stats3"><span><b>+${posted.reduce((a,q)=>a+q.xp,0)}</b>XP checking</span><span><b>x${S.best||0}</b>best combo</span><span><b>$${(S.round?.costUsd??0.002).toFixed(3)}</b>${S.round?.claudeCalls??1} Claude call</span></div><p class="meta" style="margin:0">${posted.length} posted · ${Q.length-posted.length} skipped${used?' · '+esc(used):''}</p><button class="btn pri" data-round="1" style="width:100%">Next round</button></div>`}
+
+/* Quest board (flow 3): a patron visit is an encounter of its own. The patron says the offer, the boons are the hand. */
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function dayNow(){const d=new Date(),date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,day={date,weekday:d.getDay(),difficulty:S.diff,handle:S.handle.replace('@','')};let now=d.getHours()*60+d.getMinutes();
  if(!S.live&&E){const w=E.dayWindows(day)[0];now=w.appears+6}return {day,now}}
 function boardNow(){if(!E)return null;const {day,now}=dayNow();return {day,now,ws:E.boardView(S.save||{},day,now)}}
-const pfx=id=>E.patron(id);
-const faceStyle=p=>`background-image:url(../art/patrons/${p.art}_portrait.png)`;
-function boardHtml(){const B=boardNow();if(!B)return '';const sun=B.day.weekday===0;
- const slot=w=>{const p=pfx(w.patron),lbl=w.patron==='old-thalor'?'Sun':`${w.start/60}-${w.end/60}`;
-  if(w.state==='coming')return `<div class="x-slot" title="A patron may appear ${hm(w.start)}-${hm(w.end)}"><span class="mystery">?</span>${lbl}</div>`;
-  const cls={here:'now',accepted:'now',posted:'done',missed:'missed'}[w.state],txt={here:`${w.leaves-B.now} min`,accepted:'accepted',posted:'posted',missed:'moved on'}[w.state];
-  return `<button class="x-slot ${cls}" data-visit="${w.n}" aria-label="${esc(p.name)}, ${txt}"><span class="face" style="${faceStyle(p)}"></span>${txt}</button>`};
- const posted=B.ws.filter(w=>w.state==='posted').length;
- return `<div class="boardhd"><span class="ico-row">${icon('posts','s')}Posts today</span><b>${posted} / ${B.ws.length}</b></div><div class="x-board">${B.ws.map(slot).join('')}</div>${visitCard(B)}`}
-function visitCard(B){const n=S.visit??B.ws.find(w=>w.state==='here'||w.state==='accepted')?.n,w=B.ws[n];if(!w||(w.state!=='here'&&w.state!=='accepted'&&w.state!=='missed'))return '';
- const p=pfx(w.patron),who=`<div class="who"><img class="x-portrait" src="../art/patrons/${p.art}_portrait.png" alt=""><div><b>${esc(p.name)}</b><span class="meta">${esc(p.title)} · ${p.type} post</span><div style="margin-top:6px">${w.state==='here'?`<span class="x-timer">${w.leaves-B.now} min left</span>`:''}</div></div></div>`;
- if(w.state==='missed'){const nx=B.ws.find(x=>x.state==='coming');return `<div class="x-quest x-visit" style="margin-top:10px"><div><b>${esc(p.name)} moved on</b><div class="meta">Came ${hm(w.appears)}, left ${hm(w.leaves)}</div></div><p class="meta" style="margin:0">${nx?`Next window ${hm(nx.start)}-${hm(nx.end)}. A patron may appear.`:'No more windows today.'}</p></div>`}
- if(w.state==='accepted'){const q=w.quest||{},ex=[q.shot&&`Screenshot: ${q.shot}`,q.hook&&`Hook: ${q.hook}`,q.beats&&`Beats: ${[].concat(q.beats).join(' · ')}`,q.title&&`Title: ${q.title}`,q.outline&&`Outline: ${[].concat(q.outline).join(' · ')}`,q.quoteUrl&&`Quoting ${q.quoteUrl.replace('https://x.com/','@').replace(/\/status\/.*/,'')}`].filter(Boolean);
-  return `<div class="x-quest x-visit post" style="margin-top:10px">${who}<div class="x-draft">${esc(q.draft||'')}${ex.map(e=>`<span class="ex">${esc(e)}</span>`).join('')}</div><div class="x-acts"><a class="btn pri" href="${esc(q.intentUrl||'#')}" target="_blank" rel="noopener">Post on X</a><button class="btn" data-vposted="${w.n}">Posted</button></div></div>`}
+function visitNow(B){if(!B||S.visit===-1)return null;const n=S.visit??B.ws.find(w=>w.state==='here'||w.state==='accepted')?.n,w=B.ws[n];return w&&(w.state==='here'||w.state==='accepted')?n:null}
+function stagePatron(w){const el=$('patron');$('field').classList.toggle('visit',!!w);el.hidden=!w;if(w){const p=E.patron(w.patron);el.style.backgroundImage=`url(../art/patrons/${p.art}_idle.png)`;el.setAttribute('aria-label',p.name)}}
+function visit(B,w){const p=E.patron(w.patron),acc=w.state==='accepted';
+ const foe=`<div class="x-say foe${acc?' short':''}"><b>${esc(p.name)}<small>${esc(p.title)} · ${p.type} post</small>${w.state==='here'?`<span class="x-timer">${w.leaves-B.now} min left</span>`:''}</b><span class="t">"${esc(p.offer)}"</span></div>`;
+ if(acc){const q=w.quest||{},ex=[q.shot&&`Screenshot: ${q.shot}`,q.hook&&`Hook: ${q.hook}`,q.beats&&`Beats: ${[].concat(q.beats).join(' · ')}`,q.title&&`Title: ${q.title}`,q.outline&&`Outline: ${[].concat(q.outline).join(' · ')}`,q.quoteUrl&&`Quoting ${q.quoteUrl.replace('https://x.com/','@').replace(/\/status\/.*/,'')}`].filter(Boolean);
+  return [foe+`<div class="x-say me"><b>Your ${p.type} post</b>${esc(q.draft||'')}${ex.map(e=>`<span class="ex">${esc(e)}</span>`).join('')}<div class="x-sayacts"><a class="btn x-go" href="${esc(q.intentUrl||'#')}" target="_blank" rel="noopener">Post on X</a><button class="btn" data-vposted="${w.n}">Posted</button><button class="btn" data-visit="-1">Later</button></div></div>`,'']}
  const sel=S.boon??'postXp',bl={postXp:b=>`+${b.xp[p.type]} XP<small>on this post</small>`,nextReplies:b=>`+${b.xp} XP<small>next ${b.replies} replies</small>`,shield:()=>`Shield<small>streak, 1 day</small>`};
- return `<div class="x-quest x-visit" style="margin-top:10px">${who}<p class="offer">"${esc(p.offer)}"</p><div class="x-moves boons" role="radiogroup" aria-label="Pick a boon">${E.BOONS.map(b=>`<button class="x-move ${sel===b.id?'on':''}" role="radio" aria-checked="${sel===b.id}" data-boon="${b.id}">${icon(b.icon)}${bl[b.id](b)}</button>`).join('')}</div><div class="x-acts"><button class="btn pri" data-accept="${w.n}">Accept</button><button class="btn" data-visit="-1">Not now</button></div></div>`}
-function stagePatron(){const B=boardNow(),w=B&&B.ws.find(x=>x.state==='here'||x.state==='accepted'),el=$('patron');$('stageBox').classList.toggle('visit',!!w);el.hidden=!w;if(w){const p=pfx(w.patron);el.style.backgroundImage=`url(../art/patrons/${p.art}_idle.png)`;el.setAttribute('aria-label',p.name)}}
-function settings(open){const el=$('settings');el.hidden=!open;if(!open)return;el.innerHTML=`<div class="setbox" role="dialog" aria-modal="true" aria-label="Settings"><h2>${icon('settings')}Settings</h2><b>Daily difficulty</b><div class="seg" role="group" aria-label="Daily difficulty" style="margin-top:8px">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('')}</div><p>${icon('replies','s')} ${DIFF[S.diff].r} replies and ${icon('posts','s')} ${DIFF[S.diff].p} posts a day, ${DIFF[S.diff].size} quests a round.</p><button class="btn pri" data-set="0" style="width:100%">Done</button></div>`}
-function stageArt(n){const has=!!BOSS_ART[n];$('stageBox').classList.toggle('art',has);for(const l of ['far','mid','ground'])$('l'+l).style.backgroundImage=has?`url(../art/stages/stage_${n}_${l}.png)`:''}
+ return [foe+`<div class="x-say me"><b>Pick a boon</b>Accept and Claude drafts the post. Posting stays yours.<div class="x-sayacts"><button class="btn x-go" data-accept="${w.n}">Accept</button><button class="btn" data-visit="-1">Not now</button></div></div>`,
+  E.BOONS.map(b=>`<button class="x-skillcard boon${sel===b.id?' up':''}" role="radio" aria-checked="${sel===b.id}" data-boon="${b.id}"><img class="x-ic" src="../art/icons/${b.icon}.png" alt="">${bl[b.id](b)}</button>`).join('')]}
+function boardHtml(){const B=boardNow();if(!B)return '';
+ const slot=w=>{const p=E.patron(w.patron),lbl=w.patron==='old-thalor'?'Sun':`${w.start/60}-${w.end/60}`;
+  if(w.state==='coming')return `<div class="x-slot" title="A patron may appear ${hm(w.start)}-${hm(w.end)}"><span class="mystery">?</span>${lbl}</div>`;
+  const c={here:'now',accepted:'now',posted:'done',missed:'missed'}[w.state],txt={here:`${w.leaves-B.now} min`,accepted:'accepted',posted:'posted',missed:'moved on'}[w.state];
+  return `<button class="x-slot ${c}" data-visit="${w.n}" aria-label="${esc(p.name)}, ${txt}"><span class="face" style="background-image:url(../art/patrons/${p.art}_portrait.png)"></span>${txt}</button>`};
+ return `<div class="bh" style="margin-top:12px"><span class="ico-row">${icon('posts','s')}Posts today</span><b>${B.ws.filter(w=>w.state==='posted').length} / ${B.ws.length}</b></div><div class="x-board">${B.ws.map(slot).join('')}</div>`}
+
+/* Command bar and the windows it opens over the paused stage. */
+const BAR=[['quests','Battle'],['loot','Loot'],['hero','Hero'],['achievements','Badges'],['settings','Settings']];
+function bar(){const unc=S.loot.filter(l=>!S.claimed.includes(l.id)).length;
+ $('bar').innerHTML=BAR.map(([id,n])=>`<span class="${tab===id?'on':''}">${id==='hero'?`<button class="x-herobtn" data-t="hero" aria-label="Hero" aria-pressed="${tab===id}"><img src="../art/logo/xp_icon.png" alt=""></button>`:`<button class="tile" data-t="${id}" aria-label="${n}" title="${n}" aria-pressed="${tab===id}"><img src="../art/icons/${id}.png" alt="">${id==='loot'&&unc?`<span class="b">${unc}</span>`:''}</button>`}</span>`).join('')}
+function over(){const o=$('over');o.hidden=tab==='quests';if(o.hidden)return;
+ const title={loot:['loot','Loot'],hero:['classes',S.handle],achievements:['achievements','Badges'],settings:['settings','Settings']}[tab];
+ o.innerHTML=`<h2>${icon(title[0])}${esc(title[1])}</h2>`+({loot,hero:heroView,achievements:badges,settings:setView})[tab]()}
+function loot(){return !S.loot.length?'<div class="box empty"><b>No loot yet</b>New followers show up here after a round checks your replies.</div>':'<div class="list">'+S.loot.map(l=>{const c=S.claimed.includes(l.id),col=l.conf==='direct'?'var(--xp)':l.conf==='likely'?'var(--acc)':'var(--mute)',xp=l.conf==='other'?25:100;
+ return `<div class="loot">${CH}<div><div class="who">@${esc(l.h)} followed you<span class="conf" style="color:${col}">${l.conf}</span></div><p>${esc(l.how)}</p></div>${c?`<span class="meta">+${xp} XP claimed</span>`:`<button class="btn gold" data-claim="${l.id}" data-xp="${xp}">Claim +${xp}</button>`}</div>`}).join('')+'</div>'}
+function badges(){const lv=lvOf(S.xp),tile=(got,img,name,rule,have,need)=>`<div class="ach ${got?'got':''}">${img}<b>${name}</b><p>${rule}</p>${got?'<span class="meta" style="color:var(--acc)">Earned</span>':`<div class="x-track"><i style="width:${Math.min(100,have/need*100)}%;--c:var(--acc)"></i></div><span class="meta">${have} / ${need}</span>`}</div>`;
+ return '<div class="achs">'+GEAR.map(g=>{const have=g[2]==='lv'?lv:S.followers;return tile(have>=g[0],icon(g[3],'l'),g[1],g[2]==='lv'?`Reach level ${g[0]}`:`${g[0]} followers`,have,g[0])}).join('')
+  +[3,7,30].map(n=>tile(S.streak>=n,icon('streak','l'),`${n}-day streak`,`Play ${n} days in a row`,S.streak,n)).join('')
+  +BOSSES.filter(([n])=>BOSS_ART[n]).map(([n,name])=>tile(S.followers>=n,`<img class="bi" src="${bossImg(n)}" alt="">`,`${name} slain`,`Reach ${n} followers`,S.followers,n)).join('')+'</div>'}
+function setView(){const D=DIFF[S.diff];return `<div class="box"><b>Daily difficulty</b><div class="x-seg" role="group" aria-label="Daily difficulty" style="margin-top:8px">${Object.entries(DIFF).map(([k,d])=>`<button class="gold" data-diff="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('')}</div><p class="meta" style="margin:10px 0 0">${icon('replies','s')} ${D.r} replies and ${icon('posts','s')} ${D.p} posts a day, ${D.size} encounters a round.</p></div>${S.live?'':'<p class="sample">Sample data: the skill writes your real rounds into this page.</p>'}`}
+/* Hero: info, stats, today, then Skills (class tree) and Chronicle. Nothing about the hero sits on the battle screen. */
+function heroView(){const c=cls(),lv=lvOf(S.xp),nx=xpFor(lv+1),cu=lv===1?0:xpFor(lv),b=curBoss(),D=DIFF[S.diff],T=S.today,hv=S.hv||'skills';
+ const stats=S.stats?`<div class="box" id="statsBox"><button class="x-info" id="statsInfo" aria-label="About stats" aria-expanded="false"><img src="../art/icons/info.png" alt=""></button><div class="stats">${Object.entries(S.stats).map(([k,v])=>`<button class="st" aria-expanded="false"><span>${k}</span><div class="x-track"><i style="width:${v??0}%;--c:${k==='GRIT'?'var(--acc)':'var(--cls)'}"></i></div><b>${v??'–'}</b><span class="tip">${SD[k]}</span></button>`).join('')}</div><p class="note">${Object.values(S.stats).includes(null)?'SPEED, GRIT and PULL come from your rounds. REACH, CHARM and VOICE start once replies are checked on X.':'Stats come from your last 14 days on X and update every round.'}</p></div>`:'';
+ return `<div class="x-herosheet"><div class="face" style="background-image:url(${heroStrip('idle')})"></div><div><div class="meta">${esc(c.name)} · Lv ${lv} · ${S.followers} followers · ${icon('streak','s')} ${S.streak} day streak</div>
+  <div class="bh"><span class="ico-row">${icon('xp','s')}XP to Lv ${lv+1}</span><b>${S.xp-cu} / ${nx-cu}${S.pending?`<span class="pend">+${S.pending} checking</span>`:''}</b></div><div class="x-track"><i style="width:${Math.max(0,Math.min(100,(S.xp-cu)/(nx-cu)*100))}%;--c:var(--xp)"></i></div>
+  <div class="bh"><span class="ico-row">${icon('bosses','s')}${esc(b[1])}</span><b>${S.followers} / ${b[0]}</b></div><div class="x-track"><i style="width:${Math.min(100,S.followers/b[0]*100)}%;--c:var(--boss)"></i></div></div></div>
+ <div class="gear">${GEAR.map(g=>{const got=g[2]==='lv'?lv>=g[0]:S.followers>=g[0];return `<span class="bd ${got?'got':''}" title="${g[1]}: ${g[2]==='lv'?'reach level '+g[0]:g[0]+' followers'}">${icon(g[3],'l')}${got?g[1]:(g[2]==='lv'?'Lv '+g[0]:g[0]+' fol.')}</span>`}).join('')}</div>
+ ${stats}
+ <div class="box"><p class="coach">${S.live?`Next boss: ${esc(b[1])} at ${b[0]} followers. ${b[0]-S.followers} to go.`:`Goal: ${S.goal.n} followers in ${S.goal.days} days. ${S.goal.n-S.followers} to go at ${S.goal.pull} per 10 replies.`}</p><div class="bh"><span class="ico-row">${icon('replies','s')}Replies today · ${D.n}</span><b>${T.replies} / ${D.r}</b></div><div class="x-track"><i style="width:${Math.min(100,T.replies/D.r*100)}%;--c:var(--xp)"></i></div>${boardHtml()}</div>
+ <div class="x-seg" role="tablist"><button role="tab" data-hv="skills" aria-selected="${hv==='skills'}">${icon('classes','s')}Skills</button><button role="tab" data-hv="chron" aria-selected="${hv==='chron'}">${icon('log','s')}Chronicle</button></div>
+ ${hv==='skills'?skillTree()+classList():chronicle()}`}
+function skillTree(){if(!E)return '';const m=me();
+ const row=s=>{const l=s.lock,prog=l?(l.level?m.lv/l.level:l.have==null?0:l.have/l.need):0,tag=l?(s.ult?`Lv ${s.unlock.level} · ${s.unlock.stat} ${s.unlock.need}`:s.unlock.stat?`${s.unlock.stat} ${s.unlock.need}`:`Lv ${s.unlock.level}`):s.ult?'+15':s.cls?'+5':'';
+  return `<div class="x-skill${l?' lock':''}${s.ult?' ult':''}"><img class="x-ic" src="../art/icons/${s.icon}.png" alt=""><div><b>${esc(s.name)}</b><p>${s.cls?'':'Basic: '}${esc(s.rule)}${s.ult?' Once a round.':''}${l?.untracked?` ${l.stat} is tracked once replies are checked on X.`:''}</p>${l&&!l.untracked?`<div class="x-track"><i style="width:${Math.min(100,prog*100)}%;--c:var(--acc)"></i></div>`:''}</div><span class="tag">${tag}</span></div>`};
+ return `<div class="x-tree">${E.tree(m.cls,m.lv,m.st).map(row).join('')}</div>`}
+function classList(){return '<div class="list">'+CLASSES.map(c=>{const lock=!c.starter&&c.have<c.need,on=c.id===S.cls;
+ return `<div class="clsc ${on?'on':''} ${lock?'lock':''}" style="--cc:${c.col}"><img src="${ART[c.id]}" alt=""><div><b>${c.name}${on?' · yours':''}</b><p>${lock?'Locked':c.starter?'Starter class':'Unlocked'}. ${c.style}</p>${lock?`<p>Unlock: ${c.unlock} (${c.have}/${c.need})</p><div class="x-track"><i style="width:${c.have/c.need*100}%;--c:${c.col}"></i></div>`:`<p>Signature move: ${c.move}, +50 XP.</p>${on?'':`<button class="btn" style="margin-top:8px" data-cls="${c.id}">Switch</button>`}`}</div></div>`}).join('')+'</div>'}
+function chronicle(){const cur=curBoss()[0];
+ return `<div class="box log">${S.log.map(([d,t])=>`<b>${esc(d)}</b><span>${esc(t)}</span>`).join('')||'<span class="meta" style="grid-column:span 2">Learnings show up here after your first rounds.</span>'}</div><div class="list">`+BOSSES.map(([n,name,un])=>{const dead=S.followers>=n,now=n===cur,pre=dead&&n<=S.startFollowers;
+ return `<div class="boss ${dead?'dead':''} ${now?'now':''} ${!dead&&!now?'lock':''}"><div>${bossImg(n)?`<img class="art" src="${bossImg(n)}" alt="">`:''}<div class="n">${n>=1000?n/1000+'k':n}</div></div><div><div class="who">${name}${now?' · fighting now':''}</div><p>Unlocks: ${un}${pre?' · cleared before you joined':''}</p></div><span class="meta">${dead?'Defeated':now?`${S.followers}/${n}`:'Locked'}</span></div>`}).join('')+'</div>'}
+
 const ANIM_CLS={builder:'builder',scout:'archer',sage:'wizard',jester:'jester',duelist:'knight'};
 const heroStrip=k=>`../art/anim/${ANIM_CLS[cls().id]||'builder'}/${S.look||'male'}/${k}.png`;
 function heroAnim(){return `<div class="anim-hero" id="heroSpr" style="background-image:url(${heroStrip('idle')})"></div>`}
@@ -457,59 +350,76 @@ function play(el,url,idle,mode='once'){if(!el)return Promise.resolve();return ne
  el.addEventListener('animationend',()=>{if(mode==='once'){el.className=base;el.style.backgroundImage=`url(${idle})`}delete el.dataset.busy;res()},{once:true})})}
 const heroDo=k=>play($('heroSpr'),heroStrip(k),heroStrip('idle'),k==='victory'?'hold':'once');
 const bossDo=k=>{const f=$('foe'),a=f.dataset.art;return a?play(f,`../art/anim/bosses/${a}_${k}.png`,`../art/anim/bosses/${a}_idle.png`,k==='defeat'?'hold':'once'):Promise.resolve()};
-/* Since your last visit: each new follower is a hit on the boss; crossing a milestone defeats it. */
+/* Since your last visit: each new follower is a hit on the boss; a crossed milestone is fought on its own stage before the desk moves on. */
 async function awayReport(prev){if(prev==null||S.followers<=prev)return;const gained=S.followers-prev,b=BOSSES.find(x=>x[0]>prev),won=b&&S.followers>=b[0]&&BOSS_ART[b[0]];
- /* A crossed milestone is fought on its own stage, against its own boss, before the desk moves on. */
- if(won){const f=$('foe');f.dataset.busy='1';f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;const ft=BOSS_FOOT[b[0]];f.style.setProperty('--pad',ft[0]);f.style.setProperty('--hover',ft[3]||0);$('bossPlateName').textContent=b[1];stageArt(b[0])}fx($('foe'),`+${gained} follower${gained>1?'s':''}`);
+ if(won){const f=$('foe');f.dataset.busy='1';f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;foot(b[0]);$('bossPlateName').textContent=b[1];stageArt(b[0])}fx($('foe'),`+${gained} follower${gained>1?'s':''}`);
  await heroDo('attack');await bossDo('hit');if(won){await bossDo('defeat');await heroDo('victory');setTimeout(()=>{delete $('foe').dataset.busy;render()},1200)}}
 window.xpAway=awayReport;
-function coachLive(){const b=BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);return `Next boss: ${b[1]} at ${b[0]} followers. ${b[0]-S.followers} to go.`}
-function render(){sheet();today();stagePatron();tabs();panel()}
-function fx(el,txt){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx';f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
-function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');const h=$('hero');h.classList.remove('jump');void h.offsetWidth;h.classList.add('jump');
+function render(){$('field').classList.toggle('wide',wide());stage();battle();bar();over()}
+function fx(el,txt){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx';f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top+20)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');
  if(lvOf(S.xp)>before){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div><div class="num">Level ${lvOf(S.xp)}</div><p>${esc(cls().name)} grows stronger</p></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2200)}}
-/* Move between encounters: arrows, swipe (phones) and the arrow keys. */
-function step(d){const Q=S.quests,i=Q.findIndex(q=>q.id===S.shown),n=Q[i+d];if(!n)return;S.cur=n.id;S.dir=d;render()}
-{let x0=null,y0=0;$('panel').addEventListener('touchstart',e=>{if(!e.target.closest('#encCard'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
- $('panel').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)},{passive:true})}
-document.addEventListener('keydown',e=>{if(tab!=='quests'||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-set],[data-diff],[data-round],[data-t],[data-step],[data-more],[data-cur],[data-move],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls],[data-visit],[data-boon],[data-accept],[data-vposted]');if(!t)return;
- if(t.dataset.set){settings(t.dataset.set==='1');return}
- if(t.dataset.t){tab=t.dataset.t}
- else if(t.dataset.step){step(+t.dataset.step);return}
+
+/* Actions shared by taps, swipes and keys. */
+function step(d){const Q=S.quests,i=Q.findIndex(q=>q.id===S.shown),n=Q[i+d];if(!n)return;S.cur=n.id;S.dir=d;S.lift=null;render()}
+function posted(id){const q=S.quests.find(x=>x.id===id),i=S.sel[id]??0,m=q.moves?.[i];q.xp=m?.skill?moveXp(m,S.round):q.xp;if(m&&E?.skill(m.skill)?.ult&&S.round)S.round.ultUsed=true;
+ S.done[id]='posted';delete S.cur;S.lift=null;S.dir=1;S.pending+=q.xp;S.combo=(S.combo||0)+1;S.best=Math.max(S.best||0,S.combo);S.today.replies++;
+ setTimeout(()=>{heroDo('attack');bossDo('hit');fx($('foe'),`+${q.xp} XP checking`)},50);tap(id,'posted',i)}
+function skip(id){S.done[id]='skipped';delete S.cur;S.lift=null;S.dir=1;S.combo=0;tap(id,'skipped')}
+/* Swipe the lifted card up: the first opens X with its draft, the second marks it Posted. Swipe the boss's bubble sideways to move between posts. */
+{let t0=null,swiped=0;const f=$('field');
+ f.addEventListener('touchstart',e=>{const el=e.target.closest('#foeSay,#liftCard');t0=el?{x:e.touches[0].clientX,y:e.touches[0].clientY,el}:null},{passive:true});
+ f.addEventListener('touchend',e=>{if(!t0)return;const dx=e.changedTouches[0].clientX-t0.x,dy=e.changedTouches[0].clientY-t0.y,el=t0.el;t0=null;
+  if(el.id==='foeSay'&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();step(dx<0?1:-1)}
+  else if(el.id==='liftCard'&&dy<-50&&Math.abs(dy)>Math.abs(dx)*1.5){swiped=Date.now();const id=S.lift;if(!S.asked[id]){window.open(pick(S.quests.find(q=>q.id===id)).url,'_blank','noopener');S.asked[id]=1;render()}else{posted(id);render()}}},{passive:true});
+ f.addEventListener('click',e=>{if(Date.now()-swiped<500){e.stopPropagation();e.preventDefault()}},true)}
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='Escape'&&tab!=='quests'){tab='quests';render();return}if(tab!=='quests')return;
+ const q=S.quests.find(x=>x.id===S.shown);
+ if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);
+ else if(q&&!st(q)&&/^[1-4]$/.test(e.key)&&cards(q)[+e.key-1]){S.sel[q.id]=+e.key-1;S.lift=q.id;render()}
+ else if(q&&!st(q)&&e.key==='Enter'&&S.lift===q.id){e.preventDefault();if(S.asked[q.id]){posted(q.id);render()}else $('goX')?.click()}
+ else if(q&&!st(q)&&(e.key==='s'||e.key==='S')){skip(q.id);render()}});
+document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(i){const b=$('statsBox');i.setAttribute('aria-expanded',b.classList.toggle('info'));return}
+ const s=e.target.closest('button.st');if(s){const o=!s.classList.contains('open');document.querySelectorAll('button.st.open').forEach(x=>{x.classList.remove('open');x.setAttribute('aria-expanded','false')});if(o){s.classList.add('open');s.setAttribute('aria-expanded','true')}return}
+ const t=e.target.closest('[data-diff],[data-round],[data-t],[data-hv],[data-more],[data-cur],[data-move],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls],[data-visit],[data-boon],[data-accept],[data-vposted]');if(!t)return;
+ if(t.dataset.t){tab=tab===t.dataset.t?'quests':t.dataset.t}
+ else if(t.dataset.hv){S.hv=t.dataset.hv}
  else if(t.dataset.more){S.more=S.more===t.dataset.more?null:t.dataset.more}
- else if(t.dataset.cur){S.dir=S.quests.findIndex(q=>q.id===t.dataset.cur)-S.quests.findIndex(q=>q.id===S.shown);S.cur=t.dataset.cur}
- else if(t.dataset.move){S.sel[t.dataset.move]=+t.dataset.i}
+ else if(t.dataset.cur){S.dir=S.quests.findIndex(q=>q.id===t.dataset.cur)-S.quests.findIndex(q=>q.id===S.shown);S.cur=t.dataset.cur;S.lift=null}
+ else if(t.dataset.move){const id=t.dataset.move,j=+t.dataset.i;S.lift=S.lift===id&&(S.sel[id]??0)===j?null:id;S.sel[id]=j}
  else if(t.dataset.ask){S.asked[t.dataset.ask]=1}
- else if(t.dataset.posted){const q=S.quests.find(x=>x.id===t.dataset.posted),i=S.sel[q.id]??0,m=q.moves?.[i];q.xp=m?moveXp(m,S.round):q.xp;if(m&&E?.skill(m.skill)?.ult&&S.round)S.round.ultUsed=true;S.done[q.id]='posted';delete S.cur;S.dir=1;S.pending+=q.xp;S.combo=(S.combo||0)+1;S.best=Math.max(S.best||0,S.combo);setTimeout(()=>{heroDo('attack');fx($('foe'),`+${q.xp} XP checking`)},50);if(q.post===true)S.today.posts++;else S.today.replies++;tap(q.id,'posted',i)}
- else if(t.dataset.visit){S.visit=+t.dataset.visit<0?-1:+t.dataset.visit}
+ else if(t.dataset.posted)posted(t.dataset.posted);
+ else if(t.dataset.skip)skip(t.dataset.skip);
+ else if(t.dataset.visit){S.visit=+t.dataset.visit;tab='quests'}
  else if(t.dataset.boon){S.boon=t.dataset.boon}
  else if(t.dataset.accept){const n=+t.dataset.accept,boon=S.boon??'postXp',{day,now}=dayNow();
-  if(window.xpLive?.accept){t.disabled=true;t.textContent='Drafting…';window.xpLive.accept(day,now,n,boon).then(sv=>{S.save=sv;render()}).catch(err=>{t.disabled=false;t.textContent='Accept';t.insertAdjacentHTML('afterend',`<p class="why">${esc(err?.message||'Failed')}</p>`)});return}
+  if(window.xpLive?.accept){t.disabled=true;t.textContent='Drafting…';window.xpLive.accept(day,now,n,boon).then(sv=>{S.save=sv;render()}).catch(err=>{t.disabled=false;t.textContent='Accept';t.insertAdjacentHTML('afterend',`<span class="ex">${esc(err?.message||'Failed')}</span>`)});return}
   const w=E.dayWindows(day)[n];S.save=E.accept(S.save||{xp:0,pending:[],seen:[]},day,now,n,boon,{type:w.type,draft:'Shipped the quest board today: patrons visit at random and offer a boon. Posting stays mine.',intentUrl:'https://x.com/intent/post?text=Shipped%20the%20quest%20board%20today'})}
  else if(t.dataset.vposted){const n=+t.dataset.vposted,{day}=dayNow(),before=(S.save?.pending??[]).length;
-  const done=sv=>{const p=sv.pending.at(-1);if(sv.pending.length>before){S.pending+=p.xp;setTimeout(()=>{heroDo('attack');fx($('hero'),`+${p.xp} XP checking`)},50)}S.save=sv;S.visit=undefined;render()};
+  const done=sv=>{const p=sv.pending.at(-1);if(sv.pending.length>before){S.pending+=p.xp;S.today.posts++;setTimeout(()=>{heroDo('attack');fx($('hero'),`+${p.xp} XP checking`)},50)}S.save=sv;S.visit=undefined;render()};
   if(window.xpLive?.posted){window.xpLive.posted(day,n).then(done).catch(()=>{});return}done(E.postVisit(S.save,day,n));return}
- else if(t.dataset.diff){S.diff=t.dataset.diff;settings(true)}
- else if(t.dataset.round){tab='quests';if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render()}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';$('today').insertAdjacentHTML('beforeend',`<p class="why">Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</p>`)});return}S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={};S.combo=0;S.best=0}
- else if(t.dataset.skip){S.done[t.dataset.skip]='skipped';delete S.cur;S.dir=1;S.combo=0;tap(t.dataset.skip,'skipped')}
- else if(t.dataset.undo){const q=S.quests.find(x=>x.id===t.dataset.undo);if(S.done[q.id]==='posted'){S.pending=Math.max(0,S.pending-q.xp);if(q.post===true)S.today.posts--;else S.today.replies--}delete S.done[q.id];delete S.asked[q.id];tap(q.id,'open')}
+ else if(t.dataset.diff){S.diff=t.dataset.diff}
+ else if(t.dataset.round){tab='quests';S.lift=null;if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render()}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';t.insertAdjacentHTML('afterend',`<small>Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</small>`)});return}
+  S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={};S.combo=0;S.best=0}
+ else if(t.dataset.undo){const q=S.quests.find(x=>x.id===t.dataset.undo);if(S.done[q.id]==='posted'){S.pending=Math.max(0,S.pending-q.xp);S.today.replies--}delete S.done[q.id];delete S.asked[q.id];S.cur=q.id;tap(q.id,'open')}
  else if(t.dataset.claim){S.claimed.push(t.dataset.claim);gain(t,+t.dataset.xp)}
  else if(t.dataset.cls){S.cls=t.dataset.cls}
  render()});
 /* Live play (D-7): desk/round.js sets window.xpLive when the page runs as the player's artifact. Without it the desk shows sample data. */
 const kf=n=>n>=1000?(Math.round(n/100)/10)+'k':String(n);
 function tap(id,status,move){window.xpLive?.tap(id,status,move).then(show).catch(()=>{})}
-function show(save,player){if(!save)return;S.save=save;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,replies:q.replies,conf:q.confidence,draft:q.draft,why:q.why,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves}));
+function show(save,player){if(!save)return;S.save=save;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,draft:q.draft,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves}));
  S.done={};for(const q of r?.quests??[]){if(q.status!=='open')S.done[q.postId]=q.status;if(q.chosen!=null)S.sel[q.postId]=q.chosen}S.combo=r?.combo??0;S.best=r?.bestCombo??0;S.pending=(save.pending??[]).reduce((a,x)=>a+x.xp,0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render()}
-/* The live player: real handle, followers, XP and learnings replace every sample number. Parts that later stories fill (loot, stats, guild) show as empty. */
+/* The live player: real handle, followers, XP and learnings replace every sample number. Parts that later stories fill (loot, stats) show as empty. */
 function live(player,save){const day=new Date().toISOString().slice(0,10),rounds=save.rounds??[],todays=rounds.filter(r=>String(r.at).startsWith(day));
  const days=new Set(rounds.map(r=>String(r.at).slice(0,10)));let streak=0;for(let d=new Date();days.has(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-1))streak++;
  Object.assign(S,{live:true,handle:'@'+player.handle,followers:player.followerCount??player.followers?.length??0,startFollowers:player.startFollowers??0,cls:player.cls||S.cls,streak,loot:[],stats:E?E.sheet(save,player).stats:null,
   log:(player.learnings??[]).map(t=>['Voice',t]),today:{round:todays.at(-1)?.n??0,replies:todays.flatMap(r=>r.quests).filter(q=>q.status==='posted').length,posts:0}});
- CLASSES.forEach(c=>{if(!c.starter)c.have=0});$('sampleNote').hidden=true}
+ CLASSES.forEach(c=>{if(!c.starter)c.have=0})}
 window.xpShow=show;
-function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.sel)S.sel={};if(!S.guild)S.guild=START.guild;if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;sky();render();setInterval(()=>{today();stagePatron()},60000);const ro=new ResizeObserver(()=>{sky()});ro.observe($('stageBox'))}
+function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.sel)S.sel={};if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;
+ render();setInterval(render,60000);matchMedia('(min-width:900px)').addEventListener('change',render)}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

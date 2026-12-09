@@ -33,6 +33,9 @@
   --sky2: light-dark(#84c4e6, #84c4e6);
   --ground: light-dark(#8f86b8, #8f86b8);
   --shade: light-dark(rgb(0 0 0 / .35), rgb(0 0 0 / .35));
+  --say: light-dark(#fffdf6, #fffdf6);      /* speech bubbles: the boss says the post */
+  --say-me: light-dark(#e8fff4, #e8fff4);   /* the hero says the draft */
+  --say-ink: light-dark(#1b1424, #1b1424);
   --cloud: light-dark(#eef8fc, #eef8fc);
   --star: light-dark(rgb(255 255 255 / .18), rgb(255 255 255 / .18));
   --brand: var(--acc);
@@ -505,3 +508,51 @@ button.x-stat { position: relative; }
 .x-skillbar .bar i { display: block; height: 100%; background: var(--xp); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
 .x-skillbar b { font: 400 16px var(--font-display); text-align: right; }
 .x-skillbar.thin { color: var(--mute); } .x-skillbar.thin .bar i { background: none; }
+
+/* Battle layout (kit 1.8, D-11): phone = Card hand, desktop = Arena. The boss speaks the post, the hero speaks the draft. */
+.x-field { position: relative; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2)); container-type: inline-size; }
+.x-field .layer { position: absolute; inset: auto 0 var(--floor, 0px) 0; height: 320px; background-repeat: repeat-x; background-position: center bottom; background-size: 640px 320px; image-rendering: pixelated; }
+.x-field .sp-hero, .x-field .sp-foe { position: absolute; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.x-field .sp-hero { width: 192px; height: 256px; background-size: 768px 256px; z-index: 2; }  /* frame 1 of the idle strip, 1x */
+.x-field .sp-foe { width: 256px; height: 256px; background-size: 1024px 256px; z-index: 1; }  /* boss 2x */
+.x-field .x-plate { top: 10px; }
+.x-field.hand { --floor: 168px; background: linear-gradient(to top, var(--track) var(--floor), transparent var(--floor)), linear-gradient(var(--sky1), var(--sky2)); }  /* phone: the ground sits above the card hand, so cards never cover the fight */
+.x-field.hand .layer, .x-field.wide .layer { height: 480px; background-size: 960px 480px; }  /* 3x so the stage fills the sky up to the plates; never a flat band above it */
+.x-field.wide { --floor: 168px; background: linear-gradient(to top, var(--track) var(--floor), transparent var(--floor)), linear-gradient(var(--sky1), var(--sky2)); }  /* desktop Arena: the same hand as the phone, under a wide stage */
+.x-field.wide .x-hand { bottom: 86px; gap: 12px; }
+.x-tabbar.dock { left: 50%; right: auto; width: 420px; transform: translateX(-50%); }  /* desktop: the phone command bar, docked under the cards */
+.x-pips.top { position: absolute; left: 0; right: 0; top: 14px; z-index: 3; }
+.x-sayacts kbd { margin-left: 6px; font: 400 12px var(--font-display); opacity: .7; }
+.x-field.wide .x-skillcard { width: 112px; height: 132px; font-size: 18px; }
+.x-field.wide .x-skillcard small { font-size: 13px; }
+.x-skillcard kbd { position: absolute; top: 4px; left: 6px; font: 400 13px var(--font-display); color: var(--faint); }  /* desktop: number key picks the card */
+.x-say .x-sayacts { display: flex; gap: 6px; margin-top: 8px; }
+.x-say .x-sayacts .btn { height: 32px; padding: 0 10px; font-size: 13px; }  /* the reply action sits on the hero's own bubble, small */
+.x-say { position: absolute; z-index: 4; padding: 8px 10px; border-radius: var(--r); background: var(--say); color: var(--say-ink); border: 2px solid var(--say-ink); box-shadow: 0 2px 0 var(--say-ink); font-size: 13px; line-height: 1.35; }
+.x-say b { display: block; font: 400 16px var(--font-display); }
+.x-say b small { font: 12px var(--font); opacity: .7; margin-left: 4px; }
+.x-say::after { content: ""; position: absolute; bottom: -8px; width: 12px; height: 12px; background: inherit; border-right: 2px solid var(--say-ink); border-bottom: 2px solid var(--say-ink); transform: rotate(45deg); }
+.x-say.foe::after { right: 40px; } .x-say.me::after { left: 40px; }
+.x-say.me { background: var(--say-me); }
+.x-say .t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }  /* long posts: 4 lines, tap the bubble for the rest */
+.x-say.foe.short .t { -webkit-line-clamp: 1; }  /* while the hero speaks, the boss bubble shrinks to one line */
+.x-say .x-swipe { display: block; margin-top: 6px; font-size: 12px; opacity: .7; }
+.x-hand { position: absolute; left: 0; right: 0; bottom: 90px; z-index: 5; display: flex; justify-content: center; align-items: flex-end; gap: 8px; }
+.x-skillcard { position: relative; width: 84px; height: 112px; padding: 6px 4px; border-radius: var(--r); border: 2px solid var(--track-edge); background: linear-gradient(var(--sunk), var(--panel)); box-shadow: inset 0 1px 0 var(--line2), 0 3px 0 var(--track-edge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; font: 400 15px var(--font-display); line-height: 1.05; color: var(--ink); }
+.x-skillcard small { font: 11px var(--font); color: var(--mute); }
+.x-skillcard.up { transform: translateY(-16px); border-color: var(--acc); box-shadow: 0 0 0 2px var(--acc), 0 3px 0 var(--track-edge); }
+.x-skillcard .x-bonus { position: absolute; top: -9px; right: -6px; padding: 0 4px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 14px var(--font-display); line-height: 16px; }
+.x-skillcard.lock { background: var(--track); color: var(--faint); border-style: dashed; border-color: var(--line); box-shadow: none; }
+.x-skillcard.lock img { filter: brightness(0); opacity: .5; }
+.x-tabbar { position: absolute; left: 8px; right: 8px; bottom: 12px; z-index: 6; height: 56px; padding: 0 6px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; border-radius: var(--r); background: linear-gradient(var(--panel), var(--track)); border: 2px solid var(--say-ink); box-shadow: inset 0 0 0 1px var(--track-edge), inset 0 2px 0 var(--line2), 0 3px 0 var(--say-ink); }  /* a framed command bar, like a JRPG menu window */
+.x-tabbar > span { display: grid; place-items: center; height: 100%; }
+.x-tabbar > span > img { width: 44px; height: 44px; padding: 5px; box-sizing: border-box; border-radius: var(--r-sm); background: var(--sunk); border: 1px solid var(--track-edge); box-shadow: inset 0 1px 0 var(--line2), 0 2px 0 var(--track-edge); }  /* each slot a raised tile, the icon 32px */
+.x-tabbar > span.on > img { background: color-mix(in srgb, var(--acc) 22%, var(--sunk)); border-color: var(--acc); box-shadow: inset 0 1px 0 var(--line2), 0 2px 0 var(--acc); transform: translateY(-2px); }
+.x-tabbar .x-herobtn { width: 60px; height: 60px; margin: -24px auto 0; border-radius: var(--r); border: 2px solid var(--say-ink); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--acc) 35%, var(--panel)), var(--panel) 70%); display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--acc), inset 0 0 0 4px var(--say-ink), 0 3px 0 var(--say-ink); }  /* the crest: one for every class, the XPedition icon at 1x (52px), never a cropped hero */
+.x-tabbar .x-herobtn img { width: 52px; height: 52px; margin: -2px; image-rendering: pixelated; }
+.x-tabbar > span.on .x-herobtn { box-shadow: inset 0 0 0 2px var(--acc), inset 0 0 0 4px var(--say-ink), 0 0 0 2px var(--acc), 0 3px 0 var(--say-ink); }
+.x-herosheet { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
+.x-herosheet .face { width: 96px; height: 128px; border-radius: var(--r); background: var(--sunk) no-repeat 0 -4px / 384px 128px; image-rendering: pixelated; border: 1px solid var(--track-edge); }
+.x-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: var(--r); background: var(--track); }
+.x-seg span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border-radius: var(--r-sm); font: 400 17px var(--font-display); color: var(--mute); }
+.x-seg span.on { background: var(--sunk); color: var(--ink); }
