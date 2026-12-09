@@ -1,0 +1,22 @@
+{
+  "name": "xpedition",
+  "version": "0.1.0",
+  "description": "An open-source RPG for growing a small X account by replying. Runs on Claude Code.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test 'engine/*.test.mjs' 'tools/*.test.mjs'",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "art": "node tools/build-art.mjs",
+    "kit": "node kit/build.mjs",
+    "check": "npm run lint && npm test && node tools/build-art.mjs --check && npm run kit"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10"
+  }
+}

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XPedition desk</title>
+<meta name="claude:search" content="An RPG-style character sheet for growing an X account by replying. A pixel-art JRPG-style hero levels up with XP from posted replies, author replies and new followers, fights a ladder of follower milestone bosses, and unlocks new classes through achievements. A daily difficulty picker (Easy, Medium, Hard) sets reply and post targets split into rounds. Tabs hold today's reply and post quests, follower loot to claim, classes, bosses, a guild with a weekly raid and rival, and a learnings log. Sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game: a pocket RPG menu you open once a day
+   IDEA the character sheet + quest log of a 16-bit handheld RPG; your X profile is the hero
+   PICTURE the hero on a sky stage, hand-placed 32x40 pixel sprite scaled by whole numbers, gear by level, XP bar and boss bar
+   COLOUR one night-violet world in both themes, mint XP, coral boss, gold level, class colour on the hero
+   TYPE Jersey 15 for names and numbers + Rubik for text
+   LAYOUT laptop: stage left, sheet right, tabs below; phone: stage, bars, stats, tabs */
+:root{color-scheme:dark;--bg:#1d1533;--pn:#2a2047;--pn2:#33285a;--line:#43366f;--ink:#f6f1ff;--mut:#c0b4e0;--xp:#5ee6a8;--boss:#ff6b57;--gold:#ffd23f;--cls:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Jersey 15",Rubik,sans-serif;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(4vw,16px) 48px}
+.sheet{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+.stage{position:relative;border-radius:8px;overflow:hidden;background:linear-gradient(#4f9fd4 0 22%,#68b2dd 22% 42%,#84c4e6 42% 60%,#a2d5ee 60%);min-height:360px;border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a}
+.stage svg.bgs{position:absolute;inset:0;width:100%;height:100%}
+.spr svg,.hero svg{display:block;margin:0 auto;image-rendering:pixelated}.spr{display:block;margin:0 auto}
+.hero{position:absolute;left:50%;bottom:6%;transform:translateX(-50%)}.hero img{height:min(78%,300px)}
+.hero.jump{animation:jump .7s ease-out}
+@keyframes jump{30%{transform:translate(-50%,-18%)}60%{transform:translate(-50%,0)}80%{transform:translate(-50%,-4%)}}
+.tag{position:absolute;left:14px;top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.pill{font:600 13px Rubik;padding:4px 10px;border-radius:20px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);white-space:nowrap}
+.pill.cl{color:var(--cls);border-color:var(--cls)}
+.streak{position:absolute;right:12px;top:10px;text-align:right;background:rgba(20,14,40,.55);border-radius:6px;padding:6px 10px}
+.streak .num{font-size:30px;line-height:1;color:var(--gold)}.streak small{display:block;font-size:13px;color:var(--mut)}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:14px}
+.lvrow{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(30px,4.6vw,44px);line-height:1.05;margin:0}
+.lv{font-size:clamp(34px,5vw,52px);line-height:1;color:var(--gold);margin-left:auto}.lv small{font-size:16px;color:var(--mut);margin-right:6px}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 0}
+.bar{margin-top:12px}
+.bh{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);margin-bottom:4px}.bh b{color:var(--ink);font-family:"Jersey 15";font-size:16px;white-space:nowrap}
+.tr{height:12px;border-radius:2px;background:#160f29;border:1px solid #0f0a1d;overflow:hidden}
+.tr i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1);background:repeating-linear-gradient(90deg,var(--c) 0 5px,color-mix(in srgb,var(--c) 70%,#000) 5px 6px)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px}
+.st{display:grid;grid-template-columns:4.6em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px}
+.st span:first-child{font-family:"Jersey 15";font-weight:700}
+.st .tr{height:10px;border-width:1px}.st b{font-family:"Jersey 15";text-align:right}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+nav{display:flex;gap:6px;margin:18px 0 12px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;min-height:46px;padding:0 16px;border-radius:6px;border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;background:var(--pn);color:var(--mut);font:700 16px "Jersey 15";cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav .b{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:8px;background:var(--boss);color:#fff;font-size:13px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.q{background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:opacity .3s}
+.q.done{opacity:.5}
+.qt{display:flex;gap:10px;align-items:center}
+.av{width:40px;height:40px;border-radius:8px;display:grid;place-content:center;background:var(--pn2);font:700 18px "Jersey 15";flex:none}
+.who{font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meta{font-size:13px;color:var(--mut)}
+.rw{margin-left:auto;text-align:right;flex:none}.rw b{font-family:"Jersey 15";color:var(--xp);font-size:18px;display:block;line-height:1}.rw small{font-size:13px;color:var(--mut)}
+.post{font-size:14px;color:var(--mut);margin:0}
+.dr{margin:0;padding:10px 12px;background:#1a1230;border-radius:8px;border-left:4px solid var(--cls)}
+.why{font-size:13px;color:var(--mut);margin:0}
+.acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;background:var(--pn2);color:var(--ink);font:700 16px "Jersey 15";text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--xp);border-color:var(--xp);color:#10261c}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#2b2100}
+.btn:active{transform:translateY(2px)}
+.loot{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:12px}
+.chest{width:48px;height:48px}
+.loot p{margin:0;font-size:14px;color:var(--mut)}.loot .who{white-space:normal}
+.conf{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid currentColor;margin-left:6px;white-space:nowrap}
+.list{display:flex;flex-direction:column;gap:10px}
+.cls{background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:12px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
+.cls.on{border-color:var(--cc);box-shadow:inset 0 0 0 1px var(--cc)}
+.cls.lock .spr{filter:brightness(0) opacity(.55)}
+.cls h2{font-size:20px;margin:0;color:var(--cc)}.cls.lock h2{color:var(--mut)}.cls p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.cls .tr{height:10px;border-width:1px;margin-top:6px}
+.boss{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:10px 12px}
+.boss.now{border-color:var(--boss)}.boss.dead{opacity:.6}
+.boss .n{font:700 22px "Jersey 15";color:var(--boss);text-align:center;white-space:nowrap}.boss.dead .n{color:var(--xp)}
+.boss p{margin:0;font-size:14px;color:var(--mut)}
+.guild{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.mem{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.mem:last-child{border:0}.mem b{font-family:"Jersey 15";color:var(--gold);white-space:nowrap}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;text-align:center}
+.vs .num{font-size:26px}.vs .x{font:700 22px "Jersey 15";color:var(--boss)}
+.log{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;background:var(--pn);border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;border-radius:8px;padding:14px}
+.log b{font-family:"Jersey 15";color:var(--gold);white-space:nowrap}.log span{font-size:15px}
+.gear{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.gear span{font-size:13px;padding:4px 10px;border-radius:8px;border:1px dashed var(--line);color:var(--mut)}.gear span.got{border-style:solid;border-color:var(--gold);color:var(--gold)}
+.fx{position:fixed;pointer-events:none;font:700 22px "Jersey 15";color:var(--xp);text-shadow:0 2px 0 #000;animation:up 1s ease-out forwards;z-index:9}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+.lvup{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:rgba(15,10,29,.82);z-index:10;animation:fade 2.2s ease forwards;pointer-events:none}
+.lvup .num{font-size:clamp(48px,12vw,96px);color:var(--gold);line-height:1;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.lvup p{margin:8px 0 0;font-size:18px}
+@keyframes pop{from{transform:scale(.3)}}@keyframes fade{0%,75%{opacity:1}100%{opacity:0}}
+.today{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:16px;align-items:center}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;border-radius:6px;border:1px solid #0f0a1d;box-shadow:inset 0 1px 0 #574a8a;background:var(--pn2);color:var(--mut);font:700 16px "Jersey 15";cursor:pointer;padding:0 12px}.seg button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2b2100}
+.coach{font-size:14px;color:var(--mut);margin:8px 0 0}
+.pend{color:var(--gold);font-size:13px;margin-left:6px}
+@media(max-width:760px){.today{grid-template-columns:minmax(0,1fr)}}
+.brand{display:flex;align-items:center;gap:10px;margin:0 0 12px}.brand img{display:block;width:312px;height:104px;image-rendering:pixelated}
+.foe{position:absolute;right:10px;bottom:10px;width:128px;height:128px;image-rendering:pixelated;animation:x-bob 2.4s steps(2) infinite}
+@keyframes x-bob{50%{transform:translateY(-2px)}}
+.boss .art{width:64px;height:64px;display:block;margin:0 auto}.boss.lock .art{filter:brightness(0);opacity:.45}
+@media(max-width:760px){.brand img{width:156px;height:52px}.foe{width:128px;height:128px}}
+.sample{font-size:13px;color:var(--mut);margin:18px 0 0}
+@media(max-width:760px){.sheet{grid-template-columns:minmax(0,1fr)}.stage{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+  <header class="brand"><img src="../art/logo/xpedition_wordmark.png" alt="XPedition"></header>
+  <div class="sheet">
+    <div class="stage" id="stageBox">
+      <svg class="bgs" id="bgs" aria-hidden="true"></svg>
+      <div class="tag"><span class="pill cl" id="clsPill"></span><span class="pill" id="tierPill"></span></div>
+      <div class="streak"><span class="num" id="streak"></span><small>day streak</small></div>
+      <div class="hero" id="hero" role="img" aria-label="Your character"></div>
+      <img class="foe" id="foe" alt="">
+    </div>
+    <div class="side">
+      <div class="box">
+        <div class="lvrow"><div><h1 id="handle"></h1><p class="sub" id="title"></p></div><div class="lv num"><small>Lv</small><span id="lv"></span></div></div>
+        <div class="bar"><div class="bh"><span>XP to level <span id="nlv"></span></span><b id="xpTxt"></b></div><div class="tr"><i id="xpBar" style="--c:var(--xp)"></i></div></div>
+        <div class="bar"><div class="bh"><span>Boss: <span id="bossName"></span></span><b id="bossTxt"></b></div><div class="tr"><i id="bossBar" style="--c:var(--boss)"></i></div></div>
+        <div class="gear" id="gear"></div>
+      </div>
+      <div class="box">
+        <div class="stats" id="stats"></div>
+        <p class="note">Stats come from your last 14 days on X and update every round.</p>
+      </div>
+    </div>
+  </div>
+  <div class="box today" id="today"></div>
+  <nav role="tablist" id="tabs"></nav>
+  <section id="panel"></section>
+  <p class="sample">Sample data: the skill writes your real rounds into this page.</p>
+</div>
+<script>
+{
+const K='#1a1226';
+const CLASSES=[
+ {id:'builder',name:'Builder',col:'#ffb23f',starter:true,style:'Shows the thing you made. "I built this for that exact pain."',move:'Name what you built and get the author to reply'},
+ {id:'scout',name:'Archer',col:'#3fcf8e',starter:true,style:'Asks the sharp question everyone else skipped.',move:'A question back that starts a 3+ reply thread'},
+ {id:'sage',name:'Wizard',col:'#9b7bff',unlock:'10 authors reply to you',have:7,need:10,style:'One concrete fix or how-to, no fluff.',move:'A tip the author thanks you for'},
+ {id:'jester',name:'Jester',col:'#ff5a6e',unlock:'One reply with 20+ likes',have:12,need:20,style:'Funny, relatable, a bit self-roasting.',move:'Out-like the post\'s median reply'},
+ {id:'duelist',name:'Knight',col:'#4cc3ff',unlock:'5 replies that drew a counter-reply',have:2,need:5,style:'Picks a side on polls and debates, no hedging.',move:'Take a side and get a counter-reply'}];
+const BOSSES=[[10,'The First Ten','Guild invites'],[25,'Echo Wisp','Daily quests x2'],[50,'Half Hundred','Goal coach'],[100,'Hundred Club Golem','Original-post quests'],[250,'The Mute Wall','Rival matches'],[500,'The Creator Gate','Real X unlock: Creator Subscriptions'],[1000,'The Thousand','Mentor badge'],[2500,'Signal Tower','Prestige gear'],[5000,'The Algorithm','Legend title'],[10000,'Blue Dragon','Prestige: the ladder restarts at x2']];
+const BOSS_ART={10:'10_the_first_ten',25:'25_echo_wisp',50:'50_half_hundred',100:'100_hundred_club_golem',250:'250_the_mute_wall',500:'500_the_creator_gate'};
+const bossImg=n=>BOSS_ART[n]?`../art/bosses/${BOSS_ART[n]}.png`:'';
+const GEAR=[[3,'Mantle','lv'],[6,'Banner','lv'],[10,'Badge','f'],[50,'Golden aura','f']];
+const DIFF={easy:{n:'Easy',r:15,p:1},medium:{n:'Medium',r:50,p:2},hard:{n:'Hard',r:100,p:3}};
+const START={handle:'@yourhandle',diff:'medium',today:{replies:23,posts:1,round:5},pending:0,goal:{n:50,days:12,pull:1.5},cls:'builder',xp:1640,followers:14,startFollowers:1,streak:2,claimed:[],done:{},
+ quests:[
+  {id:'p1',post:true,a:'Original post',h:'',f:'',age:0,replies:0,xp:20,conf:80,post_:'',draft:'Day 3 of building a game that turns growing on X into an RPG. My Builder just hit level 5. Replies earned 13 followers so far, posts earned 0. Replies win.',why:'Build-in-public update from today\'s numbers'},
+  {id:'q1',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,replies:4,xp:10,conf:86,post:'Shipping my side project after the kids sleep. What do you cut first when time is short?',draft:'Same boat, two kids and a day job. I cut features, never the daily ship. Smallest thing that works, then I sleep.',why:'Dad builder asking a question, replies to commenters'},
+  {id:'q2',a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,replies:7,xp:10,conf:81,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. It feels like a dev team, Cursor feels like a faster me. Solo, I want the team.',why:'Poll-style, take a side'},
+  {id:'q3',a:'Lena Ships',h:'lenaships',f:'1.8k',age:18,replies:2,xp:10,conf:78,post:'My agent keeps ignoring my 400-line spec. Anyone else?',draft:'Yes! I moved my specs to .html so I actually read what the agent will do. Shorter contract, clear goal, way fewer misses.',why:'Pain point you solved yourself'}],
+ loot:[
+  {id:'l1',h:'mayabuilds',how:'You replied to her post about shipping after bedtime',conf:'direct'},
+  {id:'l2',h:'tomcodes',how:'Replied in the same thread as you on the Cursor poll',conf:'likely'},
+  {id:'l3',h:'quietbuilder',how:'Found you another way',conf:'other'}],
+ guild:{name:'Night Shift Builders',raid:{label:'Weekly raid: 40 author replies as a guild',have:27,need:40},
+  members:[['@yourhandle','builder',6,'+13'],['@ana_ships','scout',8,'+21'],['@kodaidev','sage',11,'+9'],['@remy_makes','builder',4,'+6'],['@dadstack','jester',7,'+15']],
+  rival:{h:'@pixelpete',cls:'duelist',me:13,them:9}},
+ log:[['Day 2','Questions back get the author to reply about 1 in 2 times.'],['Day 2','Fresh posts under 25 minutes old pull 3x the views.'],['Day 1','Generic praise gets under 30 views. Take a side.']],
+ stats:{REACH:31,CHARM:48,SPEED:62,PULL:37,VOICE:22,GRIT:15}};
+const SD={REACH:'Median views per reply',CHARM:'Share of authors who replied back',SPEED:'How fast you reply to fresh posts',PULL:'Followers per 10 replies',VOICE:'Drafts you posted with light edits',GRIT:'Streak and rounds finished'};
+let S;let tab='quests';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lvOf=xp=>Math.max(1,Math.floor(Math.sqrt(xp/50)));
+const xpFor=n=>50*n*n;
+const cls=id=>CLASSES.find(c=>c.id===(id||S.cls))||CLASSES[0];
+/* Art: hand-placed pixel sprites on a 32x40 grid, drawn as SVG rects and scaled by whole numbers only */
+const PAL={K:'#1b1424',S:'#f4c9a4',s:'#d99a7a',E:'#1b1424',w:'#ffffff',M:'#a8504a',R:'#f08b80',B:'#3b4a7a',b:'#2b3560',T:'#5a3a22',t:'#3a2412',G:'#ffd23f',Y:'#ffd23f',y:'#d49a00',l:'#fff2a0',m:'#d7dee8',n:'#8494ad',o:'#7af0ff',x:'#e2454f',q:'#4cc3ff',z:'rgba(0,0,0,.28)'};
+const CP={builder:{A:'#f08a24',a:'#b85d12',L:'#ffb866',H:'#5a3a2a',h:'#3e2618'},scout:{A:'#3fae6e',a:'#257a4a',L:'#7ad9a0',H:'#7a4a2a',h:'#55301a'},sage:{A:'#7b5cff',a:'#5238c4',L:'#a995ff',H:'#e6e1f0',h:'#b9b2cc'},jester:{A:'#e2454f',a:'#a82a35',L:'#ff8a92',H:'#f2b04a',h:'#c4802a'},duelist:{A:'#3a7bd5',a:'#25569e',L:'#7fb0f0',H:'#2a2a3a',h:'#1a1a26'}};
+const BASE={4:'...........KKKKKKKKKK',5:'.........KKHHHHHHHHHHKK',6:'........KHHHHHHHHHHHHHHK',7:'.......KHHHHHHHHHHHHHHHhK',8:'.......KHHHHHHHHHHHHHHhhK',9:'.......KHHSSSSSSSSSSSHhhK',10:'.......KHSSSSSSSSSSSSShhK',11:'.......KSSSEwSSSSEwSSSshK',12:'.......KSSSEESSSSEESSSshK',13:'.......KSSRSSSSSSSSSRsshK',14:'.......KSSSSSSSMMSSSSsshK',15:'........KSSSSSSSSSSSSssK',16:'.........KKSSSSSSSSSsKK',17:'...........KKSSSSsKK',18:'.........KKAAAAAAAAAAKK',19:'........KAALAAAAAAAAaaK',20:'.......KAKALAAAAAAAaaKaK',21:'.......KAKALAAAAAAAaaKaK',22:'.......KAKALAAAAAAAaaKaK',23:'.......KAKGGGGGGGGGGGKaK',24:'.......KAKaAAAAAAAAaaKaK',25:'.......KSKaAAAAAAAAaaKsK',26:'.......KSSKAAAAAAAAaKssK',27:'........KK.KAAAAAAaK.KK',28:'...........KBBBBBBbbK',29:'...........KBBBBKBbbK',30:'...........KBBBKKBbbK',31:'...........KBBBK.KBbK',32:'...........KBBBK.KBbK',33:'...........KTTTK.KTtK',34:'..........KTTTTK.KTTtK',35:'..........KKKKKK.KKKKK',36:'.........zzzzzzzzzzzzzz'};
+const FIST={22:'........................KSSTSK',23:'........................KKKTKK',24:'.....................KK_',25:'.....................K__',26:'....................K___'};
+const LAYERS={
+ builder:[{2:'...........KKKKKKKKKK',3:'.........KKYYlYYYYYYKK',4:'........KYYYlYYYYYYYyyK',5:'........KYYYlYYYYYYYyyK',6:'.....KKKKKKKKKKKKKKKKKKKKK',7:'.....KyyyyyyyyyyyyyyyyyyyK',8:'......KKKKKKKKKKKKKKKKKKK',24:'.........mn'},
+  {10:'.........................KKKKKKK',11:'.........................KmmmmnK',12:'.........................KnnnnnK',13:'.........................KKKKKKK',14:'..........................KTK',15:'..........................KTK',16:'..........................KTK',17:'..........................KTK',18:'..........................KTK',19:'..........................KTK',20:'..........................KTK',21:'..........................KTK',...FIST,24:'..........................KTK',25:'..........................KKK'}],
+ scout:[{3:'..........KKKKKKKKKKKK',4:'.........KAAAAAAAAAAAaK',5:'........KAALAAAAAAAAAaaK',6:'.......KAALAAAAAAAAAAAaaK',7:'.......KALAAAAAAAAAAAAAaK',8:'.......KAAHHHHHHHHHHHHaaK',9:'.......KA..............aK',10:'.......KA..............aK',11:'.......KA..............aK',12:'.......KA..............aK',13:'.......KA..............aK',14:'.......KA..............aK',15:'........KA............aK',17:'.........KxxxxxxxxxxK',19:'..........T',20:'...........TT',21:'.............TT',22:'...............TT'}],
+ sage:[{0:'...............KK',1:'..............KAK',2:'.............KAAaK',3:'............KALAAaK',4:'...........KAALAAAaK',5:'..........KAALAAAAAaK',6:'....KKKKKKKKKKKKKKKKKKKKKK',7:'....KaaaaGaaaaaaaaaaGaaaaK',8:'......KKKKKKKKKKKKKKKKKKK',28:'..........KAAAAAAAAAaaK',29:'..........KAAAAAAAAAaaK',30:'.........KALAAAAAAAAAaaK',31:'.........KALAAAAAAAAAaaK',32:'.........KAAAAAAAAAAAaaK',33:'........KAAAAAAAAAAAAAaaK',34:'........KKKKKKKKKKKKKKKKK',35:'..........______________',36:'........zzzzzzzzzzzzzzzzz'},
+  {2:'..........................KKKK',3:'.........................KowooK',4:'.........................KooooK',5:'..........................KKKK',...Object.fromEntries([6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,24,25,26,27,28,29,30,31,32,33].map(r=>[r,'..........................KTK'])),...FIST,34:'..........................KKK'}],
+ jester:[{1:'.....KGK..............KGK',2:'......KAK............KqK',3:'.......KAAK........KqqK',4:'........KAAAKKKKKKKqqqK',5:'........KAAAAAAAqqqqqqK',6:'.......KAAAAAAAAqqqqqqqK',7:'.......KGGGGGGGGGGGGGGGGK',19:'................qqqqq',20:'................qqqqq',21:'................qqqqq',22:'................qqqqq',24:'................qqq',25:'................qqq',26:'................qqq'},
+  {13:'..........................KK',14:'.........................KxxK',15:'.........................KxxK',16:'..........................KK',17:'.............................KK',18:'............................KqqK',19:'............................KqqK',20:'.............................KK'}],
+ duelist:[{1:'...............KxxK',2:'..............KxxK',3:'.........KKKKKKKKKKKKK',4:'........KmmlmmmmmmmmnnK',5:'.......KmmlmmmmmmmmmmnnnK',6:'.......KmmlmmmmmmmmmmnnnK',7:'.......KmmmmmmmmmmmmmnnnK',8:'.......KnnnnnnnnnnnnnnnnK',9:'.......Km..............nK',10:'.......Km..............nK',18:'......KmmmK..........KmmmK',21:'............G',22:'...........GGG',24:'............G'},
+  {...Object.fromEntries([8,9,10,11,12,13,14,15,16,17,18,19,20].map(r=>[r,'..........................KwK'])),7:'...........................K',21:'........................KGGGGGK',...FIST}]};
+function grid(id,lv,f){const g=[];for(let r=0;r<40;r++)g.push(Array(32).fill('.'));
+ const put=(rows)=>{for(const r in rows){[...rows[r]].forEach((ch,c)=>{if(ch!=='.'&&c<32)g[r][c]=ch})}};
+ put(BASE);(LAYERS[id]||[]).forEach(put);
+ if(lv>=3){g[18]=[...'........KCCCCCCCCCCCCCCK........'];g[19]=[...'.......KCCCCCCCCCCCCCCCCK.......'];g[20][7]='K';g[20][24]='K';for(let c=9;c<=22;c++)g[20][c]=g[20][c]==='K'?'K':g[20][c];}
+ if(lv>=6){for(let r=4;r<=36;r++){g[r][2]='K';g[r][3]='T';g[r][4]='K'}for(let r=5;r<=11;r++)for(let c=5;c<=9-(r>8?r-8:0);c++)g[r][c]=(r===5||r===11-(0)||c===9-(r>8?r-8:0))?'K':'A';g[3][3]='G'}
+ if(f>=10&&g[21][13]!=='.')g[21][13]='G';
+ if(f>=50)[[2,4],[6,28],[14,2],[30,29],[1,22]].forEach(([r,c])=>{if(g[r][c]==='.')g[r][c]='G'});
+ return g}
+const ART={builder:'../art/px/builder_male.png',scout:'../art/px/archer_female.png',sage:'../art/px/wizard_male.png',jester:'../art/px/jester_female.png',duelist:'../art/px/knight_male.png'};
+function sprite(id,lv,f,N){if(ART[id]){const big=N>=4;return `<img src="${ART[id]}" alt="" style="height:${big?256:40*N}px;width:auto;display:block;margin:0 auto;image-rendering:${big?'pixelated':'auto'}">`}const g=grid(id,lv,f),P=Object.assign({},PAL,CP[id]||CP.builder);P.C=shade(P.A,-.45);let o='';
+ g.forEach((row,r)=>{let c=0;while(c<32){const ch=row[c];if(ch==='.'||ch==='_'){c++;continue}let e=c;while(e+1<32&&row[e+1]===ch)e++;o+=`<rect x="${c}" y="${r}" width="${e-c+1}" height="1" fill="${P[ch]||'#f0f'}"/>`;c=e+1}});
+ return `<svg viewBox="0 0 32 40" width="${32*N}" height="${40*N}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${o}</svg>`}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=f<0?0:255,a=Math.abs(f);r=Math.round(r+(m-r)*a);g=Math.round(g+(m-g)*a);b=Math.round(b+(m-b)*a);return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+function heroScale(){const w=$('stageBox').clientWidth||300;return Math.max(3,Math.min(7,Math.floor(w*0.5/32)))}
+function sky(){const s=$('bgs'),W=s.clientWidth||400,H=s.clientHeight||360,u=4;let o='';
+ const cloud=(x,y,k,col)=>{const shape=['....XXXX......','..XXXXXXXX.XX..','.XXXXXXXXXXXXXX','XXXXXXXXXXXXXXXX','.XXXXXXXXXXXXXX.'];shape.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='X')o+=`<rect x="${x+c*u*k}" y="${y+r*u*k}" width="${u*k}" height="${u*k}" fill="${col}"/>`}))};
+ cloud(W*.05,H*.14,1,'#eaf6fb');cloud(W*.62,H*.08,1,'#ffffff');cloud(W*.35,H*.36,1.5,'#d3ecf6');cloud(-20,H*.5,2,'#c3e3f1');cloud(W*.7,H*.46,2,'#c3e3f1');
+ o+=`<rect x="0" y="${Math.round(H*.74)}" width="${W}" height="${H}" fill="#8f86b8"/><rect x="0" y="${Math.round(H*.74)}" width="${W}" height="4" fill="#b3abd6"/>`;
+ s.innerHTML=o}
+function sheet(){const c=cls(),lv=lvOf(S.xp),nx=xpFor(lv+1),cur=xpFor(lv);
+ document.documentElement.style.setProperty('--cls',c.col);
+ $('hero').innerHTML=sprite(c.id,lv,S.followers,heroScale());$('clsPill').textContent=c.name;
+ const tier=1+GEAR.filter(g=>g[2]==='lv'?lv>=g[0]:S.followers>=g[0]).length;$('tierPill').textContent='Tier '+tier;
+ $('streak').textContent=S.streak;$('handle').textContent=S.handle;$('title').textContent=`${c.name} · ${S.followers} followers`;
+ $('lv').textContent=lv;$('nlv').textContent=lv+1;$('xpTxt').innerHTML=`${S.xp-cur} / ${nx-cur}${S.pending?`<span class="pend">+${S.pending} checking</span>`:''}`;$('xpBar').style.width=Math.min(100,(S.xp-cur)/(nx-cur)*100)+'%';
+ const b=BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);$('bossName').textContent=b[1];$('bossTxt').textContent=`${S.followers} / ${b[0]}`;$('bossBar').style.width=Math.min(100,S.followers/b[0]*100)+'%';{const f=$('foe'),src=bossImg(b[0]);f.hidden=!src;if(src){f.src=src;f.alt=b[1]}}
+ $('gear').innerHTML=GEAR.map(g=>{const got=g[2]==='lv'?lv>=g[0]:S.followers>=g[0];return `<span class="${got?'got':''}">${g[1]} · ${g[2]==='lv'?'Lv '+g[0]:g[0]+' followers'}</span>`}).join('');
+ $('stats').innerHTML=Object.entries(S.stats).map(([k,v])=>`<div class="st" title="${SD[k]}"><span>${k}</span><div class="tr"><i style="width:${v}%;--c:${k==='GRIT'?'var(--gold)':'var(--cls)'}"></i></div><b>${v}</b></div>`).join('')}
+const CH='<svg class="chest" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="4" width="10" height="7" fill="#9a6b3f"/><rect x="1" y="3" width="10" height="3" fill="#b5824f"/><rect x="1" y="6" width="10" height="1" fill="#1a1226"/><rect x="5" y="5" width="2" height="3" fill="#ffd23f"/></svg>';
+function tabs(){const open=S.quests.filter(q=>!S.done[q.id]).length,unc=S.loot.filter(l=>!S.claimed.includes(l.id)).length;
+ const T=[['quests','Quests',open],['loot','Loot',unc],['classes','Classes',0],['bosses','Bosses',0],['guild','Guild (v2)',0],['log','Learned',0]];
+ $('tabs').innerHTML=T.map(([id,n,c])=>`<button role="tab" aria-selected="${tab===id}" data-t="${id}">${n}${c?`<span class="b">${c}</span>`:''}</button>`).join('')}
+const cv=(id,N)=>`<span class="spr">${sprite(id,lvOf(S.xp),S.followers,N)}</span>`;
+function panel(){let h='';const lv=lvOf(S.xp);
+ if(tab==='quests')h='<div class="grid">'+S.quests.map(q=>{const d=S.done[q.id];const url='https://x.com/intent/post?text='+encodeURIComponent(q.draft);if(q.post)return `<article class="q ${d?'done':''}" style="border-color:var(--gold)"><div class="qt"><div class="av" style="background:var(--gold);color:#2b2100">P</div><div><div class="who">Original post</div><div class="meta">Unlocked after round 1</div></div><div class="rw"><b>+${q.xp} XP</b><small>${q.conf}% sure</small></div></div><p class="dr">${esc(q.draft)}</p><p class="why">${esc(q.why)}</p><div class="acts">${d?`<span class="btn">Posted</span><button class="btn" data-undo="${q.id}">Undo</button>`:`<a class="btn pri" href="${url}" target="_blank" rel="noopener" data-post="${q.id}">Post on X</a><button class="btn" data-skip="${q.id}">Skip</button>`}</div></article>`;
+  return `<article class="q ${d?'done':''}"><div class="qt"><div class="av">${esc(q.a[0])}</div><div><div class="who">${esc(q.a)}</div><div class="meta">@${esc(q.h)} · ${esc(q.f)} · ${q.age} min · ${q.replies} replies</div></div><div class="rw"><b>+${q.xp} XP</b><small>${q.conf}% sure</small></div></div>
+  <p class="post">${esc(q.post)}</p><p class="dr">${esc(q.draft)}</p><p class="why">${esc(q.why)}</p>
+  <div class="acts">${d?`<span class="btn">${d==='posted'?'Posted':'Skipped'}</span><button class="btn" data-undo="${q.id}">Undo</button>`:`<a class="btn pri" href="${url}" target="_blank" rel="noopener" data-post="${q.id}">Reply on X</a><button class="btn" data-skip="${q.id}">Skip</button>`}</div></article>`}).join('')+'</div>';
+ if(tab==='loot')h='<div class="list">'+S.loot.map(l=>{const c=S.claimed.includes(l.id),col=l.conf==='direct'?'var(--xp)':l.conf==='likely'?'var(--gold)':'var(--mut)',xp=l.conf==='other'?25:100;
+  return `<div class="loot">${CH}<div><div class="who">@${esc(l.h)} followed you<span class="conf" style="color:${col}">${l.conf}</span></div><p>${esc(l.how)}</p></div>${c?`<span class="meta">+${xp} XP claimed</span>`:`<button class="btn gold" data-claim="${l.id}" data-xp="${xp}">Claim +${xp}</button>`}</div>`}).join('')+'</div>';
+ if(tab==='classes')h='<div class="grid">'+CLASSES.map(c=>{const lock=!c.starter&&c.have<c.need,on=c.id===S.cls;
+  return `<div class="cls ${on?'on':''} ${lock?'lock':''}" style="--cc:${c.col}">${cv(c.id,2)}<div><h2>${c.name}${on?' · yours':''}</h2><p>${lock?'Locked':c.starter?'Starter class':'Unlocked'}. ${c.style}</p>${lock?`<p>Unlock: ${c.unlock} (${c.have}/${c.need})</p><div class="tr"><i style="width:${c.have/c.need*100}%;--c:${c.col}"></i></div>`:`<p>Signature move: ${c.move}, +50 XP.</p>${on?'':`<button class="btn" style="margin-top:8px" data-cls="${c.id}">Switch</button>`}`}</div></div>`}).join('')+'</div>';
+ if(tab==='bosses'){const cur=(BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1))[0];h='<div class="list">'+BOSSES.map(([n,name,un])=>{const dead=S.followers>=n,now=n===cur,pre=dead&&n<=S.startFollowers;
+  return `<div class="boss ${dead?'dead':''} ${now?'now':''} ${!dead&&!now?'lock':''}"><div>${bossImg(n)?`<img class="art" src="${bossImg(n)}" alt="">`:''}<div class="n">${n>=1000?n/1000+'k':n}</div></div><div><div class="who">${name}${now?' · fighting now':''}</div><p>Unlocks: ${un}${pre?' · cleared before you joined':''}</p></div><span class="meta">${dead?'Defeated':now?`${S.followers}/${n}`:'Locked'}</span></div>`}).join('')+'</div>'}
+ if(tab==='guild'){const G=S.guild,R=G.rival;h=`<div class="guild"><div class="box"><h2 style="margin:0 0 4px">${esc(G.name)}</h2><div class="bar"><div class="bh"><span>${esc(G.raid.label)}</span><b>${G.raid.have}/${G.raid.need}</b></div><div class="tr"><i style="width:${G.raid.have/G.raid.need*100}%;--c:var(--boss)"></i></div></div>
+  <div style="margin-top:10px">${G.members.map(([hd,c,l,g])=>`<div class="mem">${cv(c,2)}<div><div class="who">${esc(hd)}</div><div class="meta">${cls(c).name} · Lv ${l}</div></div><b>${esc(g)} this week</b></div>`).join('')}</div></div>
+  <div class="box"><h2 style="margin:0 0 10px">Weekly rival</h2><div class="vs"><div>${cv(S.cls,2)}<div class="num">+${R.me}</div><div class="meta">you</div></div><div class="x">VS</div><div>${cv(R.cls,2)}<div class="num">+${R.them}</div><div class="meta">${esc(R.h)}</div></div></div><p class="note">Same follower band, growth this week. Guildmates never reply to each other's posts for points, so there are no engagement rings.</p></div></div>`}
+ if(tab==='log')h='<div class="log">'+S.log.map(([d,t])=>`<b>${esc(d)}</b><span>${esc(t)}</span>`).join('')+'</div>';
+ $('panel').innerHTML=h;}
+function today(){const D=DIFF[S.diff],T=S.today,need=S.goal.n-S.followers,perDay=Math.ceil(need/S.goal.days/ (S.goal.pull/10));
+ $('today').innerHTML=`<div><div class="seg" role="group" aria-label="Today's difficulty">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('')}</div><p class="coach">Goal: ${S.goal.n} followers in ${S.goal.days} days. ${need} to go at ${S.goal.pull} per 10 replies, so about ${perDay} replies a day.</p></div>
+ <div><div class="bar" style="margin:0"><div class="bh"><span>Replies today</span><b>${T.replies} / ${D.r}</b></div><div class="tr"><i style="width:${Math.min(100,T.replies/D.r*100)}%;--c:var(--xp)"></i></div></div><div class="bar"><div class="bh"><span>Posts today</span><b>${T.posts} / ${D.p}</b></div><div class="tr"><i style="width:${Math.min(100,T.posts/D.p*100)}%;--c:var(--gold)"></i></div></div></div>
+ <div style="text-align:center"><button class="btn pri" data-round="1">Next round</button><div class="meta" style="margin-top:6px">Round ${T.round} of ${Math.ceil(D.r/5)}</div></div>`}
+function render(){sheet();today();tabs();panel()}
+function fx(el,txt){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx';f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');const h=$('hero');h.classList.remove('jump');void h.offsetWidth;h.classList.add('jump');
+ if(lvOf(S.xp)>before){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div><div class="num">Level ${lvOf(S.xp)}</div><p>${esc(cls().name)} grows stronger</p></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2200)}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-diff],[data-round],[data-t],[data-post],[data-skip],[data-undo],[data-claim],[data-cls]');if(!t)return;
+ if(t.dataset.t){tab=t.dataset.t}
+ else if(t.dataset.post){const q=S.quests.find(x=>x.id===t.dataset.post);S.done[q.id]='posted';S.pending+=q.xp;if(q.post)S.today.posts++;else S.today.replies++;fx(t,'+'+q.xp+' XP pending')}
+ else if(t.dataset.diff){S.diff=t.dataset.diff}
+ else if(t.dataset.round){S.today.round++;S.done={};S.xp+=S.pending;S.pending=0;tab='quests'}
+ else if(t.dataset.skip){S.done[t.dataset.skip]='skipped'}
+ else if(t.dataset.undo){const q=S.quests.find(x=>x.id===t.dataset.undo);if(S.done[q.id]==='posted'){S.pending=Math.max(0,S.pending-q.xp);if(q.post)S.today.posts--;else S.today.replies--}delete S.done[q.id]}
+ else if(t.dataset.claim){S.claimed.push(t.dataset.claim);gain(t,+t.dataset.xp)}
+ else if(t.dataset.cls){S.cls=t.dataset.cls}
+ render()});
+function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.guild)S.guild=START.guild;if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;sky();render();const ro=new ResizeObserver(()=>{sky();$('hero').innerHTML=sprite(cls().id,lvOf(S.xp),S.followers,heroScale())});ro.observe($('stageBox'))}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body></html>
