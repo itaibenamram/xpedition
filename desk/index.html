@@ -107,6 +107,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--xp);outline-offset:
 @media(max-width:760px){.brand img{width:156px;height:52px}.foe{width:128px;height:128px}}
 .sample{font-size:13px;color:var(--mut);margin:18px 0 0}
 @media(max-width:760px){.sheet{grid-template-columns:minmax(0,1fr)}.stage{min-height:320px}}
+[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="wrap">
@@ -126,7 +127,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--xp);outline-offset:
         <div class="bar"><div class="bh"><span>Boss: <span id="bossName"></span></span><b id="bossTxt"></b></div><div class="tr"><i id="bossBar" style="--c:var(--boss)"></i></div></div>
         <div class="gear" id="gear"></div>
       </div>
-      <div class="box">
+      <div class="box" id="statsBox">
         <div class="stats" id="stats"></div>
         <p class="note">Stats come from your last 14 days on X and update every round.</p>
       </div>
@@ -135,7 +136,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--xp);outline-offset:
   <div class="box today" id="today"></div>
   <nav role="tablist" id="tabs"></nav>
   <section id="panel"></section>
-  <p class="sample">Sample data: the skill writes your real rounds into this page.</p>
+  <p class="sample" id="sampleNote">Sample data: the skill writes your real rounds into this page.</p>
 </div>
 <script>
 {
@@ -207,18 +208,18 @@ function sky(){const s=$('bgs'),W=s.clientWidth||400,H=s.clientHeight||360,u=4;l
  cloud(W*.05,H*.14,1,'#eaf6fb');cloud(W*.62,H*.08,1,'#ffffff');cloud(W*.35,H*.36,1.5,'#d3ecf6');cloud(-20,H*.5,2,'#c3e3f1');cloud(W*.7,H*.46,2,'#c3e3f1');
  o+=`<rect x="0" y="${Math.round(H*.74)}" width="${W}" height="${H}" fill="#8f86b8"/><rect x="0" y="${Math.round(H*.74)}" width="${W}" height="4" fill="#b3abd6"/>`;
  s.innerHTML=o}
-function sheet(){const c=cls(),lv=lvOf(S.xp),nx=xpFor(lv+1),cur=xpFor(lv);
+function sheet(){const c=cls(),lv=lvOf(S.xp),nx=xpFor(lv+1),cur=lv===1?0:xpFor(lv);
  document.documentElement.style.setProperty('--cls',c.col);
  $('hero').innerHTML=sprite(c.id,lv,S.followers,heroScale());$('clsPill').textContent=c.name;
  const tier=1+GEAR.filter(g=>g[2]==='lv'?lv>=g[0]:S.followers>=g[0]).length;$('tierPill').textContent='Tier '+tier;
  $('streak').textContent=S.streak;$('handle').textContent=S.handle;$('title').textContent=`${c.name} · ${S.followers} followers`;
- $('lv').textContent=lv;$('nlv').textContent=lv+1;$('xpTxt').innerHTML=`${S.xp-cur} / ${nx-cur}${S.pending?`<span class="pend">+${S.pending} checking</span>`:''}`;$('xpBar').style.width=Math.min(100,(S.xp-cur)/(nx-cur)*100)+'%';
+ $('lv').textContent=lv;$('nlv').textContent=lv+1;$('xpTxt').innerHTML=`${S.xp-cur} / ${nx-cur}${S.pending?`<span class="pend">+${S.pending} checking</span>`:''}`;$('xpBar').style.width=Math.max(0,Math.min(100,(S.xp-cur)/(nx-cur)*100))+'%';
  const b=BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);$('bossName').textContent=b[1];$('bossTxt').textContent=`${S.followers} / ${b[0]}`;$('bossBar').style.width=Math.min(100,S.followers/b[0]*100)+'%';{const f=$('foe'),src=bossImg(b[0]);f.hidden=!src;if(src){f.src=src;f.alt=b[1]}}
  $('gear').innerHTML=GEAR.map(g=>{const got=g[2]==='lv'?lv>=g[0]:S.followers>=g[0];return `<span class="${got?'got':''}">${g[1]} · ${g[2]==='lv'?'Lv '+g[0]:g[0]+' followers'}</span>`}).join('');
- $('stats').innerHTML=Object.entries(S.stats).map(([k,v])=>`<div class="st" title="${SD[k]}"><span>${k}</span><div class="tr"><i style="width:${v}%;--c:${k==='GRIT'?'var(--gold)':'var(--cls)'}"></i></div><b>${v}</b></div>`).join('')}
+ $('statsBox').hidden=!S.stats;if(!S.stats)return;$('stats').innerHTML=Object.entries(S.stats).map(([k,v])=>`<div class="st" title="${SD[k]}"><span>${k}</span><div class="tr"><i style="width:${v}%;--c:${k==='GRIT'?'var(--gold)':'var(--cls)'}"></i></div><b>${v}</b></div>`).join('')}
 const CH='<svg class="chest" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="4" width="10" height="7" fill="#9a6b3f"/><rect x="1" y="3" width="10" height="3" fill="#b5824f"/><rect x="1" y="6" width="10" height="1" fill="#1a1226"/><rect x="5" y="5" width="2" height="3" fill="#ffd23f"/></svg>';
 function tabs(){const open=S.quests.filter(q=>!S.done[q.id]).length,unc=S.loot.filter(l=>!S.claimed.includes(l.id)).length;
- const T=[['quests','Quests',open],['loot','Loot',unc],['classes','Classes',0],['bosses','Bosses',0],['guild','Guild (v2)',0],['log','Learned',0]];
+ const T=[['quests','Quests',open],['loot','Loot',unc],['classes','Classes',0],['bosses','Bosses',0],...(S.live?[]:[['guild','Guild (v2)',0]]),['log','Learned',0]];
  $('tabs').innerHTML=T.map(([id,n,c])=>`<button role="tab" aria-selected="${tab===id}" data-t="${id}">${n}${c?`<span class="b">${c}</span>`:''}</button>`).join('')}
 const cv=(id,N)=>`<span class="spr">${sprite(id,lvOf(S.xp),S.followers,N)}</span>`;
 function panel(){let h='';const lv=lvOf(S.xp);
@@ -232,7 +233,7 @@ function panel(){let h='';const lv=lvOf(S.xp);
    if(ask)return `<article class="q"${edge}>${top}${rw}</div><p>Did you post it?</p><div class="acts"><button class="btn pri" data-posted="${q.id}">Posted</button><button class="btn" data-skip="${q.id}">Skip</button></div></article>`;
    return `<article class="q"${edge}>${top}${rw}</div>${q.post===true?'':`<p class="post">${esc(q.text||q.post)}</p>`}<p class="dr">${esc(q.draft)}</p><p class="why">Why: ${esc(q.why)}</p><div class="acts"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener" data-ask="${q.id}">${q.post===true?'Post':'Reply'} on X</a><button class="btn" data-skip="${q.id}">Skip</button></div></article>`};
   h=Q.length?hd+fin+'<div class="grid">'+Q.map(card).join('')+'</div>':(S.nextPoolMin==null&&window.xpLive?`<div class="box empty"><b>No round yet</b>Tap Next round to get your first quests.</div>`:`${hd}<div class="box empty"><b>No fresh posts right now</b>Next pool in ${S.nextPoolMin??18} min. Your topics found 0 posts under 60 minutes old.</div>`)}
- if(tab==='loot')h='<div class="list">'+S.loot.map(l=>{const c=S.claimed.includes(l.id),col=l.conf==='direct'?'var(--xp)':l.conf==='likely'?'var(--gold)':'var(--mut)',xp=l.conf==='other'?25:100;
+ if(tab==='loot')h=!S.loot.length?'<div class="box empty"><b>No loot yet</b>New followers show up here after a round checks your replies.</div>':'<div class="list">'+S.loot.map(l=>{const c=S.claimed.includes(l.id),col=l.conf==='direct'?'var(--xp)':l.conf==='likely'?'var(--gold)':'var(--mut)',xp=l.conf==='other'?25:100;
   return `<div class="loot">${CH}<div><div class="who">@${esc(l.h)} followed you<span class="conf" style="color:${col}">${l.conf}</span></div><p>${esc(l.how)}</p></div>${c?`<span class="meta">+${xp} XP claimed</span>`:`<button class="btn gold" data-claim="${l.id}" data-xp="${xp}">Claim +${xp}</button>`}</div>`}).join('')+'</div>';
  if(tab==='classes')h='<div class="grid">'+CLASSES.map(c=>{const lock=!c.starter&&c.have<c.need,on=c.id===S.cls;
   return `<div class="cls ${on?'on':''} ${lock?'lock':''}" style="--cc:${c.col}">${cv(c.id,2)}<div><h2>${c.name}${on?' · yours':''}</h2><p>${lock?'Locked':c.starter?'Starter class':'Unlocked'}. ${c.style}</p>${lock?`<p>Unlock: ${c.unlock} (${c.have}/${c.need})</p><div class="tr"><i style="width:${c.have/c.need*100}%;--c:${c.col}"></i></div>`:`<p>Signature move: ${c.move}, +50 XP.</p>${on?'':`<button class="btn" style="margin-top:8px" data-cls="${c.id}">Switch</button>`}`}</div></div>`}).join('')+'</div>';
@@ -244,9 +245,10 @@ function panel(){let h='';const lv=lvOf(S.xp);
  if(tab==='log')h='<div class="log">'+S.log.map(([d,t])=>`<b>${esc(d)}</b><span>${esc(t)}</span>`).join('')+'</div>';
  $('panel').innerHTML=h;}
 function today(){const D=DIFF[S.diff],T=S.today,need=S.goal.n-S.followers,perDay=Math.ceil(need/S.goal.days/ (S.goal.pull/10));
- $('today').innerHTML=`<div><div class="seg" role="group" aria-label="Today's difficulty">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('')}</div><p class="coach">Goal: ${S.goal.n} followers in ${S.goal.days} days. ${need} to go at ${S.goal.pull} per 10 replies, so about ${perDay} replies a day.</p></div>
+ $('today').innerHTML=`<div><div class="seg" role="group" aria-label="Today's difficulty">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" aria-pressed="${S.diff===k}">${d.n}</button>`).join('')}</div><p class="coach">${S.live?coachLive():`Goal: ${S.goal.n} followers in ${S.goal.days} days. ${need} to go at ${S.goal.pull} per 10 replies, so about ${perDay} replies a day.`}</p></div>
  <div><div class="bar" style="margin:0"><div class="bh"><span>Replies today</span><b>${T.replies} / ${D.r}</b></div><div class="tr"><i style="width:${Math.min(100,T.replies/D.r*100)}%;--c:var(--xp)"></i></div></div><div class="bar"><div class="bh"><span>Posts today</span><b>${T.posts} / ${D.p}</b></div><div class="tr"><i style="width:${Math.min(100,T.posts/D.p*100)}%;--c:var(--gold)"></i></div></div></div>
- <div style="text-align:center"><button class="btn pri" data-round="1">Next round</button><div class="meta" style="margin-top:6px">Round ${T.round} of ${Math.ceil(D.r/D.size)} · ${D.size} quests</div></div>`}
+ <div style="text-align:center"><button class="btn pri" data-round="1">Next round</button><div class="meta" style="margin-top:6px">${T.round?`Round ${T.round} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} quests</div></div>`}
+function coachLive(){const b=BOSSES.find(x=>x[0]>S.followers)||BOSSES.at(-1);return `Next boss: ${b[1]} at ${b[0]} followers. ${b[0]-S.followers} to go.`}
 function render(){sheet();today();tabs();panel()}
 function fx(el,txt){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx';f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
 function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');const h=$('hero');h.classList.remove('jump');void h.offsetWidth;h.classList.add('jump');
@@ -256,7 +258,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-diff],[dat
  else if(t.dataset.ask){S.asked[t.dataset.ask]=1}
  else if(t.dataset.posted){const q=S.quests.find(x=>x.id===t.dataset.posted);S.done[q.id]='posted';S.pending+=q.xp;if(q.post===true)S.today.posts++;else S.today.replies++;tap(q.id,'posted')}
  else if(t.dataset.diff){S.diff=t.dataset.diff}
- else if(t.dataset.round){tab='quests';if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){S.quests=[];S.nextPoolMin=r.nextPoolMin;render()}else show(r.save)}).catch(err=>{t.disabled=false;t.textContent='Next round';$('today').insertAdjacentHTML('beforeend',`<p class="why">Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</p>`)});return}S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={}}
+ else if(t.dataset.round){tab='quests';if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render()}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';$('today').insertAdjacentHTML('beforeend',`<p class="why">Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</p>`)});return}S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={}}
  else if(t.dataset.skip){S.done[t.dataset.skip]='skipped';tap(t.dataset.skip,'skipped')}
  else if(t.dataset.undo){const q=S.quests.find(x=>x.id===t.dataset.undo);if(S.done[q.id]==='posted'){S.pending=Math.max(0,S.pending-q.xp);if(q.post===true)S.today.posts--;else S.today.replies--}delete S.done[q.id];delete S.asked[q.id];tap(q.id,'open')}
  else if(t.dataset.claim){S.claimed.push(t.dataset.claim);gain(t,+t.dataset.xp)}
@@ -265,8 +267,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-diff],[dat
 /* Live play (D-7): desk/round.js sets window.xpLive when the page runs as the player's artifact. Without it the desk shows sample data. */
 const kf=n=>n>=1000?(Math.round(n/100)/10)+'k':String(n);
 function tap(id,status){window.xpLive?.tap(id,status).then(show).catch(()=>{})}
-function show(save){if(!save)return;const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,replies:q.replies,conf:q.confidence,draft:q.draft,why:q.why,xp:10,url:q.intentUrl,text:q.text}));
+function show(save,player){if(!save)return;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,replies:q.replies,conf:q.confidence,draft:q.draft,why:q.why,xp:10,url:q.intentUrl,text:q.text}));
  S.done={};for(const q of r?.quests??[])if(q.status!=='open')S.done[q.postId]=q.status;S.pending=(save.pending??[]).reduce((a,x)=>a+x.xp,0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render()}
+/* The live player: real handle, followers, XP and learnings replace every sample number. Parts that later stories fill (loot, stats, guild) show as empty. */
+function live(player,save){const day=new Date().toISOString().slice(0,10),rounds=save.rounds??[],todays=rounds.filter(r=>String(r.at).startsWith(day));
+ const days=new Set(rounds.map(r=>String(r.at).slice(0,10)));let streak=0;for(let d=new Date();days.has(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-1))streak++;
+ Object.assign(S,{live:true,handle:'@'+player.handle,followers:player.followerCount??player.followers?.length??0,startFollowers:player.startFollowers??0,cls:player.cls||S.cls,streak,loot:[],stats:null,
+  log:(player.learnings??[]).map(t=>['Voice',t]),today:{round:todays.at(-1)?.n??0,replies:todays.flatMap(r=>r.quests).filter(q=>q.status==='posted').length,posts:0}});
+ CLASSES.forEach(c=>{if(!c.starter)c.have=0});$('sampleNote').hidden=true}
 window.xpShow=show;
 function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.guild)S.guild=START.guild;if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;sky();render();const ro=new ResizeObserver(()=>{sky();$('hero').innerHTML=sprite(cls().id,lvOf(S.xp),S.followers,heroScale())});ro.observe($('stageBox'))}
 window.claude?.hot?.snapshot?.(()=>S);
@@ -274,11 +282,13 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 }
 </script>
 <script type="module">
-import { connect, loadSave, nextRound, tap } from './round.js';
+import { connect, loadPlayer, loadSave, nextRound, tap } from './round.js';
 const live = await connect();
-if (live.db && live.mcp && live.sample) {
-  window.xpLive = { next: () => nextRound(live), tap: (id, status) => tap(live.db, id, status) };
-  window.xpShow(await loadSave(live.db));
+// Real progress needs only the database; Next round also needs Treg (mcp) and Claude (sample).
+if (live.db) {
+  if (live.mcp && live.sample) window.xpLive = { next: () => nextRound(live), tap: (id, status) => tap(live.db, id, status) };
+  const [save, player] = await Promise.all([loadSave(live.db), loadPlayer(live.db)]);
+  if (player.handle) window.xpShow(save, player);
 }
 </script>
 </body></html>
