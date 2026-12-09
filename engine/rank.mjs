@@ -28,8 +28,9 @@ const within = (n, { minFollowers = 0, maxFollowers = Infinity }) => n >= minFol
 export function poolOf(post, now) {
   const age = ageMin(post, now);
   if (age > POOL.maxAgeMin || age < 0) return null;
-  const words = `${post.bio} ${post.text}`.toLowerCase();
-  if (POOL.skipWords.some((w) => words.includes(w))) return null;
+  const handle = post.author.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
+  const words = `${handle} ${post.bio} ${post.text}`.toLowerCase();
+  if (POOL.skipWords.some((w) => new RegExp(`(^|[^a-z0-9])\\$?${w}s?([^a-z0-9]|$)`).test(words))) return null;
   const { reach, follow } = POOL;
   const vpm = post.views / Math.max(age, 1);
   if (

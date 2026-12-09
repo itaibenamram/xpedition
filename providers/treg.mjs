@@ -8,7 +8,7 @@ export const SEARCH_USD = 0.001;
 /** Follower list endpoint, newest first ($0.001). */
 export const FOLLOWERS = 'tikhub.x.twitter-web-fetch-user-followers';
 
-/** One search per topic over the pool window, newest first. */
+/** One search per topic over the pool window. Top, not Latest: Latest is mostly posts nobody sees. */
 export function searchCalls(topics, now = new Date()) {
   const until = Math.floor(now.getTime() / 1000);
   const since = until - POOL.maxAgeMin * 60;

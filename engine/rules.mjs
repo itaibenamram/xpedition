@@ -31,7 +31,22 @@ export const POOL = Object.freeze({
   maxAgeMin: 60, // Q1.2
   refreshMin: 60, // Q1.1: a pool younger than this is reused, no new search
   followShare: 0.2, // at most this share of a round comes from the follow pool
-  skipWords: ['crypto', 'web3', 'nft', 'defi', 'airdrop', 'memecoin', 'giveaway'],
+  // whole words in the author's bio or the post; crypto accounts rank high but never follow back
+  skipWords: [
+    'crypto',
+    'web3',
+    'nft',
+    'defi',
+    'airdrop',
+    'memecoin',
+    'giveaway',
+    'btc',
+    'eth',
+    'solana',
+    'token',
+    'degen',
+    'onchain',
+  ],
   reach: { minFollowers: 3000, maxFollowers: 80000, minReplies: 2, maxReplies: 40, minViewsPerMin: 3, minLikes: 10 },
   follow: { minFollowers: 500, maxFollowers: 5000, maxReplies: 12 },
 });
