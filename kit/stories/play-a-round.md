@@ -138,6 +138,7 @@ package.json              changed  "bin": { "xp": "bin/xp.mjs" }
 
 | Version | Date | Status | Why it changed | Page |
 | --- | --- | --- | --- | --- |
+| v2 | 2026-12-09 | for approval | Itai: "Something about the flow is not fun yet"; picked "Pick your move" and "Juice on posted" first (highest instant ROI) | history/flow-play-a-round.v2.html |
 | v1 | 2026-12-09 | in development | Itai: "Next round should trigger the agent to do the workflow/loop... through an artifact" (D-7: the round runs in the page) | history/flow-play-a-round.v1.html |
 
 ## Decided

@@ -96,6 +96,7 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 
 - Does the combo change XP? Proposed: no, it is only shown (x2, x3, best combo in the chest), so XP stays a plain count of verified replies.
 - Class bonus size? Proposed: +5 XP per Posted with the class move, pending like all XP.
+- Quest types (Itai, 14:16, from a creator's daily routine: posts 3-4h apart, 80 comments, proof images, 1 quote, 1 video a day, Articles weekly, weekly analytics, repurpose winners). Proposed: its own story, "Daily quest board", right after this one. Each post type is a quest type with its own XP in `engine/rules.mjs`, verified the same way (the from: search tells reply, post, quote, image and video apart). Difficulty sets the board: Easy 15 replies + 1 post + 1 proof image; Medium 50 replies + 2-3 posts + 1 image + 1 quote; Hard 80 replies + 4-6 posts 3-4h apart + 1-3 images + 1 quote + 1 video. Weekly: 1 Article and a review that turns your best reply into a post quest (repurpose) and names what to drop. Posts get drafts in the same single Claude call; images and videos get an idea, you make them.
 - Should the encounters show one at a time (carousel) in this version? Proposed: no, keep the list; encounters and "while you were away" are the next version.
 
 
