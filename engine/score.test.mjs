@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { settle, startRound } from './round.mjs';
+import { drafted } from './fixtures/drafted.mjs';
+import { settle } from './round.mjs';
 import { XP } from './rules.mjs';
 import { claim, newSave, pendingXp, verify } from './score.mjs';
 
@@ -49,7 +50,7 @@ test('Q1.9 a class skill adds +5, the ultimate +15 once a round; the combo count
     why: 'w',
     moves: moves.map(([skill, draft]) => ({ skill, draft, confidence: 80 })),
   });
-  let { save } = startRound(newSave(), {
+  let { save } = drafted(newSave(), {
     posts: ['1', '2', '3', '4'].map(post),
     drafts: [
       m('1', [

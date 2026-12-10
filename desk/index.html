@@ -135,6 +135,27 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 .x-say .x-sayacts .btn:not(.x-go):not(.pri){background:var(--say);color:var(--say-ink)}
 .x-sayacts kbd{margin-left:4px;font:400 12px var(--font-display);opacity:.7}
 .x-say .ex{display:block;font-size:12px;opacity:.75;margin-top:4px}
+/* Flow 6 parts, copied from kit/kit.css 1.14: load line, word count, draft skeleton, one line in, and the journal page. */
+.x-say .x-load{display:block;margin-bottom:4px;font-size:12px;opacity:.7}.x-count{float:right;font:400 14px var(--font-display);opacity:.7}
+.x-say .sk{display:block;height:10px;margin:6px 0;border-radius:var(--r-sm);background:color-mix(in srgb,var(--say-ink) 14%,transparent)}
+.x-say .t[data-page]{cursor:text}
+.x-line{display:flex;align-items:center;gap:8px}.x-line input{flex:1;min-height:44px;padding:0 10px;border-radius:var(--r);border:1px solid var(--track-edge);background:var(--track);color:var(--ink);font:inherit}
+.x-page{position:absolute;z-index:6;left:8px;right:8px;top:56px;padding:10px 12px 12px 34px;background:var(--say);color:var(--say-ink);border:2px solid var(--say-ink);border-radius:var(--r-sm) var(--r) var(--r) var(--r-sm);box-shadow:4px 4px 0 var(--say-ink),0 0 0 999px var(--shade);font-size:16px}
+.x-page::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;border-right:2px solid var(--say-ink);background:radial-gradient(circle,var(--say) 4px,transparent 4.5px) center 6px/22px 28px repeat-y,var(--say-ink)}
+.x-pin{margin:0 0 8px;padding:6px 8px;border:2px dashed var(--say-ink);border-radius:var(--r-sm);font-size:13px;line-height:1.35;cursor:pointer;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.x-pin.open{display:block;max-height:216px;overflow-y:auto;white-space:pre-line;font-size:15px;line-height:1.45;overscroll-behavior:contain}
+.x-pin .x-meta{display:block;font-size:12px;opacity:.7;white-space:normal}.x-pin:not(.open) .x-meta{display:none}
+.x-pagehd{display:block;font:400 20px var(--font-display)}.x-pagehd small{font:inherit;opacity:.7}
+.x-ribbon{display:inline-block;max-width:100%;margin:2px 0 6px -12px;padding:2px 16px 2px 12px;background:var(--acc);color:var(--acc-ink);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%)}
+.x-write{display:block;width:100%;min-height:140px;padding:0;border:0;outline:0;resize:none;color:inherit;font:16px/28px var(--font);background:repeating-linear-gradient(transparent 0 27px,color-mix(in srgb,var(--say-ink) 18%,transparent) 27px 28px) local}
+.x-write::placeholder{color:var(--say-ink);opacity:.55}
+.x-page .x-line{margin-top:8px}.x-page .x-line input{background:var(--say);color:var(--say-ink);border-color:var(--say-ink);min-height:36px;font-size:13px}
+.x-page .x-line .btn,.x-pageacts .btn{min-height:36px;box-shadow:none;border-color:var(--say-ink)}.x-page .btn:not(.x-go){background:var(--say);color:var(--say-ink)}
+.x-pageacts{display:flex;gap:8px;margin-top:10px}.x-pageacts .btn{white-space:nowrap;padding:0 10px}.x-pageacts .btn.x-go{flex:1}.x-pageacts .btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.x-page .ex{display:block;font-size:12px;opacity:.75;margin-top:4px}
+.x-field.wide .x-page{left:50%;right:auto;width:min(560px,calc(100% - 16px));translate:-50% 0}
+.x-skillcard small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-skill[data-jopen]{cursor:pointer}.x-skill .x-sayacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.x-skill .x-sayacts .btn{min-height:32px;padding:0 10px;font-size:15px}
 .x-timer{display:inline-block;padding:0 6px;border-radius:var(--r-sm);background:var(--accb);color:var(--acc);font:400 14px var(--font-display);margin-left:6px}
 
 /* The hand: three best-fit skills, class skills +5, the next locked skill face down with its lock. */
@@ -259,6 +280,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
   <div class="camplog" id="campLog" hidden></div><div class="campfire" id="campFire" role="img" aria-label="Campfire" hidden></div>
   <div class="says" id="say" aria-live="polite"></div>
   <div class="x-hand" id="hand"></div>
+  <section class="x-page" id="page" aria-label="Journal page: write your reply" hidden></section>
   <section class="over" id="over" hidden></section>
   <nav class="x-tabbar" id="bar" aria-label="Menu"></nav>
 </main>
@@ -285,14 +307,15 @@ const icon=(n,c='')=>`<img class="ic ${c}" src="../art/icons/${n}.png" alt="">`;
 const DIFF={easy:{n:'Easy',r:15,p:1,size:5},medium:{n:'Medium',r:50,p:2,size:10},hard:{n:'Hard',r:100,p:3,size:20}};
 const START={handle:'@yourhandle',diff:'medium',today:{replies:23,posts:1,round:5},pending:0,goal:{n:50,days:12,pull:1.5},cls:'builder',xp:1640,followers:14,startFollowers:1,streak:2,claimed:[],done:{},
  quests:[
-  {id:'q1',kind:'question',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,xp:10,post:'Shipping my side project on weekends. What do you cut first when time is short? I keep cutting the wrong things: tests, then onboarding, then the landing page, and every launch slips another week anyway.',draft:'Same boat. I cut features, never the daily ship.',moves:[{skill:'workshop-tale',draft:'I cut features, never the daily ship. Smallest thing that works goes out tonight.',bonus:5},{skill:'blueprint',draft:'1. Cut anything a user cannot see 2. Ship the smallest working slice 3. Polish next week.',bonus:5},{skill:'answer',draft:'Settings pages. Nobody opens them in week one.',bonus:0}]},
+  {id:'q1',kind:'question',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,xp:10,post:'Shipping my side project on weekends. What do you cut first when time is short? I keep cutting the wrong things: tests, then onboarding, then the landing page, and every launch slips another week anyway.',draft:'Same boat. I cut features, never the daily ship.',moves:[{skill:'workshop-tale',entry:'j2',draft:'I cut features, never the daily ship. Smallest thing that works goes out tonight.',bonus:5},{skill:'blueprint',draft:'1. Cut anything a user cannot see 2. Ship the smallest working slice 3. Polish next week.',bonus:5},{skill:'answer',draft:'Settings pages. Nobody opens them in week one.',bonus:0}]},
   {id:'q2',kind:'take',elite:true,a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,xp:10,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. Solo, I want the team.',moves:[{skill:'answer',draft:'Claude Code. Cursor feels like a faster me, Claude feels like a team.',bonus:0},{skill:'workshop-tale',draft:'I run Opus to plan and Sol to build. Solo, I want the team, not a faster me.',bonus:5},{skill:'add',draft:'The real pick is where your specs live. Agents follow a short spec, not a big editor.',bonus:0}]},
-  {id:'q3',kind:'help',a:'Lena Ships',h:'lenaships',f:'1.8k',age:18,xp:10,post:'My agent keeps ignoring my 400-line spec. Anyone else?',draft:'Yes. One page and one goal per run fixed mine.',moves:[{skill:'blueprint',draft:'1. Cut the spec to one page 2. One goal per run 3. Make it read the spec back first.',bonus:5},{skill:'workshop-tale',draft:'I moved my specs to .html so I read what the agent will build. Way fewer misses.',bonus:5},{skill:'answer',draft:'Yes. 400 lines is a novel to it. One page and one goal per run fixed mine.',bonus:0}]}],
+  {id:'q3',kind:'help',a:'Lena Ships',h:'lenaships',f:'1.8k',age:18,xp:10,post:'My agent keeps ignoring my 400-line spec. Anyone else?',draft:'Yes. One page and one goal per run fixed mine.',moves:[{skill:'blueprint',entry:'j3',draft:'1. Cut the spec to one page 2. One goal per run 3. Make it read the spec back first.',bonus:5},{skill:'workshop-tale',entry:'j1',draft:'I moved my specs to .html so I read what the agent will build. Way fewer misses.',bonus:5},{skill:'answer',draft:'Yes. 400 lines is a novel to it. One page and one goal per run fixed mine.',bonus:0}]}],
  loot:[
   {id:'l1',h:'mayabuilds',how:'You replied to her post about shipping after bedtime',conf:'direct'},
   {id:'l2',h:'tomcodes',how:'Replied in the same thread as you on the Cursor poll',conf:'likely'},
   {id:'l3',h:'quietbuilder',how:'Found you another way',conf:'other'}],
  log:[['Day 2','Questions back get the author to reply about 1 in 2 times.'],['Day 2','Fresh posts under 25 minutes old pull 3x the views.'],['Day 1','Generic praise gets under 30 views. Take a side.']],
+ journal:[{id:'j1',text:'I moved my specs to pages I can read before the agent builds anything.',kind:'tried-it',topics:['spec','page','agent'],at:'2026-12-08T09:00:00Z',seen:true,wins:1},{id:'j2',text:'I cut features, never the daily ship.',kind:'take',topics:['feature','daily','ship'],at:'2026-12-09T09:00:00Z',seen:true,wins:2,keeper:true},{id:'j3',text:'One page and one goal per run fixed my agent.',kind:'tried-it',topics:['page','goal','agent'],at:'2026-12-10T08:00:00Z'}],
  stats:{REACH:31,CHARM:48,SPEED:62,PULL:37,VOICE:22,GRIT:15},restMin:18,bestiary:{question:{n:6,elite:1},help:{n:3,elite:0},joke:{n:4,elite:0},take:{n:2,elite:1}},
  /* The return on the first visit: two earlier fights resolve from X's numbers, then round 4's chest opens. */
  ret:{fights:[{quest:'p1',round:4,author:'lenaships',draft:'Friday deploys taught me to love feature flags forever.',enemy:{type:'joke',elite:false,hp:100,damage:214,crit:false,state:'felled'},views:214,xp:10,crit:false,camp:null,zero:null},
@@ -343,8 +366,17 @@ function stageArt(n,camp){const L=camp?[`camp/camp_${n}_far`,`camp/camp_${n}_gro
 
 /* The battle: one encounter at a time. The boss says the post, the hand holds the skills, the hero says the lifted card's draft. */
 const st=q=>S.done[q.id];
+/* Flow 6: a draft is written when its card is lifted, and the journal page holds the words that go to X. */
+const jr=()=>S.live?S.save?.journal??[]:S.journal??[];
+const ent=id=>jr().find(e=>e.id===id);
+const JK={challenge:['shape-pushback','Challenge'],take:['shape-side','Take'],'tried-it':['shape-help','Tried it'],story:['shape-story','Story'],prompt:['log','Prompt'],idea:['shape-add','Idea'],project:['posts','Project']};
+const mv=q=>S.own[q.id]?-1:S.sel[q.id]??0;
+const src=(q,i=mv(q))=>(i<0?q.rough?.draft:cards(q)[i]?.draft)??'';
+const txt=q=>st(q)&&q.final!=null?q.final:S.text[q.id+':'+mv(q)]??src(q);
+const wc=t=>t.trim()?t.trim().split(/\s+/).length:0;
+const xUrl=(q,t)=>'https://x.com/intent/post?in_reply_to='+encodeURIComponent(q.id)+'&text='+encodeURIComponent(t);
 const cards=q=>E&&q.moves?.some(m=>m.skill)?q.moves:[{draft:q.draft}];
-const pick=q=>{const m=cards(q)[S.sel[q.id]??0]||cards(q)[0];return {m,k:m.skill&&E?.skill(m.skill),draft:m.draft,xp:m.skill?moveXp(m,S.round):q.xp,url:m.intentUrl||m.url||q.url||'https://x.com/intent/post?in_reply_to='+encodeURIComponent(q.id)+'&text='+encodeURIComponent(m.draft)}};
+const pick=q=>{const i=mv(q),m=i<0?null:cards(q)[i]||cards(q)[0],d=txt(q);return {i,m,k:m?.skill&&E?.skill(m.skill),draft:d,xp:m?.skill?moveXp(m,S.round):10,url:xUrl(q,d)}};
 const modeNow=()=>S.ret?'return':visitNow(boardNow())!=null?'visit':!S.quests.length?'idle':S.cur||S.quests.some(q=>!st(q))?'fight':'camp';
 function battle(){const Q=S.quests,D=DIFF[S.diff],R=S.today,B=boardNow(),vw=S.ret?null:visitNow(B),P=paceNow();
  stagePatron(vw!=null?B.ws[vw]:null);
@@ -361,19 +393,60 @@ function battle(){const Q=S.quests,D=DIFF[S.diff],R=S.today,B=boardNow(),vw=S.re
  if(fresh&&vw==null){const s=$('say');s.classList.remove('x-enc-in','back');void s.offsetWidth;s.classList.add('x-enc-in');if(S.dir<0)s.classList.add('back')}}
 function nextBtn(label='Next round'){const D=DIFF[S.diff],T=S.today;return `<div class="nr"><button class="btn pri" data-round="1">${label}</button><small>${T.round?`Round ${T.round+1} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} encounters</small></div>`}
 function encounter(q,fresh){const d=st(q),lift=S.lift===q.id&&!d,ask=S.asked[q.id],P=pick(q),W=wide();
- const foe=`<div class="x-say foe${(lift||d)&&S.more!==q.id?' short':''}${S.more===q.id?' open':''}" id="foeSay" data-more="${q.id}" tabindex="0" role="button" aria-label="Post by @${esc(q.h)}. Tap for the whole post"><b>@${esc(q.h)}<small>${esc(q.f)} · ${q.age} min</small> ${enemyOf(q)?typeChip(enemyOf(q)):''}</b><span class="t">${esc(q.text||q.post)}</span>${!d&&!lift?`<span class="x-swipe">${W?'Pick a card: keys 1 to 4. Arrows move between posts.':`${S.more===q.id?'Tap to fold the post.':'Tap to read the whole post.'} Swipe for another.`}</span>`:''}</div>`;
- const name=P.k?`${esc(P.k.name)}${P.m.bonus?` <small>+${P.m.bonus}</small>`:''}`:'Your reply';
+ const foe=`<div class="x-say foe${lift||d?' short':''}" id="foeSay" data-more="${q.id}" tabindex="0" role="button" aria-label="Post by @${esc(q.h)}. Tap for the whole post"><b>@${esc(q.h)}<small>${esc(q.f)} · ${q.age} min</small> ${enemyOf(q)?typeChip(enemyOf(q)):''}</b><span class="t">${esc(q.text||q.post)}</span>${!d&&!lift?`<span class="x-swipe">${W?'Pick a card: keys 1 to 4. Arrows move between posts.':'Tap to read the whole post. Swipe for another.'}</span>`:''}</div>`;
+ const own=P.i<0,name=own?(q.rough?'Say it rough':'Your words'):P.k?`${esc(P.k.name)}${P.m.bonus?` <small>+${P.m.bonus}</small>`:''}`:'Your reply';
+ const e=!own&&P.m?.entry&&ent(P.m.entry),load=e?`<span class="x-load">Journal entry: ${esc(E.label(e.text))}</span>`:own&&q.rough?`<span class="x-load">From your words: ${esc(q.rough.words)}</span>`:'',busy=S.busy[q.id+':'+P.i];
  let hero='';
- if(d==='posted')hero=`<div class="x-say me"><b>Posted <small>${q.zero?`0 XP: ${ZERO[q.zero](q.h)}`:`+${q.xp} at the return`}</small></b><span class="t">${esc(P.draft)}</span><div class="x-sayacts"><a class="btn" href="https://x.com/i/status/${esc(q.id)}" target="_blank" rel="noopener">View post</a><button class="btn" data-undo="${q.id}">Undo</button></div></div>`;
+ if(d==='posted'&&askSave(q))hero=`<div class="x-say me"><b>Save to journal?</b><span class="t">${esc(P.draft)}</span><div class="x-sayacts"><button class="btn x-go" data-jsave="${q.id}" data-yes="1">Save</button><button class="btn" data-jsave="${q.id}">Not now</button></div></div>`;
+ else if(d==='posted')hero=`<div class="x-say me"><b>Posted <small>${q.zero?`0 XP: ${ZERO[q.zero](q.h)}`:`+${q.xp} at the return`}</small></b><span class="t">${esc(P.draft)}</span><div class="x-sayacts"><a class="btn" href="https://x.com/i/status/${esc(q.id)}" target="_blank" rel="noopener">View post</a><button class="btn" data-undo="${q.id}">Undo</button></div></div>`;
  else if(d)hero=`<div class="x-say me"><b>Skipped</b><div class="x-sayacts"><button class="btn" data-undo="${q.id}">Undo</button></div></div>`;
  else if(ask)hero=`<div class="x-say me"><b>Did you post it?</b><span class="t">${esc(P.draft)}</span>${W?'':'<span class="x-swipe">Swipe the card up again for Posted</span>'}<div class="x-sayacts"><button class="btn pri" data-posted="${q.id}">Posted<kbd class="wide-only">Enter</kbd></button><button class="btn" data-skip="${q.id}">Skip<kbd class="wide-only">S</kbd></button></div></div>`;
- else if(lift)hero=`<div class="x-say me"><b>${name}</b>${esc(P.draft)}${W?'':'<span class="x-swipe">Swipe the card up to reply on X</span>'}<div class="x-sayacts"><a class="btn x-go" id="goX" href="${esc(P.url)}" target="_blank" rel="noopener" data-ask="${q.id}">Reply on X<kbd class="wide-only">Enter</kbd></a><button class="btn" data-skip="${q.id}">Skip<kbd class="wide-only">S</kbd></button></div></div>`;
+ else if(lift&&busy==='draft')hero=`<div class="x-say me"><b>${name}</b>${load}<span class="sk" style="width:92%"></span><span class="sk" style="width:78%"></span><span class="sk" style="width:40%"></span><span class="x-swipe">Writing the draft</span></div>`;
+ else if(lift&&!P.draft&&!own)hero=`<div class="x-say me"><b>The draft could not be written</b><span class="t">${esc(S.err[q.id+':'+P.i]||'Claude did not answer.')}</span><div class="x-sayacts">${window.xpLive?.draft?`<button class="btn x-go" data-retry="${q.id}">Retry</button>`:''}<button class="btn" data-own="${q.id}">Write my own</button><button class="btn" data-skip="${q.id}">Skip<kbd class="wide-only">S</kbd></button></div></div>`;
+ else if(lift&&S.page!==q.id)hero=`<div class="x-say me"><b>${name}<span class="x-count">${wc(P.draft)} words</span></b>${load}<span class="t" data-page="${q.id}" role="button" tabindex="0" aria-label="Your reply. Tap to write on the journal page">${esc(P.draft)||'A blank page: tap to write.'}</span>${W||!P.draft?'':'<span class="x-swipe">Swipe the card up to reply on X</span>'}<div class="x-sayacts">${P.draft?`<a class="btn x-go" id="goX" href="${esc(P.url)}" target="_blank" rel="noopener" data-ask="${q.id}">Reply on X<kbd class="wide-only">Enter</kbd></a>`:''}<button class="btn" data-page="${q.id}">Edit<kbd class="wide-only">E</kbd></button><button class="btn" data-skip="${q.id}">Skip<kbd class="wide-only">S</kbd></button></div></div>`;
  if(d)return [foe+hero,''];
  const i=S.sel[q.id]??0,nl=E&&E.nextLocked(me().cls,me().lv,me().st);
  const en=enemyOf(q);
- const hand=cards(q).map((m,j)=>{const k=m.skill&&E?.skill(m.skill),up=lift&&j===i,weak=en&&m.skill&&E?.weakTo(m.skill,en.type);return `<button class="x-skillcard${k?.cls?' cls':''}${up?' up':''}" data-move="${q.id}" data-i="${j}" aria-pressed="${up}"${up?' id="liftCard"':''}${weak?` title="${TYPE[en.type][1]} is weak to it: views hit x2"`:''}><kbd class="wide-only">${j+1}</kbd>${weak?'<span class="x-weak">x2</span>':''}${m.bonus?`<span class="x-bonus">+${m.bonus}</span>`:''}<img class="x-ic" src="../art/icons/${k?k.icon:'replies'}.png" alt="">${k?esc(k.name):'Reply'}${k?.ult?'<span class="x-pip" title="Ultimate: once a round"></span>':''}</button>`}).join('')
+ const hand=cards(q).map((m,j)=>{const k=m.skill&&E?.skill(m.skill),up=lift&&!S.own[q.id]&&j===i,je=m.entry&&ent(m.entry),weak=en&&m.skill&&E?.weakTo(m.skill,en.type);return `<button class="x-skillcard${k?.cls?' cls':''}${up?' up':''}" data-move="${q.id}" data-i="${j}" aria-pressed="${up}"${up?' id="liftCard"':''}${weak?` title="${TYPE[en.type][1]} is weak to it: views hit x2"`:''}><kbd class="wide-only">${j+1}</kbd>${weak?'<span class="x-weak">x2</span>':''}${m.bonus?`<span class="x-bonus">+${m.bonus}</span>`:''}<img class="x-ic" src="../art/icons/${k?k.icon:'replies'}.png" alt="">${k?esc(k.name):'Reply'}${je?`<small title="Journal entry: ${esc(je.text)}">${esc(E.label(je.text))}</small>`:''}${k?.ult?'<span class="x-pip" title="Ultimate: once a round"></span>':''}</button>`}).join('')
   +(nl?`<span class="x-skillcard lock" title="Locked: ${esc(nl.name)}${nl.lock.untracked?`. ${nl.lock.stat} is tracked once replies are checked on X`:''}"><kbd class="wide-only">${cards(q).length+1}</kbd><img class="x-ic" src="../art/icons/${nl.icon}.png" alt="">${esc(nl.name)}<small>${req(nl.lock)}</small></span>`:'');
  return [foe+hero,hand]}
+/* The journal page (Q6.4, Q6.12): the post pinned on top, the source on a ribbon, the reply on ruled lines. It is redrawn only
+   when what it shows changes, so typing never loses its place. */
+function ribbon(q,P){const e=P.i>=0&&P.m?.entry&&ent(P.m.entry);return e?`From your journal: ${esc(E.label(e.text))}`:P.i<0&&q.rough&&S.text[q.id+':-1']==null?'From your words':P.i<0?'Your own words':''}
+function page(){const el=$('page'),q=S.quests.find(x=>x.id===S.page&&!st(x)&&S.lift===x.id&&!S.asked[x.id]);if(!q||tab!=='quests'||S.mode!=='fight'){S.page=null;el.hidden=true;el.dataset.sig='';return}
+ const P=pick(q),k=q.id+':'+P.i,busy=S.busy[k],sig=[k,busy,src(q),S.pin,S.roughOpen,!!window.xpMic,S.err[k]].join('|');if(el.dataset.sig===sig&&!el.hidden)return;el.dataset.sig=sig;el.hidden=false;
+ const name=P.i<0?(q.rough?'Say it rough':'Your words'):P.k?`${esc(P.k.name)}${P.m.bonus?` <small>+${P.m.bonus}</small>`:''}`:'Your reply',rb=ribbon(q,P),fail=busy==='fail'||P.i>=0&&!busy&&!P.draft&&S.err[k]!=null;
+ el.innerHTML=`<div class="x-pin${S.pin?' open':''}" data-pin="1" role="button" tabindex="0" aria-expanded="${!!S.pin}" aria-label="Post by @${esc(q.h)}. Tap to ${S.pin?'fold':'read it all'}"><b>@${esc(q.h)}</b><span class="x-meta">${esc(q.f)} followers · ${q.age} min</span> ${esc(q.text||q.post)}</div>
+  <b class="x-pagehd">${name}<span class="x-count" id="pgCount">${wc(P.draft)} words</span></b>${rb?`<span class="x-ribbon">${rb}</span>`:''}
+  <textarea class="x-write" id="pgText" aria-label="Your reply to @${esc(q.h)}" placeholder="${busy==='draft'?'Writing the draft…':'Lift a card to draft here, or just write.'}"${busy==='draft'?' disabled':''}></textarea>
+  ${fail?`<span class="ex">The draft could not be written. ${esc(S.err[k]||'')} Retry, or write your own here.</span>`:''}
+  ${S.roughOpen?`<div class="x-line"><input id="pgRough" placeholder="A few rough words" aria-label="Your rough words"><button class="btn" data-speak="pgRough"${window.xpMic?'':' hidden'}>Speak</button><button class="btn" data-tidy="${q.id}">Tidy</button></div>`:''}
+  <div class="x-pageacts"><a class="btn x-go" id="pgGo" target="_blank" rel="noopener" data-ask="${q.id}">Reply on X</a>${fail&&window.xpLive?.draft?`<button class="btn" data-retry="${q.id}">Retry</button>`:`<button class="btn" data-rough="1" aria-pressed="${!!S.roughOpen}">Say it rough</button>`}<button class="btn" data-pageclose="1">Close</button></div>`;
+ $('pgText').value=P.draft;if(S.roughOpen)$('pgRough').value=S.roughWords[q.id]||'';pageSync(q)}
+function pageSync(q){const t=$('pgText').value,g=$('pgGo');$('pgCount').textContent=wc(t)+' words';if(t.trim()){g.href=xUrl(q,t.trim());g.removeAttribute('aria-disabled')}else{g.removeAttribute('href');g.setAttribute('aria-disabled','true')}}
+document.addEventListener('input',e=>{const q=S.quests.find(x=>x.id===S.page);if(!q)return;if(e.target.id==='pgText'){S.text[q.id+':'+mv(q)]=e.target.value;pageSync(q)}else if(e.target.id==='pgRough')S.roughWords[q.id]=e.target.value});
+/* Lift a card: its draft is written now, by one Claude call, unless it is already there (Q6.2). */
+function liftCard(id,j){const q=S.quests.find(x=>x.id===id),was=S.lift===id&&!S.own[id]&&(S.sel[id]??0)===j;S.own[id]=false;S.sel[id]=j;S.lift=was&&S.page!==id?null:id;if(S.lift&&!cards(q)[j]?.draft&&S.text[id+':'+j]==null&&S.busy[id+':'+j]!=='fail')draftNow(id,j)}
+function draftNow(id,j,retry){const k=id+':'+j,go=j<0?window.xpLive?.rough:window.xpLive?.draft;if(S.busy[k]==='draft')return;if(!go){S.busy[k]='fail';S.err[k]='';return}S.busy[k]='draft';delete S.err[k];
+ (j<0?go(id,S.roughWords[id],{retry}):go(id,j,{retry})).then(sv=>{delete S.busy[k];if(j<0){delete S.text[k];S.own[id]=true}show(sv)}).catch(err=>{S.busy[k]='fail';S.err[k]=err?.message||'';if(err?.save)S.save=err.save;render()})}
+/* Say it rough (Q6.5): only the player's words are tidied. Sample data has no Claude, so the words land as they are. */
+function tidy(id){const w=(S.roughWords[id]||'').trim();if(!w)return;if(window.xpLive?.rough)draftNow(id,-1,S.busy[id+':-1']==='fail');else{S.own[id]=true;S.text[id+':-1']=w[0].toUpperCase()+w.slice(1)}S.roughOpen=false}
+/* Save to journal? (Q6.7): asked once for a reply in the player's own words. */
+const rawOf=q=>S.live&&q.raw?.status==='posted'?{...q.raw,saveAsked:q.raw.saveAsked||S.jasked[q.id]}:{status:'posted',final:txt(q),chosen:mv(q),moves:q.moves,saveAsked:S.jasked[q.id]};
+const askSave=q=>!!E&&st(q)==='posted'&&!!rawOf(q)&&E.saveAsk(rawOf(q));
+function jdo(call,local){if(S.live&&call){call().then(sv=>{S.save=sv;show(sv)}).catch(()=>{});return}local();render()}
+/* Speak: dictation into one input, where this view offers it. */
+const MIC={el:null,base:'',on:false};
+function speak(id){const d=window.xpMic;if(!d)return;if(MIC.on){d.stop();return}const put=t=>{MIC.el.value=(MIC.base?MIC.base+' ':'')+t;MIC.el.dispatchEvent(new Event('input',{bubbles:true}))};
+ if(!MIC.set){MIC.set=1;d.onPartial(({text})=>put(text));d.onFinal(({text})=>{put(text);MIC.base=MIC.el.value});d.onState(({state})=>{MIC.on=state!=='idle';document.querySelectorAll('[data-speak]').forEach(b=>{b.textContent=MIC.on?'Stop':'Speak'})})}
+ MIC.el=$(id);MIC.base=MIC.el.value.trim();d.start().catch(()=>{MIC.on=false})}
+const lineBox=(id,ph,act,label)=>`<div class="x-line"><input id="${id}" placeholder="${ph}" aria-label="${ph}" maxlength="400"><button class="btn" data-speak="${id}"${window.xpMic?'':' hidden'}>Speak</button><button class="btn pri" data-${act}="${id}">${label}</button></div>`;
+/* Hero › Journal (Q6.6, Q6.8, Q6.9, Q6.10): the player's own lines, newest first, with kind, state and level. */
+function journalView(){if(!E)return '';const J=jr(),posted=S.live?S.save?.posted??0:0,miss=E.thin(J),now=new Date();
+ const row=e=>{const s=E.stateOf(e,{posted,now}),lv=E.entryLevel(e),tag=s.state==='aged'?'aged out':s.state==='resting'?`rests ${s.left}`:lv==null?'checking':`Lv ${lv}`,open=S.jopen===e.id,K=Object.keys(JK);
+  return `<div class="x-skill${s.state==='ready'?'':' lock'}" data-jopen="${e.id}" role="button" tabindex="0" aria-expanded="${open}"><img class="x-ic" src="../art/icons/${JK[e.kind][0]}.png" alt=""><div><b>${esc(E.label(e.text))}</b><p>${JK[e.kind][1]} · ${esc(e.text)}</p>${open?`<div class="x-sayacts"><button class="btn" data-jedit="${e.id}" data-kind="${K[(K.indexOf(e.kind)+1)%K.length]}">Kind: ${JK[e.kind][1]}</button><button class="btn" data-jedit="${e.id}" data-keep="${e.keeper?'':1}" aria-pressed="${!!e.keeper}">Keeper</button><button class="btn" data-jedit="${e.id}" data-del="1">Remove</button></div>`:''}</div><span class="tag">${tag}${e.keeper?' · keeper':''}</span></div>`};
+ return (miss?`<div><div class="bh" style="margin-top:0"><span>Journal</span><b>${J.length} / ${J.length+miss}</b></div><div class="x-track"><i style="width:${J.length/(J.length+miss)*100}%;--c:var(--acc)"></i></div></div>`:'')+lineBox('jLine','What happened today?','jadd','Add')
+  +`<div class="x-tree">${[...J].reverse().map(row).join('')}</div>`+(miss?`<div class="empty"><b>Add ${miss} more line${miss>1?'s':''}</b>A challenge, a take, something you tried. Few entries mean few class cards. Basic cards always play.</div>`:'')}
 /* Camp between rounds (Q5.13): the round's chest seals here; the flame, the rest timer and Leave camp. */
 const localDate=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const clock=iso=>new Date(iso).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
@@ -385,7 +458,7 @@ function camp(Q){const posted=Q.filter(q=>st(q)==='posted'),c=S.live&&E&&S.round
  const opens=c?.opensAt??new Date(Date.now()+12*36e5).toISOString();
  return `<div class="x-campfire"><div class="hd"><img class="x-ic" src="../art/icons/streak.png" alt=""><b>Camp</b>${z?`<span class="chip">zone ${z.zone}</span>`:''}<span class="grow"></span>${flameHtml(flameNow())}</div>
  <div class="x-fight${sealed?' sealed':''}">${icon('loot')}<div><div class="t"><b>Round ${S.today.round} chest · ${sealed?'sealed':`opened +${c.xp} XP`}</b></div><span class="why">${posted.length} strikes · best combo x${S.best||0} · $${(S.round?.costUsd??0.002).toFixed(3)}, ${S.round?.claudeCalls??1} Claude call${sealed?` · opens about ${clock(opens)}, when X has had its say${S.round?.lit?' · +50 first round today':''}`:''}</span></div></div>
- <div class="x-pace"><div class="hd"><span>${rest>=60?'Rested: the next chest gets +25%':'Resting'}</span><b>${rest} / 60 min</b></div><div class="x-track"><i style="width:${rest/60*100}%"></i></div></div></div>`}
+ <div class="x-pace"><div class="hd"><span>${rest>=60?'Rested: the next chest gets +25%':'Resting'}</span><b>${rest} / 60 min</b></div><div class="x-track"><i style="width:${rest/60*100}%"></i></div></div>${lineBox('cLine','What happened today?','jadd','Add')}</div>`}
 /* The return (Q5.1): earlier fights replay one at a time from fetched numbers, then the chests open (Q5.4). */
 function typeChip(e){return `<span class="x-type${e.elite?' elite':''}"><img class="x-ic" src="../art/icons/${TYPE[e.type][0]}.png" alt="">${e.elite?'Elite ':''}${TYPE[e.type][1]}</span>`}
 const STATE={felled:'felled',open:'still standing',retreated:'retreated'};
@@ -467,8 +540,8 @@ function heroView(){const c=cls(),lv=lvOf(S.xp),nx=xpFor(lv+1),cu=lv===1?0:xpFor
  <div class="gear">${GEAR.map(g=>{const got=g[2]==='lv'?lv>=g[0]:S.followers>=g[0];return `<span class="bd ${got?'got':''}" title="${g[1]}: ${g[2]==='lv'?'reach level '+g[0]:g[0]+' followers'}">${icon(g[3],'l')}${got?g[1]:(g[2]==='lv'?'Lv '+g[0]:g[0]+' fol.')}</span>`}).join('')}</div>
  ${stats}
  <div class="box"><p class="coach">${S.live?`Next boss: ${esc(b[1])} at ${b[0]} followers. ${b[0]-S.followers} to go.`:`Goal: ${S.goal.n} followers in ${S.goal.days} days. ${S.goal.n-S.followers} to go at ${S.goal.pull} per 10 replies.`}</p><div class="bh"><span class="ico-row">${icon('replies','s')}Replies today · ${D.n}</span><b>${T.replies} / ${D.r}</b></div><div class="x-track"><i style="width:${Math.min(100,T.replies/D.r*100)}%;--c:var(--xp)"></i></div>${boardHtml()}</div>
- <div class="x-seg" role="tablist"><button role="tab" data-hv="skills" aria-selected="${hv==='skills'}">${icon('classes','s')}Skills</button><button role="tab" data-hv="chron" aria-selected="${hv==='chron'}">${icon('log','s')}Chronicle</button></div>
- ${hv==='skills'?skillTree()+classList():chronicle()}`}
+ <div class="x-seg" role="tablist"><button role="tab" data-hv="skills" aria-selected="${hv==='skills'}">${icon('classes','s')}Skills</button><button role="tab" data-hv="journal" aria-selected="${hv==='journal'}">${icon('posts','s')}Journal</button><button role="tab" data-hv="chron" aria-selected="${hv==='chron'}">${icon('log','s')}Chronicle</button></div>
+ ${hv==='skills'?skillTree()+classList():hv==='journal'?journalView():chronicle()}`}
 function skillTree(){if(!E)return '';const m=me();
  const row=s=>{const l=s.lock,prog=l?(l.level?m.lv/l.level:l.have==null?0:l.have/l.need):0,tag=l?(s.ult?`Lv ${s.unlock.level} · ${s.unlock.stat} ${s.unlock.need}`:s.unlock.stat?`${s.unlock.stat} ${s.unlock.need}`:`Lv ${s.unlock.level}`):s.ult?'+15':s.cls?'+5':'';
   return `<div class="x-skill${l?' lock':''}${s.ult?' ult':''}"><img class="x-ic" src="../art/icons/${s.icon}.png" alt=""><div><b>${esc(s.name)}</b><p>${s.cls?'':'Basic: '}${esc(s.rule)}${s.ult?' Once a round.':''}${l?.untracked?` ${l.stat} is tracked once replies are checked on X.`:''}</p>${l&&!l.untracked?`<div class="x-track"><i style="width:${Math.min(100,prog*100)}%;--c:var(--acc)"></i></div>`:''}</div><span class="tag">${tag}</span></div>`};
@@ -495,7 +568,8 @@ async function awayReport(prev){if(prev==null||S.followers<=prev)return;if(S.ret
  if(won){const f=$('foe');f.dataset.busy='1';f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;foot(b[0]);$('bossPlateName').textContent=b[1];face(b[0]);stageArt(b[0])}fx($('foe'),`+${gained} follower${gained>1?'s':''}`);
  await heroDo('attack');await bossDo('hit');if(won){await bossDo('defeat');await heroDo('victory');setTimeout(()=>{delete $('foe').dataset.busy;render()},1200)}}
 window.xpAway=awayReport;
-function render(){$('field').classList.toggle('wide',wide());S.mode=modeNow();stage();battle();bar();over();fitStage();
+function render(){const keep=[...document.querySelectorAll('.x-line input:not(#pgRough)')].map(i=>[i.id,i.value,document.activeElement===i]);$('field').classList.toggle('wide',wide());S.mode=modeNow();stage();battle();bar();over();page();fitStage();
+ for(const [id,v,f] of keep){const i=$(id);if(i){i.value=v;if(f)i.focus()}}
  const R=S.ret,f=R?.fights[R.i];if(f&&R.played!==R.i&&tab==='quests'){R.played=R.i;setTimeout(()=>retPlay(f),80)}}
 function fx(el,txt,c=''){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx '+c;f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top+20)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
 function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');
@@ -503,35 +577,50 @@ function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');
 
 /* Actions shared by taps, swipes and keys. */
 function step(d){const Q=S.quests,i=Q.findIndex(q=>q.id===S.shown),n=Q[i+d];if(!n)return;S.cur=n.id;S.dir=d;S.lift=null;render()}
-function posted(id){const q=S.quests.find(x=>x.id===id),i=S.sel[id]??0,m=q.moves?.[i];q.xp=m?.skill?moveXp(m,S.round):q.xp;if(m&&E?.skill(m.skill)?.ult&&S.round)S.round.ultUsed=true;
+function posted(id){const q=S.quests.find(x=>x.id===id),i=mv(q),m=i<0?null:q.moves?.[i],final=txt(q).trim();q.final=final;q.xp=m?.skill?moveXp(m,S.round):10;if(m&&E?.skill(m.skill)?.ult&&S.round)S.round.ultUsed=true;
  S.done[id]='posted';delete S.cur;S.lift=null;S.dir=1;S.pending+=q.xp;S.combo=(S.combo||0)+1;S.best=Math.max(S.best||0,S.combo);S.today.replies++;
- const en=enemyOf(q);setTimeout(()=>{if(S.mode!=='camp')heroDo('attack');if(en)enemyHit(en);else bossDo('hit');fx($(en?'enemy':'foe'),q.zero?'0 XP':`+${q.xp} at the return`,'gold')},50);tap(id,'posted',i)}
+ const en=enemyOf(q);setTimeout(()=>{if(S.mode!=='camp')heroDo('attack');if(en)enemyHit(en);else bossDo('hit');fx($(en?'enemy':'foe'),q.zero?'0 XP':`+${q.xp} at the return`,'gold')},50);if(askSave(q))S.cur=id;tap(id,'posted',i,final)}
 function skip(id){S.done[id]='skipped';delete S.cur;S.lift=null;S.dir=1;S.combo=0;tap(id,'skipped')}
 /* Swipe the lifted card up: the first opens X with its draft, the second marks it Posted. Swipe the boss's bubble sideways to move between posts. */
 {let t0=null,swiped=0;const f=$('field');
  f.addEventListener('touchstart',e=>{const el=e.target.closest('#foeSay,#liftCard');t0=el?{x:e.touches[0].clientX,y:e.touches[0].clientY,el}:null},{passive:true});
  f.addEventListener('touchend',e=>{if(!t0)return;const dx=e.changedTouches[0].clientX-t0.x,dy=e.changedTouches[0].clientY-t0.y,el=t0.el;t0=null;
   if(el.id==='foeSay'&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();step(dx<0?1:-1)}
-  else if(el.id==='liftCard'&&dy<-50&&Math.abs(dy)>Math.abs(dx)*1.5){swiped=Date.now();const id=S.lift;if(!S.asked[id]){window.open(pick(S.quests.find(q=>q.id===id)).url,'_blank','noopener');S.asked[id]=1;render()}else{posted(id);render()}}},{passive:true});
+  else if(el.id==='liftCard'&&dy<-50&&Math.abs(dy)>Math.abs(dx)*1.5){swiped=Date.now();const id=S.lift;if(!S.asked[id]){const P=pick(S.quests.find(q=>q.id===id));if(!P.draft.trim())return;window.open(P.url,'_blank','noopener');S.asked[id]=1;render()}else{posted(id);render()}}},{passive:true});
  f.addEventListener('click',e=>{if(Date.now()-swiped<500){e.stopPropagation();e.preventDefault()}},true)}
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
- if(e.key==='Escape'&&tab!=='quests'){tab='quests';render();return}if(tab!=='quests')return;
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('.x-line input')){e.target.parentElement.querySelector('[data-jadd],[data-tidy]')?.click();return}
+ if(e.key==='Escape'&&S.page&&e.target.closest('#page')){S.page=null;render();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[role=button][data-pin],[role=button][data-page],[role=button][data-jopen]')){e.preventDefault();e.target.click();return}
+ if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='Escape'&&S.page){S.page=null;render();return}if(e.key==='Escape'&&tab!=='quests'){tab='quests';render();return}if(tab!=='quests')return;
  const q=S.quests.find(x=>x.id===S.shown);
  if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);
- else if(q&&!st(q)&&/^[1-4]$/.test(e.key)&&cards(q)[+e.key-1]){S.sel[q.id]=+e.key-1;S.lift=q.id;render()}
+ else if(q&&!st(q)&&/^[1-4]$/.test(e.key)&&cards(q)[+e.key-1]){if(!(S.lift===q.id&&mv(q)===+e.key-1))liftCard(q.id,+e.key-1);render()}
+ else if(q&&!st(q)&&(e.key==='e'||e.key==='E')&&S.lift===q.id&&!S.asked[q.id]){e.preventDefault();S.page=q.id;render();$('pgText')?.focus()}
  else if(q&&!st(q)&&e.key==='Enter'&&S.lift===q.id){e.preventDefault();if(S.asked[q.id]){posted(q.id);render()}else $('goX')?.click()}
  else if(q&&!st(q)&&(e.key==='s'||e.key==='S')){skip(q.id);render()}});
 document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(i){const b=$('statsBox');i.setAttribute('aria-expanded',b.classList.toggle('info'));return}
  const s=e.target.closest('button.st');if(s){const o=!s.classList.contains('open');document.querySelectorAll('button.st.open').forEach(x=>{x.classList.remove('open');x.setAttribute('aria-expanded','false')});if(o){s.classList.add('open');s.setAttribute('aria-expanded','true')}return}
- const t=e.target.closest('[data-diff],[data-round],[data-t],[data-hv],[data-more],[data-cur],[data-move],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls],[data-visit],[data-boon],[data-accept],[data-vposted],[data-ret],[data-paste],[data-nopaste]');if(!t)return;
+ const t=e.target.closest('[data-diff],[data-round],[data-t],[data-hv],[data-more],[data-pin],[data-page],[data-pageclose],[data-rough],[data-tidy],[data-retry],[data-own],[data-speak],[data-jsave],[data-jadd],[data-jedit],[data-jopen],[data-cur],[data-move],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls],[data-visit],[data-boon],[data-accept],[data-vposted],[data-ret],[data-paste],[data-nopaste]');if(!t)return;
  if(t.dataset.t){tab=tab===t.dataset.t?'quests':t.dataset.t;if(tab==='loot'&&S.live)S.claimed=S.loot.map(l=>l.id)}
  else if(t.dataset.hv){S.hv=t.dataset.hv}
  else if(t.dataset.ret){const R=S.ret,a=t.dataset.ret;if(a==='next')R.i++;else if(a==='skip'){R.skipped=true;R.i=R.fights.length}else{S.ret=null;stageEnemy(null);if(S.awayPrev!=null){render();awayReport(S.awayPrev);S.awayPrev=null;return}}}
  else if(t.dataset.paste||t.dataset.nopaste){const id=t.dataset.paste||t.dataset.nopaste,url=t.dataset.paste?$('paste-'+id)?.value??'':'';t.disabled=true;window.xpPaste?.(id,url).then(sv=>{S.save=sv;render()}).catch(()=>{t.disabled=false});return}
- else if(t.dataset.more){S.more=S.more===t.dataset.more?null:t.dataset.more}
+ else if(t.dataset.speak){speak(t.dataset.speak);return}
+ else if(t.dataset.more){const id=t.dataset.more,q=S.quests.find(x=>x.id===id);if(st(q))return;if(S.lift!==id){S.lift=id;S.own[id]=true}S.page=id;S.pin=true}
+ else if(t.dataset.pin){S.pin=!S.pin}
+ else if(t.dataset.page){S.page=t.dataset.page;S.pin=false;render();$('pgText')?.focus();return}
+ else if(t.dataset.pageclose){S.page=null;S.roughOpen=false}
+ else if(t.dataset.rough){S.roughOpen=!S.roughOpen;render();$('pgRough')?.focus();return}
+ else if(t.dataset.tidy){tidy(t.dataset.tidy)}
+ else if(t.dataset.retry){const id=t.dataset.retry,q=S.quests.find(x=>x.id===id),j=mv(q);delete S.busy[id+':'+j];draftNow(id,j,true)}
+ else if(t.dataset.own){const id=t.dataset.own;S.own[id]=true;S.lift=id;S.page=id;S.pin=false;render();$('pgText')?.focus();return}
+ else if(t.dataset.jsave){const id=t.dataset.jsave,yes=!!t.dataset.yes,q=S.quests.find(x=>x.id===id);S.jasked[id]=1;delete S.cur;if(yes)fx(t,'In the journal','gold');jdo(window.xpLive?.jsave&&(()=>window.xpLive.jsave(id,yes)),()=>{if(yes)S.journal=E.addEntry(S.journal,txt(q),{source:'edit'})});return}
+ else if(t.dataset.jadd){const i=$(t.dataset.jadd),v=i.value.trim();if(!v)return;i.value='';fx(t,'In the journal','gold');jdo(window.xpLive?.jadd&&(()=>window.xpLive.jadd(v)),()=>{S.journal=E.addEntry(S.journal,v)});return}
+ else if(t.dataset.jedit){const id=t.dataset.jedit,patch=t.dataset.del?null:t.dataset.kind?{kind:t.dataset.kind}:{keeper:!!t.dataset.keep};jdo(window.xpLive?.jedit&&(()=>window.xpLive.jedit(id,patch)),()=>{S.journal=E.editEntry(S.journal,id,patch)});return}
+ else if(t.dataset.jopen){if(e.target.closest('button'))return;S.jopen=S.jopen===t.dataset.jopen?null:t.dataset.jopen}
  else if(t.dataset.cur){S.dir=S.quests.findIndex(q=>q.id===t.dataset.cur)-S.quests.findIndex(q=>q.id===S.shown);S.cur=t.dataset.cur;S.lift=null}
- else if(t.dataset.move){const id=t.dataset.move,j=+t.dataset.i;S.lift=S.lift===id&&(S.sel[id]??0)===j?null:id;S.sel[id]=j}
- else if(t.dataset.ask){S.asked[t.dataset.ask]=1}
+ else if(t.dataset.move){liftCard(t.dataset.move,+t.dataset.i)}
+ else if(t.dataset.ask){if(!t.getAttribute('href'))return;S.asked[t.dataset.ask]=1;S.page=null}
  else if(t.dataset.posted)posted(t.dataset.posted);
  else if(t.dataset.skip)skip(t.dataset.skip);
  else if(t.dataset.visit){S.visit=+t.dataset.visit;tab='quests'}
@@ -543,7 +632,7 @@ document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(
   const done=sv=>{const p=sv.pending.at(-1);if(sv.pending.length>before){S.pending+=p.xp;S.today.posts++;setTimeout(()=>{heroDo('attack');fx($('hero'),`+${p.xp} XP checking`)},50)}S.save=sv;S.visit=undefined;render()};
   if(window.xpLive?.posted){window.xpLive.posted(day,n).then(done).catch(()=>{});return}done(E.postVisit(S.save,day,n));return}
  else if(t.dataset.diff){S.diff=t.dataset.diff}
- else if(t.dataset.round){tab='quests';S.lift=null;if(S.ret){S.ret=null;if(S.awayPrev!=null){const p=S.awayPrev;S.awayPrev=null;setTimeout(()=>awayReport(p),50)}}if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){const prev=S.followers;if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render();if(S.followers>prev)awayReport(prev)}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';t.insertAdjacentHTML('afterend',`<small>Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</small>`)});return}
+ else if(t.dataset.round){tab='quests';S.lift=null;if(S.ret){S.ret=null;if(S.awayPrev!=null){const p=S.awayPrev;S.awayPrev=null;setTimeout(()=>awayReport(p),50)}}if(window.xpLive){t.disabled=true;t.textContent='Scouting…';window.xpLive.next().then(r=>{if(r.empty){const prev=S.followers;if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render();if(S.followers>prev)awayReport(prev)}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';t.insertAdjacentHTML('afterend',`<small>Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</small>`)});return}
   S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={};S.combo=0;S.best=0}
  else if(t.dataset.undo){const q=S.quests.find(x=>x.id===t.dataset.undo);if(S.done[q.id]==='posted'){S.pending=Math.max(0,S.pending-q.xp);S.today.replies--}delete S.done[q.id];delete S.asked[q.id];S.cur=q.id;tap(q.id,'open')}
  else if(t.dataset.claim){S.claimed.push(t.dataset.claim);gain(t,+t.dataset.xp)}
@@ -551,9 +640,9 @@ document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(
  render()});
 /* Live play (D-7): desk/round.js sets window.xpLive when the page runs as the player's artifact. Without it the desk shows sample data. */
 const kf=n=>n>=1000?(Math.round(n/100)/10)+'k':String(n);
-function tap(id,status,move){window.xpLive?.tap(id,status,move).then(show).catch(()=>{})}
-function show(save,player,ret){if(!save)return;if(!S.live&&player)S.ret=null;S.save=save;if(ret&&(ret.fights.length||ret.chests.length||ret.late))S.ret={fights:ret.fights,chests:ret.chests,late:ret.late,i:0};const prev=S.live?S.followers:null;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,draft:q.draft,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves,kind:q.kind,enemy:q.enemy??null,zero:q.zero}));
- S.done={};for(const q of r?.quests??[]){if(q.status!=='open')S.done[q.postId]=q.status;if(q.chosen!=null)S.sel[q.postId]=q.chosen}S.combo=r?.combo??0;S.best=r?.bestCombo??0;S.pending=(save.rounds??[]).filter(x=>!x.chest).flatMap(x=>x.quests).filter(q=>q.status==='posted'&&!q.zero).reduce((a,q)=>a+(q.xp??0),0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render();if(prev!=null&&S.followers>prev)awayReport(prev)}
+function tap(id,status,move,final){window.xpLive?.tap(id,status,move,final).then(show).catch(()=>{})}
+function show(save,player,ret){if(!save)return;if(!S.live&&player)S.ret=null;S.save=save;if(ret&&(ret.fights.length||ret.chests.length||ret.late))S.ret={fights:ret.fights,chests:ret.chests,late:ret.late,i:0};const prev=S.live?S.followers:null;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,draft:q.draft,xp:q.xp??10,text:q.text,moves:q.moves,rough:q.rough,final:q.final,raw:q,kind:q.kind,enemy:q.enemy??null,zero:q.zero}));
+ S.done={};for(const q of r?.quests??[]){if(q.status!=='open')S.done[q.postId]=q.status;if(q.chosen<0)S.own[q.postId]=true;else if(q.chosen!=null){S.sel[q.postId]=q.chosen;if(q.status!=='open')S.own[q.postId]=false}}S.combo=r?.combo??0;S.best=r?.bestCombo??0;S.pending=(save.rounds??[]).filter(x=>!x.chest).flatMap(x=>x.quests).filter(q=>q.status==='posted'&&!q.zero).reduce((a,q)=>a+(q.xp??0),0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render();if(prev!=null&&S.followers>prev)awayReport(prev)}
 /* The live player: real handle, followers, XP and learnings replace every sample number. Parts that later stories fill (loot, stats) show as empty. */
 function live(player,save){const day=new Date().toISOString().slice(0,10),rounds=save.rounds??[],todays=rounds.filter(r=>String(r.at).startsWith(day));
  const days=new Set(rounds.map(r=>String(r.at).slice(0,10)));let streak=0;for(let d=new Date();days.has(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-1))streak++;if(E&&save.playDays)streak=E.flame(save,localDate()).streak;
@@ -561,7 +650,7 @@ function live(player,save){const day=new Date().toISOString().slice(0,10),rounds
   log:(player.learnings??[]).map(t=>['Voice',t]),today:{round:todays.at(-1)?.n??0,replies:todays.flatMap(r=>r.quests).filter(q=>q.status==='posted').length,posts:0}});
  CLASSES.forEach(c=>{if(!c.starter)c.have=0})}
 window.xpShow=show;
-function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.sel)S.sel={};if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;if(S.ret&&S.ret.i==null)S.ret.i=0;
+function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.sel)S.sel={};for(const k of ['own','text','busy','err','roughWords','jasked'])if(!S[k])S[k]={};S.busy={};S.page=null;if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;if(S.ret&&S.ret.i==null)S.ret.i=0;
  render();setInterval(render,60000);matchMedia('(min-width:900px)').addEventListener('change',render);addEventListener('resize',fitStage)}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
@@ -569,13 +658,29 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 </script>
 <script type="module">
 import { accept, boardView, dayWindows, postVisit } from '../engine/board.mjs';
+import { addEntry, editEntry, label, levelOf as entryLevel, stateOf, thin } from '../engine/journal.mjs';
+import { saveAsk } from '../engine/round.mjs';
 import { nextLocked, tree } from '../engine/stats.mjs';
 import { askLink, roundChest } from '../engine/desk.mjs';
 import { weakTo } from '../engine/enemy.mjs';
 import { flame, pace } from '../engine/pace.mjs';
 import { BOONS, patron, skill } from '../engine/rules.mjs';
 import { trail } from '../engine/trail.mjs';
-import { acceptVisit, connect, nextRound, openDesk, pasteLink, postedVisit, sheet, tap } from './round.js';
+import {
+  acceptVisit,
+  connect,
+  draftCard,
+  journalAdd,
+  journalEdit,
+  journalSave,
+  nextRound,
+  openDesk,
+  pasteLink,
+  postedVisit,
+  roughDraft,
+  sheet,
+  tap,
+} from './round.js';
 window.xpEngine({
   skill,
   tree,
@@ -593,17 +698,31 @@ window.xpEngine({
   flame,
   roundChest,
   askLink,
+  label,
+  stateOf,
+  entryLevel,
+  thin,
+  addEntry,
+  editEntry,
+  saveAsk,
 });
 const live = await connect();
 // Real progress needs only the database; Next round also needs Treg (mcp) and Claude (sample).
 if (live.db) {
-  if (live.mcp && live.sample)
+  // Next round needs Treg (mcp); a draft needs Claude (sample), asked only when a card is lifted (Q6.2).
+  if (live.mcp)
     window.xpLive = {
       next: () => nextRound(live),
-      tap: (id, status, move) => tap(live.db, id, status, move),
-      accept: (day, now, n, boon) => acceptVisit(live, day, now, n, boon),
+      tap: (id, status, move, final) => tap(live.db, id, status, move, final),
+      accept: live.sample && ((day, now, n, boon) => acceptVisit(live, day, now, n, boon)),
       posted: (day, n) => postedVisit(live.db, day, n),
+      draft: live.sample && ((id, i, opts) => draftCard(live, id, i, opts)),
+      rough: live.sample && ((id, words, opts) => roughDraft(live, id, words, opts)),
+      jadd: (text) => journalAdd(live.db, text),
+      jedit: (id, patch) => journalEdit(live.db, id, patch),
+      jsave: (id, yes) => journalSave(live.db, id, yes),
     };
+  window.xpMic = live.dictation;
   window.xpPaste = (id, url) => pasteLink(live.db, id, url);
   // Opening the desk checks results when due (no Claude call) and settles the return before it plays (Q5.1).
   const desk = await openDesk(live);

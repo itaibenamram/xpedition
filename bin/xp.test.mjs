@@ -27,50 +27,26 @@ test('a stale pool asks for a fetch with one search per topic', () => {
 
 test('Q1.1 a pool under an hour old is reused: no searches in the run log', () => {
   const dir = player();
-  xp(dir, 'round', '--raw', SEARCH);
-  const { out } = xp(dir, 'round');
-  assert.equal(out.round, 'ready');
-  assert.equal(JSON.parse(readFileSync(join(dir, 'cache', 'round.json'))).searches, 0);
+  assert.equal(xp(dir, 'round', '--raw', SEARCH).out.searches, 1);
+  assert.equal(xp(dir, 'round').out.searches, 0);
 });
 
-test('Q1.6 apply writes the round with its cost and one Claude call', () => {
+test('Q1.6 Q6.2 round writes the round with its cost and no Claude call', () => {
   const dir = player();
-  xp(dir, 'round', '--raw', SEARCH, '--cost', '0.002');
-  writeFileSync(
-    join(dir, 'drafts.json'),
-    JSON.stringify([
-      {
-        postId: '101',
-        why: 'fits',
-        moves: [
-          {
-            skill: 'answer',
-            draft: 'Claude Code. Cursor feels like a faster me, Claude feels like a team.',
-            confidence: 85,
-          },
-        ],
-      },
-    ]),
-  );
-  const { out } = xp(dir, 'apply', join(dir, 'drafts.json'));
-  assert.deepEqual(out, { round: 1, quests: 1, rejected: [] });
+  const { out } = xp(dir, 'round', '--raw', SEARCH, '--cost', '0.002');
+  assert.deepEqual(out, { round: 1, quests: 6, searches: 1 });
   const round = JSON.parse(readFileSync(join(dir, 'save.json'))).rounds[0];
-  assert.deepEqual([round.costUsd, round.claudeCalls, round.searches], [0.002, 1, 1]);
-  xp(dir, 'settle', '101', 'posted');
-  const q = JSON.parse(readFileSync(join(dir, 'save.json'))).rounds[0].quests[0];
+  assert.deepEqual([round.costUsd, round.claudeCalls, round.searches], [0.002, 0, 1]);
+  assert.ok(round.quests.every((q) => q.moves.length && q.moves.every((m) => !m.draft)));
+  xp(dir, 'settle', '101', 'posted', '-1');
+  const q = JSON.parse(readFileSync(join(dir, 'save.json'))).rounds[0].quests.find((x) => x.postId === '101');
   assert.deepEqual([q.status, q.xp], ['posted', 5], 'Posted is the strike; XP comes at the return');
 });
 
-test('Q1.7 an empty pool writes no brief, so Claude is never called', () => {
+test('Q1.7 an empty pool adds no round', () => {
   const dir = player();
   writeFileSync(join(dir, 'empty.json'), JSON.stringify({ data: { timeline: [] } }));
   const { out } = xp(dir, 'round', '--raw', join(dir, 'empty.json'));
   assert.equal(out.round, 'empty');
-  assert.throws(() => readFileSync(join(dir, 'brief.md')));
-});
-
-test('the brief is written for a short pool with what it has', () => {
-  const dir = player();
-  xp(dir, 'round', '--raw', SEARCH);
-  assert.match(readFileSync(join(dir, 'brief.md'), 'utf8'), /# Round brief: 6 posts/);
+  assert.throws(() => readFileSync(join(dir, 'save.json')));
 });

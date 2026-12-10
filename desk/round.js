@@ -1,13 +1,15 @@
 // The round inside the desk page (D-7). I/O only: Treg through the player's connector (mcp),
-// drafts through Claude (sample), the save in the desk database (db). Every decision is in engine/.
+// one draft per lifted card through Claude (sample), the save and the journal in the desk database (db).
+// Every decision is in engine/.
 import { accept, canAccept, dayWindows, postVisit } from '../engine/board.mjs';
-import { assignSkills, brief } from '../engine/brief.mjs';
+import { briefPrompt, cardBrief, roughBrief } from '../engine/brief.mjs';
 import { applyCheck, awaiting, migrate, openReturn, paste, returnQueue } from '../engine/desk.mjs';
+import { addEntry, dealRound, editEntry, examples } from '../engine/journal.mjs';
 import { addLoot, newFollowers } from '../engine/loot.mjs';
 import { postBrief, postQuest } from '../engine/post-brief.mjs';
 import { normalize, rank } from '../engine/rank.mjs';
-import { compact, openQuests, settle, startRound } from '../engine/round.mjs';
-import { DIFFICULTY, levelOf, POOL } from '../engine/rules.mjs';
+import { answerSave, compact, openQuests, setDraft, settle, startRound } from '../engine/round.mjs';
+import { DIFFICULTY, levelOf, POOL, skill } from '../engine/rules.mjs';
 import { newSave } from '../engine/score.mjs';
 import { stats, unlockedSkills } from '../engine/stats.mjs';
 import {
@@ -23,11 +25,11 @@ import {
   tweets,
 } from '../providers/treg.mjs';
 
-/** The three capabilities, each null when this view can't use it (then the desk shows sample data). */
+/** The capabilities, each null when this view can't use it (without db the desk shows sample data; without dictation it hides Speak). */
 export async function connect() {
   const use = (n) => window.claude?.use?.(n).catch(() => null) ?? null;
-  const [db, mcp, sample] = await Promise.all([use('db'), use('mcp'), use('sample')]);
-  return { db, mcp, sample };
+  const [db, mcp, sample, dictation] = await Promise.all([use('db'), use('mcp'), use('sample'), use('dictation')]);
+  return { db, mcp, sample, dictation };
 }
 
 const read = async (db, path, fallback) => {
@@ -51,9 +53,12 @@ export const sheet = (save, player, now = new Date()) => ({
   stats: stats(save, { followersGained: (player.followerCount ?? 0) - (player.startFollowers ?? 0), now }),
 });
 
-/** Posted or Skip (Q1.5, Q1.9): the engine settles it with the chosen move, the save is written back. */
-export async function tap(db, postId, status, move = 0) {
-  const save = settle(await loadSave(db), postId, status, new Date(), move);
+/**
+ * Posted or Skip (Q1.5, Q1.9): the engine settles it with the chosen move and the text as the player wrote it
+ * (Q6.4); the save is written back. A move below 0 is a reply in the player's own words.
+ */
+export async function tap(db, postId, status, move = 0, final = null) {
+  const save = settle(await loadSave(db), postId, status, new Date(), move, final);
   await store(db, save);
   return save;
 }
@@ -137,9 +142,10 @@ export async function pasteLink(db, postId, url) {
 
 /**
  * Next round. Returns { save, round } or { empty: true, nextPoolMin }.
- * Treg is called only when the pool is over an hour old (Q1.1); an empty pool never calls Claude (Q1.7).
+ * Treg is called only when the pool is over an hour old (Q1.1). No Claude call: the hands are dealt from the
+ * journal and each draft is written when its card is lifted (Q6.2).
  */
-export async function nextRound({ db, mcp, sample }, now = new Date()) {
+export async function nextRound({ db, mcp }, now = new Date()) {
   const checked = await checkResults({ db, mcp }, now);
   const { player } = checked;
   const [save, cached] = [checked.save, await read(db, 'pool/current', null)];
@@ -159,12 +165,8 @@ export async function nextRound({ db, mcp, sample }, now = new Date()) {
   if (!picked.length) return { empty: true, player, nextPoolMin: Math.ceil(POOL.refreshMin - (searches ? 0 : ageMin)) };
 
   const me = sheet(save, player, now);
-  const offered = assignSkills(picked, unlockedSkills(me.cls, me.level, me.stats));
-  const prompt = `${brief({ posts: offered, cls: me.cls, voice: player.voice, learnings: player.learnings })}\nAnswer with the JSON array only.`;
-  const drafts = await sample.json(prompt, { modelTier: 'default' });
   const result = startRound(save, {
-    posts: offered,
-    drafts,
+    posts: dealRound(picked, unlockedSkills(me.cls, me.level, me.stats), save, now),
     size,
     now,
     costUsd: (searches + checked.calls) * SEARCH_USD,
@@ -174,6 +176,66 @@ export async function nextRound({ db, mcp, sample }, now = new Date()) {
   });
   await store(db, result.save);
   return { ...result, player };
+}
+
+const askDraft = async (sample, b, retry) =>
+  (await sample.json(briefPrompt(b), { modelTier: 'default', ...(retry ? { cache: false } : {}) }))?.draft;
+
+/** Keep a draft the engine accepts. The call is in the run log either way; a draft that breaks a rule throws. */
+async function keep(db, save, postId, i, text, opts) {
+  const r = setDraft(save, postId, i, text, opts);
+  await store(db, r.save);
+  if (r.why.length) throw Object.assign(new Error(`The draft broke a rule: ${r.why.join(', ')}.`), { save: r.save });
+  return r.save;
+}
+
+/**
+ * The draft of a lifted card (Q6.2, Q6.3): one Claude call for this card only, and none when its draft is stored.
+ * It reads the full post, the skill's rule, the card's one journal entry and up to 3 of the player's own replies.
+ * A failed call or a draft that breaks lint throws, so the desk offers Retry or a blank page (Q6.11).
+ */
+export async function draftCard({ db, sample }, postId, i, { retry = false } = {}) {
+  const [save, player] = await Promise.all([loadSave(db), loadPlayer(db)]);
+  const q = openQuests(save).find((x) => x.postId === postId);
+  const m = q?.moves?.[i];
+  if (!m) throw new Error('This card is gone.');
+  if (m.draft) return save;
+  const post = { id: q.postId, text: q.text };
+  const b = cardBrief({
+    post,
+    skill: skill(m.skill),
+    entry: (save.journal ?? []).find((e) => e.id === m.entry),
+    examples: examples(save, post),
+    voice: player.voice,
+  });
+  return keep(db, save, postId, i, await askDraft(sample, b, retry));
+}
+
+/** Say it rough (Q6.5): one call that tidies only the player's words into a reply. No journal entry goes in. */
+export async function roughDraft({ db, sample }, postId, words, { retry = false } = {}) {
+  const [save, player] = await Promise.all([loadSave(db), loadPlayer(db)]);
+  const q = openQuests(save).find((x) => x.postId === postId);
+  if (!q || !String(words).trim()) throw new Error('Say a few words first.');
+  const post = { id: q.postId, text: q.text };
+  const b = roughBrief({ post, words, examples: examples(save, post), voice: player.voice });
+  return keep(db, save, postId, -1, await askDraft(sample, b, retry), { rough: String(words).trim() });
+}
+
+const journalWrite = async (db, change) => {
+  const save = await loadSave(db);
+  const next = { ...save, journal: change(save.journal ?? []) };
+  await store(db, next);
+  return next;
+};
+/** A line added to the journal (Q6.8): typed or dictated, no Claude call. */
+export const journalAdd = (db, text) => journalWrite(db, (j) => addEntry(j, text, { now: new Date() }));
+/** An entry's kind or keeper mark changed, or the entry removed (patch null). */
+export const journalEdit = (db, id, patch) => journalWrite(db, (j) => editEntry(j, id, patch));
+/** The answer to "Save to journal?" (Q6.7). */
+export async function journalSave(db, postId, yes) {
+  const save = answerSave(await loadSave(db), postId, yes, new Date());
+  await store(db, save);
+  return save;
 }
 
 /** The player's day for the quest board: local date, weekday and minute after midnight (flow 3). */

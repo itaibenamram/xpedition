@@ -11,8 +11,8 @@ depends_on: []
 stores_data: yes
 epic: v1 loop
 status: in development
-prs: [2, 16, 20, 21]
-version: 7
+prs: [2, 16, 20, 21, 31]
+version: 8
 ---
 
 ## Story
@@ -33,14 +33,14 @@ Starts from: Desk › Battle › Next round (today's difficulty already set; Med
 8. Desktop Wide hand (D-12): the phone screen made wide, bigger cards with keys 1-4, Reply on X and Skip small on the hero's bubble (Enter replies, arrows move), the command bar docked under the cards, no sidebar; hero, loot and chronicle open as windows over the paused stage (Q1.3, Q1.8)
 
 Checks:
-- Q1.1 A round spends one Claude call and no new X searches when the pool is under 1 hour old. Proof: run log (`claudeCalls: 1`, `searches: 0`).
+- Q1.1 A round spends no Claude call until a card is lifted, and no new X searches when the pool is under 1 hour old. Proof: run log (`claudeCalls: 0`, `searches: 0`).
 - Q1.2 No quest targets one of the player's followers, a post already in a past round, or a post older than 60 minutes. Proof: rank test fixtures.
 - Q1.3 Every move shown has passed the engine's lint (3 to 40 words, no opener repeated from the last 20 drafts, confidence 75 or more); a quest with no move left is dropped. Proof: `drafts.json` only reaches the desk through `apply`.
 - Q1.4 Reply on X is an intent link with the draft; nothing ever posts for the player. Proof: no write call to X in the engine.
 - Q1.5 Posted adds a pending action to the save and shows it as "checking", never as confirmed XP. Skip earns nothing and is kept for learning. Proof: `save.pending`, `rounds[].quests[].status`.
 - Q1.6 The round end shows the round's data cost and Claude calls. Proof: run log.
 - Q1.7 With fewer posts in the pool than the round size the round shows what it has, and with none it makes no Claude call. Proof: run log.
-- Q1.8 Each quest offers up to 3 skills, all unlocked, at least one from the class, drafted in the same single Claude call. Proof: round test.
+- Q1.8 Each quest is dealt up to 3 unlocked skills when the round is built; each is drafted when its card is lifted (flow 6). Proof: round test.
 - Q1.9 Posted with a class skill adds a pending bonus (+5; the ultimate +15 and only once per round, numbers in `engine/rules.mjs`); the combo counts Posted taps in a row this round and a Skip resets it. Proof: score test.
 - Q1.10 The chest opens only when every quest of the round is Posted or Skipped, and shows the round's pending XP, best combo and cost. Proof: desk test on a fixture round.
 - Q1.11 A locked skill is never drafted (no tokens) and unlocks exactly at its level or stat; a stat that is not tracked yet keeps its skills locked and says so. Proof: rules test.
@@ -123,6 +123,7 @@ Original posts (story 4), verification and confirmed XP (story 5), follower loot
 
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
+| v7 | 2026-12-10 | in development | Itai approved flow 6 "Draft on the spot": "lets do it - we'll change if it doesn't work out." Drafts move from one call per round to one call per lifted card | |
 | v6 | 2026-12-09 | in development | Itai: "the screen layout is missing the main game and interaction between the characters and the posting action"; picked Card hand (phone) and Arena (desktop), "making the boss talk the post is kinda genius", hero button in the bottom bar | |
 | v5 | 2026-12-09 | in development | Itai: "I am missing arrows to move between posts... on mobile it needs to be a swipe action"; "skipping a post needs to mark the square a different color" | |
 | v4 | 2026-12-09 | in development | Itai on the page: "this feels heavy, I need it a bit lighter... interactions needs to come one by one, not as a list"; "text needs to be centered" | |

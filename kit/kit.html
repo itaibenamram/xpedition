@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.13">
+<meta name="kit:version" content="1.14">
 <title>XPedition design kit · v1.4</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -646,6 +646,36 @@ button.x-stat { position: relative; }
 .x-fire { position: absolute; left: calc(50% - 32px); bottom: 44px; width: 64px; height: 64px; background: url(../art/camp/campfire.png) no-repeat 0 0 / 384px 64px; image-rendering: pixelated; z-index: 2; animation: x-fire .8s steps(6) infinite; }
 @keyframes x-sit { to { background-position: -768px 0; } }
 @keyframes x-fire { to { background-position: -384px 0; } }
+/* kit 1.14: drafting on the spot and the journal (story 6) */
+.x-say .x-load { display: block; margin-bottom: 4px; font-size: 12px; opacity: .7; }  /* the journal entry this draft is written from */
+.x-say .x-count { float: right; font: 400 14px var(--font-display); opacity: .7; }  /* word count while editing; counts, never blocks */
+.x-caret { display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: -2px; background: currentColor; animation: x-caret 1s steps(2) infinite; }
+.x-say .sk { margin: 6px 0; background: color-mix(in srgb, var(--say-ink) 14%, transparent); }  /* the draft is being written */
+.x-line { display: flex; align-items: center; gap: 8px; }  /* one line in: typed or dictated */
+.x-line .input { flex: 1; min-width: 0; }
+.x-say .x-line { margin-top: 6px; }
+.x-say .x-line .input { background: var(--say); color: var(--say-ink); border-color: var(--say-ink); height: auto; min-height: 32px; padding: 4px 8px; }
+.x-say .x-line .btn { height: 32px; padding: 0 10px; font-size: 13px; }
+/* the journal page: where a reply is written before it is posted */
+.x-page { position: absolute; z-index: 6; left: 8px; right: 8px; padding: 10px 12px 12px 34px; background: var(--say); color: var(--say-ink); border: 2px solid var(--say-ink); border-radius: var(--r-sm) var(--r) var(--r) var(--r-sm); box-shadow: 4px 4px 0 var(--say-ink), 0 0 0 999px var(--shade); font-size: 16px; }  /* the battle dims behind it */
+.x-page::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; border-right: 2px solid var(--say-ink); background: radial-gradient(circle, var(--say) 4px, transparent 4.5px) center 6px / 22px 28px repeat-y, var(--say-ink); }  /* ring spine */
+.x-page .x-pin { margin: 0 0 8px; padding: 6px 8px; border: 2px dashed var(--say-ink); border-radius: var(--r-sm); font-size: 13px; line-height: 1.35; }  /* the post, pinned on top so it stays in view */
+.x-page .x-pin.open { max-height: 216px; overflow-y: auto; white-space: pre-line; font-size: 15px; line-height: 1.45; }  /* the whole post, as written; set height, scrolls */
+.x-pin .x-meta { display: block; font-size: 12px; opacity: .7; white-space: normal; }
+.x-write .ph { opacity: .55; }
+.x-page .x-pagehd { display: block; font: 400 20px var(--font-display); }
+.x-page .x-pagehd small { font: inherit; opacity: .7; }
+.x-page .x-count { float: right; font: 400 14px var(--font-display); opacity: .7; }
+.x-ribbon { display: inline-block; margin: 2px 0 6px -12px; padding: 2px 16px 2px 12px; background: var(--acc); color: var(--acc-ink); font-size: 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); }  /* gold ribbon: the journal entry, or the player's own words, the text comes from */
+.x-write { min-height: 168px; line-height: 28px; background: repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--say-ink) 18%, transparent) 27px 28px); }  /* ruled lines; the text sits on them */
+.x-page .x-line { margin-top: 8px; }
+.x-page .x-line .input { background: var(--say); color: var(--say-ink); border-color: var(--say-ink); height: auto; min-height: 36px; padding: 4px 8px; font-size: 13px; }
+.x-page .x-line .btn { height: 36px; padding: 0 10px; font-size: 13px; }
+.x-pageacts { display: flex; gap: 8px; margin-top: 10px; }
+.x-pageacts .btn { flex: 0 0 auto; }
+.x-pageacts .btn.x-go { flex: 1; }
+@keyframes x-caret { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .x-caret { animation: none; } }
 </style>
 </head>
 <body>
@@ -961,6 +991,35 @@ button.x-stat { position: relative; }
     <figure class="surface pad">
       <div style="width:390px;max-width:100%"><div class="x-field x-camp" style="height:348px"><div class="layer" style="background-image:url(../art/camp/camp_25_far.png)"></div><div class="layer" style="background-image:url(../art/camp/camp_25_ground.png)"></div><div class="layer" style="background-image:url(../art/camp/camp_props.png)"></div><div class="x-seat" style="background-image:url(../art/camp/seat_25.png)"></div><div class="sp-hero sit" style="background-image:url(../art/anim/builder/male/sit.png)" role="img" aria-label="Builder resting at camp"></div><div class="x-fire" role="img" aria-label="Campfire"></div></div></div>
       <figcaption><span class="new">new</span> <b>Each zone's camp at night</b> from the artist, in <code>art/camp/</code>: <code>camp_&lt;rung&gt;_far</code> and <code>_ground</code> on the stage grid (640x360, ground y=300), shared <code>camp_props</code>, a 6-frame <code>campfire</code> loop (64px, 0.8s) at the centre and the zone's <code>seat_&lt;rung&gt;</code> log (96x32, seat y=8) under the hero. The hero's <code>sit</code> strip (4 frames, 1.2s) sits on it, facing the fire. Same whole-number scale as the stage. The camp screen itself comes with story 5.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="drafting">Drafting and the journal</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div style="position:relative;height:150px"><div class="x-say me" style="left:0;right:0;top:0"><b>Workshop Tale <small>+5</small></b><span class="x-load">Journal entry: 20,000 lines of tests</span><span class="sk t" style="width:92%"></span><span class="sk t" style="width:78%"></span><span class="sk t" style="width:40%"></span><span class="x-swipe">Writing the draft</span></div></div>
+      <figcaption><span class="new">new</span> A draft is <b>written when its card is lifted</b>. The hero's bubble <b>names the journal entry</b> the draft comes from and shows a skeleton until the text arrives; the status under it reuses the bubble's hint line. A card with no entry shows no load line.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="x-field" style="height:420px;background:var(--sunk)"><div class="x-page" style="top:10px"><div class="x-pin"><b>@dev_maya</b> My agent rewrote half my app instead of asking me one question. How do you keep yours on a leash?</div><b class="x-pagehd">Workshop Tale <small>+5</small><span class="x-count">30 words</span></b><span class="x-ribbon">From your journal: 20,000 lines of tests</span><div class="x-write">Mine went the other way. It once wrote 20,000 lines of tests because it thought that was "a good idea"<i class="x-caret"></i></div><div class="x-pageacts"><span class="btn x-go">Reply on X</span><span class="btn">Say it rough</span><span class="btn">Close</span></div></div></div>
+      <figcaption><span class="new">new</span> <b>The journal page is where a reply is written.</b> It opens over the battle and dims it: <b>ring spine, the post pinned on top, a gold ribbon for the source, the text on ruled lines</b> with a caret and a word count. The count informs and never blocks. <b>Reply on X is the one primary action</b> and carries the text as written. The page is drawn with kit colours only, no art file.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="x-field" style="height:420px;background:var(--sunk)"><div class="x-page" style="top:10px"><div class="x-pin open"><b>@sam_builds</b><span class="x-meta">8.2k followers · 9 min · 14 replies</span>3 things I learned shipping my first paid app:
+
+1. Nobody reads the landing page
+2. My first 10 users came from replies, not posts
+3. The pricing page took longer than the product
+
+Most of what I planned for never mattered. The boring parts did.
+
+What did your first launch teach you?
+<span class="x-meta">1 image · see it on X</span></div><div class="x-write" style="min-height:84px"><span class="ph">Lift a card to draft here, or just write.</span></div><div class="x-pageacts"><span class="btn x-go">Write my own</span><span class="btn">Open on X</span><span class="btn">Close</span></div></div></div>
+      <figcaption><span class="new">new</span> <b>Tapping a post bubble opens the same page with the whole post</b>, as written: line breaks kept, links and media noted. The pinned post has a <b>set height and scrolls</b>, so a long post never pushes the writing lines off a phone.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col" style="gap:8px"><div class="x-line"><span class="input"><span class="ph">What happened today?</span></span><span class="btn">Speak</span><span class="btn x-go">Add</span></div><div class="x-tree"><div class="x-skill"><img class="x-ic" src="../art/icons/shape-side.png" alt=""><div><b>Short contract, clear goal</b><p>I stopped writing giant specs I never read.</p></div><span class="tag">Lv 2</span></div><div class="x-skill lock"><img class="x-ic" src="../art/icons/shape-story.png" alt=""><div><b>20,000 lines of tests</b><p>An agent once wrote me 20,000 lines of tests.</p></div><span class="tag">rests 14</span></div></div></div>
+      <figcaption><span class="new">new</span> <b>One line in</b>: a single input with Speak and Add, used for the daily journal line and for Say it rough. Journal entries reuse the skill row: <b>kind as the icon, the player's words, then level, "checking" or "rests N"</b>. A resting entry is dashed, like a locked skill.</figcaption>
     </figure>
   </div>
 

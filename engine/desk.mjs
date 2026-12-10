@@ -1,6 +1,7 @@
 // Pure: what the desk's database holds, and what its taps mean. The desk is a Claude artifact (D-5).
 import { fight } from './enemy.mjs';
-import { zeroWhy } from './round.mjs';
+import { outcomes } from './journal.mjs';
+import { sent, zeroWhy } from './round.mjs';
 import { CHEST, ENEMY, PACE, TRAIL, XP } from './rules.mjs';
 import { replyXp } from './score.mjs';
 import { fell } from './trail.mjs';
@@ -128,6 +129,9 @@ export function applyCheck(save, { tweets = [], handle = '', recruits = [], gone
         xp: XP.questReply,
         weak: false,
         zero: zeroWhy(next, x, r.text, new Date(r.at)),
+        // Written on X itself: the player's own words, good as an example (Q6.3).
+        final: r.text.replace(/^(@\w+\s+)+/, ''),
+        own: true,
         out,
       };
     };
@@ -140,7 +144,8 @@ export function applyCheck(save, { tweets = [], handle = '', recruits = [], gone
       !r.sealedAt && r.quests.length && r.quests.every((q) => q.status !== 'open') ? { ...r, sealedAt: at } : r,
     ),
   };
-  return next;
+  // Fetched outcomes are what level a journal entry (Q6.9).
+  return outcomes(next);
 }
 
 /** A reply not found at its first check asks once for its link (Q5.9). */
@@ -181,7 +186,7 @@ export function returnQueue(save, now = new Date()) {
       quest: q.postId,
       round: roundOf.get(q.postId),
       author: q.author,
-      draft: q.moves?.[q.chosen ?? 0]?.draft ?? q.draft,
+      draft: sent(q),
       enemy: fight(q, now),
       views: q.out?.views ?? 0,
       xp: replyXp(q),
