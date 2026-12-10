@@ -187,6 +187,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 }
 /* Tall screens: the ground sits higher so the fight clears the card hand. */
 @media (min-height:800px){.x-field{--ground:calc(var(--floor) + 96px)}}
+/* Tall wide screens (QHD, 4K): the bubbles sit just above the heads, not at the top of the sky. */
+@media (min-width:900px) and (min-height:1000px){.says{top:auto;bottom:calc(var(--ground) + 256px)}.x-field.visit .says{bottom:calc(var(--ground) + 312px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main class="x-field" id="field" aria-label="Battle">
