@@ -602,6 +602,30 @@ button.x-stat { position: relative; }
 .x-enemy small { padding: 0 6px; border-radius: var(--r-sm); background: var(--shade); color: var(--ink); }
 .x-float.dmg { color: var(--boss); text-shadow: 0 2px 0 var(--say-ink); }  /* views landing as damage */
 .x-float.gold { color: var(--acc); text-shadow: 0 2px 0 var(--say-ink); }  /* earned later, at the return */
+/* kit 1.11 · the zone trail (flow 5 v2) */
+.x-field .sp-foe.far { width: 128px; height: 128px; background-size: 512px 128px; z-index: 0; opacity: .85; }  /* the zone boss waits at the trail's end, 1x, behind the enemy; never replaced */
+.x-trail { position: absolute; left: 12px; right: 12px; z-index: 3; display: flex; align-items: center; gap: 0; padding: 4px 8px; border-radius: var(--r); background: var(--shade); }
+.x-trail i { flex: 1; height: 4px; background: var(--track); }
+.x-trail i.on { background: var(--acc); }
+.x-trail b { flex: none; width: 12px; height: 12px; border-radius: var(--r-sm); background: var(--track); border: 1px solid var(--track-edge); }
+.x-trail b.on { background: var(--acc); border-color: var(--acc); }
+.x-trail b.me { width: 16px; height: 16px; background: var(--xp); border: 2px solid var(--say-ink); }  /* the hero: followers gained in this zone */
+.x-trail img { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
+.x-trailmap { display: grid; gap: 0; }
+.x-wp { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; position: relative; }
+.x-wp::before { content: ""; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: var(--track-edge); z-index: 0; }
+.x-wp > .x-ic, .x-wp > .dot { position: relative; z-index: 1; justify-self: center; }
+.x-wp > .x-ic { width: 32px; height: 32px; }
+.x-wp > .dot { width: 14px; height: 14px; border-radius: var(--r-sm); background: var(--track); border: 1px solid var(--track-edge); }
+.x-wp.done > .dot { background: var(--acc); border-color: var(--acc); }
+.x-wp.me > .dot { width: 18px; height: 18px; background: var(--xp); border: 2px solid var(--say-ink); }
+.x-wp b { font: 400 18px var(--font-display); } .x-wp small { display: block; font-size: var(--fs-xs); color: var(--mute); }
+.x-wp > span:last-child { font: 400 16px var(--font-display); color: var(--mute); white-space: nowrap; }
+.x-wp.gate b { color: var(--boss); }
+.x-bestiary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.x-bestiary span { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--track-edge); font-size: var(--fs-xs); color: var(--mute); }
+.x-bestiary .x-ic { width: 32px; height: 32px; }
+.x-bestiary b { font: 400 18px var(--font-display); color: var(--ink); }
 </style>
 <style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 </head>

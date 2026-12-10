@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.10">
+<meta name="kit:version" content="1.11">
 <title>XPedition design kit · v1.4</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -599,6 +599,30 @@ button.x-stat { position: relative; }
 .x-enemy small { padding: 0 6px; border-radius: var(--r-sm); background: var(--shade); color: var(--ink); }
 .x-float.dmg { color: var(--boss); text-shadow: 0 2px 0 var(--say-ink); }  /* views landing as damage */
 .x-float.gold { color: var(--acc); text-shadow: 0 2px 0 var(--say-ink); }  /* earned later, at the return */
+/* kit 1.11 · the zone trail (flow 5 v2) */
+.x-field .sp-foe.far { width: 128px; height: 128px; background-size: 512px 128px; z-index: 0; opacity: .85; }  /* the zone boss waits at the trail's end, 1x, behind the enemy; never replaced */
+.x-trail { position: absolute; left: 12px; right: 12px; z-index: 3; display: flex; align-items: center; gap: 0; padding: 4px 8px; border-radius: var(--r); background: var(--shade); }
+.x-trail i { flex: 1; height: 4px; background: var(--track); }
+.x-trail i.on { background: var(--acc); }
+.x-trail b { flex: none; width: 12px; height: 12px; border-radius: var(--r-sm); background: var(--track); border: 1px solid var(--track-edge); }
+.x-trail b.on { background: var(--acc); border-color: var(--acc); }
+.x-trail b.me { width: 16px; height: 16px; background: var(--xp); border: 2px solid var(--say-ink); }  /* the hero: followers gained in this zone */
+.x-trail img { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
+.x-trailmap { display: grid; gap: 0; }
+.x-wp { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; position: relative; }
+.x-wp::before { content: ""; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: var(--track-edge); z-index: 0; }
+.x-wp > .x-ic, .x-wp > .dot { position: relative; z-index: 1; justify-self: center; }
+.x-wp > .x-ic { width: 32px; height: 32px; }
+.x-wp > .dot { width: 14px; height: 14px; border-radius: var(--r-sm); background: var(--track); border: 1px solid var(--track-edge); }
+.x-wp.done > .dot { background: var(--acc); border-color: var(--acc); }
+.x-wp.me > .dot { width: 18px; height: 18px; background: var(--xp); border: 2px solid var(--say-ink); }
+.x-wp b { font: 400 18px var(--font-display); } .x-wp small { display: block; font-size: var(--fs-xs); color: var(--mute); }
+.x-wp > span:last-child { font: 400 16px var(--font-display); color: var(--mute); white-space: nowrap; }
+.x-wp.gate b { color: var(--boss); }
+.x-bestiary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.x-bestiary span { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--track-edge); font-size: var(--fs-xs); color: var(--mute); }
+.x-bestiary .x-ic { width: 32px; height: 32px; }
+.x-bestiary b { font: 400 18px var(--font-display); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -882,6 +906,19 @@ button.x-stat { position: relative; }
         <div class="x-roundchest sealed"><img class="x-ic" src="../art/icons/loot.png" alt=""><b class="x-num">Sealed</b><p class="xs mute">Opens when X has had its say</p></div>
       </div>
       <figcaption><span class="new">new</span> <b>The flame</b>: unlit (silhouette) until the day's first round, lit after it, gold after a patron visit. <b>The pace meter</b> counts replies in the last hour and turns amber on a burst; it only advises and <b>never disables a button</b>. <b>A sealed chest</b> has a dashed edge and a grey chest until the return opens it.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col">
+        <div style="position:relative;height:36px"><div class="x-trail" style="top:0"><b class="on"></b><i class="on"></i><b class="me"></b><i></i><b></b><i></i><img src="../art/icons/bosses.png" alt="Echo Wisp"></div></div>
+        <div class="x-trailmap">
+          <div class="x-wp gate"><img class="x-ic" src="../art/icons/bosses.png" alt=""><div><b>Echo Wisp</b><small>the gate · steps out at 3 HP</small></div><span>25</span></div>
+          <div class="x-wp"><span class="dot"></span><div><b>Waypoint</b><small>5 followers on</small></div><span>20</span></div>
+          <div class="x-wp me"><span class="dot"></span><div><b>You are here</b><small>15 followers</small></div><span>15</span></div>
+          <div class="x-wp done"><span class="dot"></span><div><b>Camp</b><small>The First Ten felled</small></div><span>10</span></div>
+        </div>
+        <div class="x-bestiary"><span><img class="x-ic" src="../art/icons/shape-ask.png" alt=""><b>6</b>Question</span><span><img class="x-ic" src="../art/icons/shape-help.png" alt=""><b>3</b>Help</span><span><img class="x-ic" src="../art/icons/shape-quip.png" alt=""><b>4</b>Joke</span><span><img class="x-ic" src="../art/icons/shape-pushback.png" alt=""><b>1</b>Hot take</span></div>
+      </div>
+      <figcaption><span class="new">new</span> <b>The zone trail.</b> A zone runs from one boss rung to the next. The strip sits under the plates on the stage; tapping the boss plate opens the full trail. <b>The hero's place is followers only</b> (mint), passed waypoints are gold, the boss waits at the gate. The bestiary counts the zone's enemies felled by type.</figcaption>
     </figure>
   </div>
 

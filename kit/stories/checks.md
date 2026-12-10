@@ -36,3 +36,6 @@
 | Q5.7 | Nothing is capped: the pace meter counts replies in the last 60 minutes, turns amber at 15, never blocks; a round begun after 60 minutes of rest gets +25% chest XP | not started | loot-later |  |  |
 | Q5.8 | The day's first round lights the flame and adds a pending +50 XP; a patron visit turns it gold; streak marks at 3, 7, 14, 30; one missed day a week keeps the streak | not started | loot-later |  |  |
 | Q5.9 | A reply not found at its first check asks once, optionally, for its link; 48h unfound earns 0 and leaves the chest | not started | loot-later |  |  |
+| Q5.10 | A zone's trail runs from the last boss rung to the next with a waypoint every 5 followers; the hero's place is followers gained in the zone, never replies, XP or felled enemies | not started | loot-later |  |  |
+| Q5.11 | In a fight the enemy stands in front and the zone boss stays on stage behind it at the trail's end, never replaced; at 3 boss HP or less the boss steps forward to the gate | not started | loot-later |  |  |
+| Q5.12 | The trail's bestiary counts the zone's felled enemies by type (elites marked); a zone's encounters use that zone's enemy set | not started | loot-later |  |  |
