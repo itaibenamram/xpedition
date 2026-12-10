@@ -27,3 +27,17 @@
 | Q4.4 | A skill shows an average only from 3+ checked replies; below that it says "needs 3 checked" | not started | chronicle |  |  |
 | Q4.5 | Outcomes and followers refresh with the pool in one search and one follower call, with no Claude call | not started | chronicle |  |  |
 | Q4.6 | The reply desk history import runs once; running it twice adds nothing | not started | chronicle |  |  |
+| Q5.1 | The return plays only fetched outcomes, one at a time; views deal damage (x2 on a weakness), an author reply is a Critical that fells the enemy, a follow from that author joins the camp | not started | loot-later |  |  |
+| Q5.2 | A posted reply pays 5 XP at the return, +5 at 100 views, +15 at 1,000 views, 25 for an author reply, followers as today; numbers in engine/rules.mjs | not started | loot-later |  |  |
+| Q5.3 | A reply with a link, one sharing over half its words with any of the last 20, or the 3rd reply to one author that day earns 0 XP and says why; drafts never contain a link | not started | loot-later |  |  |
+| Q5.4 | The round chest seals at round end and opens at the first return where every reply has a check 12h+ after posting or is 48h unfound | not started | loot-later |  |  |
+| Q5.5 | Enemy type is the post's kind (question, help, joke, take); a reach-pool post is an elite (HP 1,000, others 100); skills whose fits hold the type are marked weak | not started | loot-later |  |  |
+| Q5.6 | Posted shows the strike and "+5 at the return", never confirmed XP | not started | loot-later |  |  |
+| Q5.7 | Nothing is capped: the pace meter counts replies in the last 60 minutes, turns amber at 15, never blocks; a round begun after 60 minutes of rest gets +25% chest XP | not started | loot-later |  |  |
+| Q5.8 | The day's first round lights the flame and adds a pending +50 XP; a patron visit turns it gold; streak marks at 3, 7, 14, 30; one missed day a week keeps the streak | not started | loot-later |  |  |
+| Q5.9 | A reply not found at its first check asks once, optionally, for its link; 48h unfound earns 0 and leaves the chest | not started | loot-later |  |  |
+| Q5.10 | A zone's trail runs from the last boss rung to the next in 4 equal parts, rounded up; the hero's place is followers gained in the zone, never replies, XP or felled enemies | not started | loot-later |  |  |
+| Q5.11 | In a trail fight only the enemy stands on stage; the zone's boss shows as the boss icon at the end of the strip, with its HP on the plate | not started | loot-later |  |  |
+| Q5.12 | The trail's bestiary counts the zone's felled enemies by type (elites marked); a zone's encounters use that zone's enemy set | not started | loot-later |  |  |
+| Q5.13 | A round ends at the zone's own camp: the chest seals there, the flame shows, and a rest timer counts toward the rested bonus; Leave camp starts the next round | not started | loot-later |  |  |
+| Q5.14 | At 3 boss HP or less every round is a boss round: the boss on stage speaks each post and no enemy appears; only followers take its HP, and at the milestone the next zone opens | not started | loot-later |  |  |
