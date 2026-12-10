@@ -26,10 +26,10 @@ Starts from: Desk › Battle › an encounter (the enemy or boss has said the po
 1. A loaded hand: each card names the journal entry it carries; a class skill with no matching entry is not dealt; basic cards are always there (Q6.1)
 2. Lift a card, the draft is written now: the hero's bubble shows a skeleton, then the draft; lifting the card again shows the same draft (Q6.2, Q6.3)
 3. Edit in the bubble: tap the draft to change it, the word count shows; Reply on X opens X with the edited text (Q6.4)
-4. Say it rough: a pencil on the bubble takes a few typed or dictated words and the draft tidies only those (Q6.5)
-5. Posted keeps my words: the strike plays as today; when my final text is mostly new, the bubble asks once "Save to journal?" (Q6.4, Q6.7)
+4. Say it rough: a button on the bubble takes a few typed or dictated words and the desk tidies only those; the bubble shows the result with the words it came from (Q6.5)
+5. Posted keeps my words: the strike plays as today; for a rough or hand-written reply, or a heavily edited draft, the bubble asks once "Save to journal?" (Q6.4, Q6.7)
 6. The Journal: Hero › Journal lists my entries with kind, level and who is resting; a "What happened today?" box adds a line, typed or dictated (Q6.6, Q6.8, Q6.9)
-7. A thin journal: under 5 entries the Journal asks for more and the hand shows basic cards; nothing blocks the round (Q6.10)
+7. A thin journal: under 5 entries the Journal asks for more; class cards are dealt only where an entry matches and basics always play; nothing blocks the round (Q6.10)
 8. The draft could not be written: the bubble says so, with Retry and an empty bubble to write my own (Q6.11)
 
 Checks:
@@ -39,7 +39,7 @@ Checks:
 - Q6.4 Reply on X is an intent link carrying the bubble's text as edited; Posted stores that final text beside the draft it came from; nothing ever posts for the player. Proof: round test.
 - Q6.5 A rough line makes one call whose brief holds the post and the player's words and no journal entry; the result passes the same lint. Proof: brief test.
 - Q6.6 An entry used in a posted reply rests until 15 more replies are posted or 24 hours pass, whichever comes first; an entry older than 30 days stops matching unless marked a keeper; numbers in `engine/rules.mjs`. Proof: journal test.
-- Q6.7 After Posted, when the final text shares under half its words with the draft, the desk offers "Save to journal?" once; one tap saves it as an entry, and ignoring it saves nothing. Proof: journal test.
+- Q6.7 After Posted, a reply written from a rough line or by hand, or whose final text shares under half its words with its card draft, gets "Save to journal?" once; one tap saves it as an entry, and ignoring it saves nothing. Proof: journal test.
 - Q6.8 Adding a line (typed or dictated) creates an entry with a kind and topic words and makes no Claude call. Proof: journal test.
 - Q6.9 An entry's level comes only from fetched outcomes of replies that used it (author replies and follows); before any outcome it shows "checking". Proof: journal test.
 - Q6.10 With fewer than 5 entries the Journal asks for more; a round still plays with the cards that can be dealt. Proof: desk test.
@@ -55,7 +55,7 @@ Checks:
 
 ## Code hygiene
 
-engine/rules.mjs (JOURNAL numbers: rest 15 replies or 24h, age 30 days, thin under 5, examples 3, self share 4 in 10), engine/journal.mjs (new, pure: match, rest, age, level, save-from-edit test), engine/brief.mjs (one card's brief: post, rule, entry, examples; rough-line brief), engine/round.mjs (round built without drafts; lint on one draft; final text on Posted), engine/desk.mjs (hand dealt from matches), desk/round.js (sample call on lift, draft cache, dictation), desk/index.html (card load line, editable bubble, rough line, Save to journal, Hero › Journal), skills/xpedition/SKILL.md (step 3 Draft removed: the desk drafts), kit/kit.css and kit/src/kit.html (card load line, editable bubble, journal row, daily line). Migration: save.journal added, empty; posted replies without final text keep working and are never examples; rounds already drafted show their drafts. Tests: journal.test.mjs, plus brief, round and desk tests, one per check.
+engine/rules.mjs (JOURNAL numbers: rest 15 replies or 24h, age 30 days, thin under 5, examples 3, self share 4 in 10), engine/journal.mjs and journal.test.mjs, engine/brief.test.mjs (new; journal.mjs pure: match, rest, age, level, save-from-edit test), engine/brief.mjs (one card's brief: post, rule, entry, examples; rough-line brief), engine/round.mjs (round built without drafts; lint on one draft; final text on Posted), engine/desk.mjs (hand dealt from matches), desk/round.js (sample call on lift, draft cache, dictation), desk/index.html (card load line, editable bubble, rough line, Save to journal, Hero › Journal), skills/xpedition/SKILL.md (step 3 Draft removed: the desk drafts), kit/kit.css and kit/src/kit.html (card load line, editable bubble, journal row, daily line). Migration: save.journal added, empty; posted replies without final text keep working and are never examples; rounds already drafted show their drafts. Tests: journal.test.mjs, plus brief, round and desk tests, one per check.
 
 Changes two checks of play-a-round, to be revised there when this story is approved: Q1.1 (a round then spends no Claude call until a card is lifted) and Q1.8 (skills are dealt at round build, drafted on lift).
 
@@ -72,14 +72,19 @@ Weekly journal suggestions from the player's repos. Patron post drafts on the qu
 - A draft stays at most 40 words and passes today's lint; an edited text is not linted, only shown its word count.
 - Rules about what a player never says (for Itai: no bedtime trope, family only on family posts) stay in the player's voice file, not in the engine.
 - Desktop Wide hand shows the same parts; no separate desktop screen here.
+- The thin-journal number (5) only decides when the Journal asks for more; it never gates a card.
 
 ## Decided
+
+- D-14 (2026-12-10) Itai approved Fable's proposal "Reply drafts that sound like Itai" as this brief: runs only find posts, a journal loads the skill cards, drafts are written on card lift, and editing moves into the desk.
 
 ## Open
 
 - Where does the "What happened today?" box live? Proposed: in the Journal and at camp between rounds, since camp is where the player rests.
 - A draft on lift takes a few seconds. Proposed: show the skeleton, measure in the build, and pre-draft the first card of the next encounter only if a draft takes over 4 seconds.
 - Should a reply posted exactly as drafted ever be an example? Proposed: no, so the writer never learns from its own text.
+- (added while drawing) Does the rule "at most 4 of the last 10 posted replies use a journal entry" need its own check? Proposed: yes, as Q6.12 at build, once the number is confirmed in play.
+- (added while drawing) Does a rough-line or hand-written reply earn a class bonus? Proposed: no, it counts as a basic move.
 
 ## History
 
