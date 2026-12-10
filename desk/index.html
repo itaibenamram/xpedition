@@ -31,7 +31,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 
 /* The field: the whole screen is the battle. The ground sits above the card hand, so cards never cover the fight. */
 .x-field{--floor:168px;--ground:calc(var(--floor) + 72px);--px:2;position:relative;height:100dvh;min-height:600px;overflow:hidden;container-type:inline-size;background:linear-gradient(to top,var(--track) var(--floor),transparent var(--floor)),linear-gradient(var(--sky1),var(--sky2))}
-.x-field .layer{position:absolute;inset:auto 0 var(--floor) 0;height:480px;background-repeat:repeat-x;background-position:center bottom;background-size:960px 480px;image-rendering:pixelated}
+/* Stage layers fill the field; fitStage() sets one whole-device-pixel scale so the art's sky reaches the top and its ground line meets the feet. */
+.x-field .layer{position:absolute;inset:0;background-repeat:repeat-x;background-position:center bottom var(--sb,var(--floor));background-size:var(--sw,960px) var(--sh,480px);image-rendering:pixelated}
 .x-plate{position:absolute;top:10px;z-index:3;min-width:150px;padding:6px 10px;border-radius:var(--r);background:color-mix(in srgb,var(--bg) 85%,transparent);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2)}
 .x-plate b{font:700 17px var(--font-display)}.x-plate small{margin-left:6px;color:var(--mute)}.x-plate .x-track{margin-top:4px;height:10px}
 .x-plate.me{left:12px}.x-plate.foe{right:12px}
@@ -179,8 +180,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
  .x-tabbar{left:50%;right:auto;width:420px;transform:translateX(-50%)}
  .over{left:50%;right:auto;width:min(760px,calc(100% - 24px));transform:translateX(-50%);top:16px;bottom:96px;border:1px solid var(--track-edge);border-radius:var(--r-lg);box-shadow:inset 0 1px 0 var(--line2),0 6px 0 rgba(0,0,0,.35);padding:20px}
 }
-/* Tall screens: the stage at 4x so it fills the sky up to the plates, never a flat band above it. */
-@media (min-height:800px){.x-field{--ground:calc(var(--floor) + 96px)}.x-field .layer{height:640px;background-size:1280px 640px}}
+/* Tall screens: the ground sits higher so the fight clears the card hand. */
+@media (min-height:800px){.x-field{--ground:calc(var(--floor) + 96px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main class="x-field" id="field" aria-label="Battle">
@@ -252,7 +253,13 @@ function stage(){const c=cls(),lv=lvOf(S.xp),b=curBoss(),f=$('foe');
  $('bossHpTxt').innerHTML=`${icon('hp','s')} ${hp}`;$('bossHp').style.width=Math.min(100,hp/(b[0]-prev)*100)+'%';
  $('heroName').textContent=S.handle;$('heroLv').textContent='Lv '+lv}
 function foot(n){const ft=BOSS_FOOT[n],f=$('foe'),sh=$('foeShadow');sh.hidden=!ft;if(!ft)return;f.style.setProperty('--pad',ft[0]);f.style.setProperty('--hover',ft[3]||0);const i=sh.firstChild;i.style.left=(ft[1]-4)/1.28+'%';i.style.width=(ft[2]-ft[1]+8)/1.28+'%'}
-function stageArt(n){for(const l of ['far','mid','ground'])$('l'+l).style.backgroundImage=BOSS_ART[n]?`url(../art/stages/stage_${n}_${l}.png)`:''}
+/* Stage art: native size and walkable ground line y. v1 art is 320x160 (ground 136), 4K-ready v2 art is 640x360 (ground 300); the far layer's height tells them apart. */
+const GROUND={160:136,360:300};let STAGE={w:320,h:160,g:136};
+/* Smallest scale whose art covers the field from the feet to the top, in whole device pixels (crisp at 1.5x and 2x displays too). */
+function fitStage(){const f=$('field'),h=$('hero'),d=devicePixelRatio||1,gr=f.clientHeight-h.offsetTop-h.offsetHeight+12,k=Math.max(2,Math.ceil((f.clientHeight-gr)*d/STAGE.g)),s=k/d;
+ f.style.setProperty('--sw',`${STAGE.w*s}px`);f.style.setProperty('--sh',`${STAGE.h*s}px`);f.style.setProperty('--sb',`${gr-(STAGE.h-STAGE.g)*s}px`)}
+function stageArt(n){for(const l of ['far','mid','ground'])$('l'+l).style.backgroundImage=BOSS_ART[n]?`url(../art/stages/stage_${n}_${l}.png)`:'';
+ if(!BOSS_ART[n])return;const im=new Image();im.onload=()=>{if(GROUND[im.height]){STAGE={w:im.width,h:im.height,g:GROUND[im.height]};fitStage()}};im.src=`../art/stages/stage_${n}_far.png`}
 
 /* The battle: one encounter at a time. The boss says the post, the hand holds the skills, the hero says the lifted card's draft. */
 const st=q=>S.done[q.id];
@@ -360,7 +367,7 @@ async function awayReport(prev){if(prev==null||S.followers<=prev)return;try{loca
  if(won){const f=$('foe');f.dataset.busy='1';f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;foot(b[0]);$('bossPlateName').textContent=b[1];stageArt(b[0])}fx($('foe'),`+${gained} follower${gained>1?'s':''}`);
  await heroDo('attack');await bossDo('hit');if(won){await bossDo('defeat');await heroDo('victory');setTimeout(()=>{delete $('foe').dataset.busy;render()},1200)}}
 window.xpAway=awayReport;
-function render(){$('field').classList.toggle('wide',wide());stage();battle();bar();over()}
+function render(){$('field').classList.toggle('wide',wide());stage();battle();bar();over();fitStage()}
 function fx(el,txt){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx';f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top+20)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
 function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');
  if(lvOf(S.xp)>before){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div><div class="num">Level ${lvOf(S.xp)}</div><p>${esc(cls().name)} grows stronger</p></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2200)}}
@@ -424,7 +431,7 @@ function live(player,save){const day=new Date().toISOString().slice(0,10),rounds
  CLASSES.forEach(c=>{if(!c.starter)c.have=0})}
 window.xpShow=show;
 function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.sel)S.sel={};if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;
- render();setInterval(render,60000);matchMedia('(min-width:900px)').addEventListener('change',render)}
+ render();setInterval(render,60000);matchMedia('(min-width:900px)').addEventListener('change',render);addEventListener('resize',fitStage)}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
