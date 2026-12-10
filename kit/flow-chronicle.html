@@ -627,7 +627,7 @@ button.x-stat { position: relative; }
 .x-bestiary .x-ic { width: 32px; height: 32px; }
 .x-bestiary b { font: 400 18px var(--font-display); color: var(--ink); }
 /* kit 1.12 · boss portrait, camp, boss round (flow 5 v3) */
-.x-portrait { flex: none; width: 40px; height: 40px; border-radius: var(--r-sm); border: 2px solid var(--boss); background: var(--sunk) no-repeat 50% 20% / 128px 128px; image-rendering: pixelated; }  /* the boss's still at 1x, cropped to its face; the artist's boss-<rung> portrait replaces it */
+.x-portrait { flex: none; width: 48px; height: 48px; box-sizing: content-box; border-radius: var(--r-sm); border: 2px solid var(--boss); background: var(--sunk) no-repeat 50% 20% / 128px 128px; image-rendering: pixelated; }  /* the boss's still at 1x, cropped to its face; the artist's boss-<rung> portrait replaces it */
 .x-trail .x-portrait { margin: -10px 0; }
 .x-trail .x-portrait.gate { box-shadow: 0 0 0 2px var(--acc); }  /* you are at the gate: boss rounds */
 .x-campfire { position: absolute; left: 12px; right: 12px; bottom: 84px; z-index: 5; display: grid; gap: 8px; padding: 12px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--track-edge); }
@@ -636,7 +636,7 @@ button.x-stat { position: relative; }
 .x-rest { display: grid; gap: 4px; }
 .x-rest .x-track i { --c: var(--xp); }
 .x-trail img.gate { box-shadow: 0 0 0 2px var(--acc); border-radius: var(--r-sm); }  /* at the gate: boss rounds */
-.x-plate.foe.pic { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: center; padding-left: 6px; }  /* the boss plate with its portrait (artist's boss-<rung>; still crop until then) */
+.x-plate.foe.pic { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; align-items: center; padding-left: 6px; }  /* the boss plate with its portrait (artist's boss-<rung>; still crop until then) */
 .x-plate.foe.pic .x-portrait { margin: 0; }
 </style>
 </head>
