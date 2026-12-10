@@ -2,6 +2,7 @@
 // drafts through Claude (sample), the save in the desk database (db). Every decision is in engine/.
 import { accept, canAccept, dayWindows, postVisit } from '../engine/board.mjs';
 import { assignSkills, brief } from '../engine/brief.mjs';
+import { addLoot, newFollowers } from '../engine/loot.mjs';
 import { postBrief, postQuest } from '../engine/post-brief.mjs';
 import { normalize, rank } from '../engine/rank.mjs';
 import { compact, openQuests, settle, startRound } from '../engine/round.mjs';
@@ -68,12 +69,13 @@ export async function nextRound({ db, mcp, sample }, now = new Date()) {
     await db.doc('pool/current').set({ at: now.toISOString(), posts });
     if (handles.length) {
       Object.assign(player, {
+        loot: addLoot(player.loot, newFollowers(player.followers, handles), now),
         followers: handles,
         followerCount: followerCount(flw) ?? handles.length,
         followersAt: now.toISOString(),
       });
-      const { followers, followerCount: count, followersAt } = player;
-      await db.doc('player/main').update({ followers, followerCount: count, followersAt });
+      const { loot, followers, followerCount: count, followersAt } = player;
+      await db.doc('player/main').update({ loot, followers, followerCount: count, followersAt });
     }
   }
   const size = DIFFICULTY[save.day?.difficulty ?? 'medium'].roundSize;

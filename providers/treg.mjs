@@ -21,12 +21,15 @@ export function searchCalls(topics, now = new Date()) {
   }));
 }
 
-/** Treg relays the provider's answer unchanged; through a connector it can arrive as JSON text. */
+/**
+ * Treg relays the provider's answer unchanged; through a connector it can arrive as JSON text,
+ * wrapped in Treg's call envelope ({ call_id, body: <the answer> }). Returns the answer itself.
+ */
 export const payload = (result) => {
-  const p = result?.payload ?? result;
-  if (typeof p === 'string') return JSON.parse(p);
-  if (Array.isArray(p) && typeof p[0]?.text === 'string') return JSON.parse(p[0].text);
-  return p;
+  let p = result?.payload ?? result;
+  if (typeof p === 'string') p = JSON.parse(p);
+  else if (Array.isArray(p) && typeof p[0]?.text === 'string') p = JSON.parse(p[0].text);
+  return p?.call_id && p.body ? p.body : p;
 };
 
 /** Read follower handles from a followers response. */
