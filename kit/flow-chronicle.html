@@ -570,6 +570,38 @@ button.x-stat { position: relative; }
 .x-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: var(--r); background: var(--track); }
 .x-seg span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border-radius: var(--r-sm); font: 400 17px var(--font-display); color: var(--mute); }
 .x-seg span.on { background: var(--sunk); color: var(--ink); }
+/* kit 1.10 · post now, loot later (flow 5) */
+.x-enemy { position: absolute; z-index: 2; display: grid; justify-items: center; gap: 4px; }  /* enemy slot: the artist's sprite at 2x; the type icon at 4x stands in until it lands */
+.x-enemy > img { width: 64px; height: 64px; image-rendering: pixelated; }
+.x-type { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: var(--r-sm); background: var(--shade); color: var(--ink); font: 400 15px var(--font-display); white-space: nowrap; }
+.x-type .x-ic { width: 16px; height: 16px; }
+.x-type.elite { color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }  /* reach-pool post: an elite */
+.x-skillcard .x-weak { position: absolute; top: -9px; left: -6px; padding: 0 4px; border-radius: var(--r-sm); background: var(--boss); color: var(--say-ink); font: 400 14px var(--font-display); line-height: 16px; }  /* the enemy is weak to this skill: views hit x2 */
+.x-pace { display: grid; gap: 4px; }
+.x-pace .hd { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
+.x-pace .hd b { font: 400 15px var(--font-display); color: var(--ink); white-space: nowrap; }
+.x-pace .x-track { height: 8px; }
+.x-pace .x-track i { --c: var(--xp); }
+.x-pace.burst .x-track i { --c: var(--warn); } .x-pace.burst .hd b { color: var(--warn); }  /* amber on a burst; never blocks */
+.x-flame { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r); background: var(--shade); }
+.x-flame .x-ic { width: 32px; height: 32px; }
+.x-flame b { font: 400 24px var(--font-display); line-height: 1; color: var(--ink); }
+.x-flame small { font-size: var(--fs-xs); color: var(--mute); }
+.x-flame.out .x-ic { filter: brightness(0); opacity: .5; }  /* not lit today yet */
+.x-flame.gold b { color: var(--acc); } .x-flame.gold { box-shadow: inset 0 0 0 1px var(--acc); }  /* a patron visit today */
+.x-roundchest.sealed { border-style: dashed; border-color: var(--line2); }
+.x-roundchest.sealed > .x-ic { filter: grayscale(1) brightness(.7); }
+.x-fight { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--track-edge); }
+.x-fight > .x-ic { width: 32px; height: 32px; }
+.x-fight .t { font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x-fight .x-track { height: 8px; margin-top: 4px; }
+.x-fight > b { font: 400 18px var(--font-display); color: var(--xp); white-space: nowrap; }
+.x-fight > b.zero { color: var(--faint); }
+.x-fight .why { font-size: var(--fs-xs); color: var(--mute); }
+.x-crit { display: inline-block; padding: 0 6px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 15px var(--font-display); }  /* author replied back: the enemy falls */
+.x-enemy small { padding: 0 6px; border-radius: var(--r-sm); background: var(--shade); color: var(--ink); }
+.x-float.dmg { color: var(--boss); text-shadow: 0 2px 0 var(--say-ink); }  /* views landing as damage */
+.x-float.gold { color: var(--acc); text-shadow: 0 2px 0 var(--say-ink); }  /* earned later, at the return */
 </style>
 </head>
 <body>
