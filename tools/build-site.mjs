@@ -10,7 +10,7 @@ mkdirSync(join(out, 'kit'), { recursive: true });
 writeFileSync(join(out, 'index.html'), readFileSync('site/index.html', 'utf8').replaceAll('../', './'));
 cpSync('site/og.png', join(out, 'og.png'));
 cpSync('kit/kit.css', join(out, 'kit/kit.css'));
-for (const dir of ['art/px', 'art/bosses', 'art/logo', 'art/icons', 'docs/img'])
+for (const dir of ['art/px', 'art/bosses', 'art/logo', 'art/icons', 'art/enemies', 'art/patrons', 'docs/img'])
   cpSync(dir, join(out, dir), { recursive: true });
 writeFileSync(join(out, '.nojekyll'), '');
 console.log(`site built: ${out}`);
