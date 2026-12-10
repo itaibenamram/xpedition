@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.11">
+<meta name="kit:version" content="1.12">
 <title>XPedition design kit · v1.4</title>
 <style>/*KIT_CSS*/</style>
 </head>
@@ -252,16 +252,23 @@
     </figure>
     <figure class="surface pad">
       <div class="col">
-        <div style="position:relative;height:36px"><div class="x-trail" style="top:0"><b class="on"></b><i class="on"></i><b class="me"></b><i></i><b></b><i></i><img src="../art/icons/bosses.png" alt="Echo Wisp"></div></div>
+        <div style="position:relative;height:36px"><div class="x-trail" style="top:0"><b class="on"></b><i class="on"></i><b class="me"></b><i></i><b></b><i></i><span class="x-portrait" style="background-image:url(../art/bosses/25_echo_wisp.png)" role="img" aria-label="Echo Wisp"></span></div></div>
         <div class="x-trailmap">
           <div class="x-wp gate"><img class="x-ic" src="../art/icons/bosses.png" alt=""><div><b>Echo Wisp</b><small>the gate · steps out at 3 HP</small></div><span>25</span></div>
-          <div class="x-wp"><span class="dot"></span><div><b>Waypoint</b><small>5 followers on</small></div><span>20</span></div>
+          <div class="x-wp"><span class="dot"></span><div><b>Waypoint</b><small>a quarter of the zone</small></div><span>18</span></div>
           <div class="x-wp me"><span class="dot"></span><div><b>You are here</b><small>15 followers</small></div><span>15</span></div>
           <div class="x-wp done"><span class="dot"></span><div><b>Camp</b><small>The First Ten felled</small></div><span>10</span></div>
         </div>
         <div class="x-bestiary"><span><img class="x-ic" src="../art/icons/shape-ask.png" alt=""><b>6</b>Question</span><span><img class="x-ic" src="../art/icons/shape-help.png" alt=""><b>3</b>Help</span><span><img class="x-ic" src="../art/icons/shape-quip.png" alt=""><b>4</b>Joke</span><span><img class="x-ic" src="../art/icons/shape-pushback.png" alt=""><b>1</b>Hot take</span></div>
       </div>
-      <figcaption><span class="new">new</span> <b>The zone trail.</b> A zone runs from one boss rung to the next. The strip sits under the plates on the stage; tapping the boss plate opens the full trail. <b>The hero's place is followers only</b> (mint), passed waypoints are gold, the boss waits at the gate. The bestiary counts the zone's enemies felled by type.</figcaption>
+      <figcaption><span class="new">new</span> <b>The zone trail.</b> A zone runs from one boss rung to the next. The strip sits under the plates on the stage; tapping the boss plate opens the full trail. <b>The hero's place is followers only</b> (mint), waypoints split the zone in 4 equal parts, passed ones gold, the boss's portrait waits at the gate. The bestiary counts the zone's enemies felled by type.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col">
+        <div class="row"><span class="x-portrait" style="background-image:url(../art/bosses/10_the_first_ten.png)" role="img" aria-label="The First Ten"></span><span class="x-portrait" style="background-image:url(../art/bosses/25_echo_wisp.png)" role="img" aria-label="Echo Wisp"></span><span class="x-portrait gate" style="background-image:url(../art/bosses/50_half_hundred.png)" role="img" aria-label="Half Hundred, at the gate"></span></div>
+        <div class="x-campfire" style="position:static"><div class="hd"><img class="x-ic" src="../art/icons/streak.png" alt=""><b>Camp</b><span class="grow"></span><span class="chip line">zone 2</span></div><div class="x-rest"><div class="x-bar"><div class="hd"><span>Resting</span><b>18 / 60 min</b></div><div class="x-track"><i style="width:30%"></i></div></div></div><span class="btn x-go">Leave camp</span></div>
+      </div>
+      <figcaption><span class="new">new</span> <b>Boss portraits</b> sit at the end of the trail strip: the boss's still at 1x cropped to its face in a coral frame, gold-ringed when you are at the gate; the artist's <code>boss-&lt;rung&gt;</code> portraits replace the crop. <b>The camp panel</b> holds the time between rounds: rest toward the rested chest, sealed chests, the flame, and Leave camp. Each zone's camp backdrop comes from the artist.</figcaption>
     </figure>
   </div>
 

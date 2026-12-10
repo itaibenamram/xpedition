@@ -12,12 +12,12 @@ stores_data: yes
 epic: v1 loop
 status: for approval
 prs: []
-version: 2
+version: 3
 ---
 
 ## Story
 
-As a player, every reply I send is a fight with an enemy born from the post: a question, a call for help, a joke or a hot take, with big-reach posts as elites, and each one weak to the skills that fit it. Posting is the strike, but the fight is decided by X: when I come back, the desk opens on my earlier fights resolving one by one. Views are damage, an author's reply back is a critical hit that fells the enemy, and an author who follows me joins my camp. The round chest stays sealed until those results land, so the reward is real and never known in advance. Nothing ever stops me from playing more; the game only nudges my pace and pays more for a rested round. XP must never pay for spam. Each zone is a trail from one boss to the next: enemies meet me on the way, the zone's boss waits at the gate and is always on stage, and only new followers move me along it.
+As a player, every reply I send is a fight with an enemy born from the post: a question, a call for help, a joke or a hot take, with big-reach posts as elites, and each one weak to the skills that fit it. Posting is the strike, but the fight is decided by X: when I come back, the desk opens on my earlier fights resolving one by one. Views are damage, an author's reply back is a critical hit that fells the enemy, and an author who follows me joins my camp. The round chest stays sealed until those results land, so the reward is real and never known in advance. Nothing ever stops me from playing more; the game only nudges my pace and pays more for a rested round. XP must never pay for spam. Each zone is a trail from one boss to the next: enemies meet me on the way while the zone's boss watches from its portrait at the end, I rest at the zone's camp between rounds, and once I reach the gate every round is a fight with the boss itself. Only new followers move me along the trail.
 
 ## Screens
 
@@ -26,11 +26,11 @@ Starts from: Desk › open, with results checked since the last visit
 1. The return: the desk opens on earlier fights, one at a time; views hit the enemy's HP (Q5.1)
 2. Critical hit and camp: an author replied back and followed; the enemy falls, the author joins the camp, the boss takes a named hit (Q5.1)
 3. The sealed chest opens: real XP per reply, zero-XP replies say why, rested bonus (Q5.2, Q5.3, Q5.4, Q5.7)
-4. The zone trail: tap the boss plate; the trail from the last boss to this zone's boss, where you stand, waypoints, the bestiary (Q5.10, Q5.12)
-5. An enemy on the trail: the enemy in front, the zone boss behind it at the trail's end, the trail strip on top; the cards it is weak to (Q5.5, Q5.11)
+4. The zone trail: tap the strip; the zone in 4 equal parts, where you stand, the bestiary (Q5.10, Q5.12)
+5. An enemy on the trail: only the enemy on stage, the boss's portrait at the end of the strip; the cards it is weak to (Q5.5, Q5.11)
 6. Posted is the strike: the enemy flinches, "+5 at the return", the pace meter (Q5.6, Q5.7)
-7. The boss at the gate: within 3 followers of the milestone the boss steps forward (Q5.11)
-8. Round end: the chest seals, the day's flame lights (Q5.4, Q5.8)
+7. Camp: the round ends at the zone's camp; the chest seals, the flame lights, the rest timer runs, Leave camp (Q5.4, Q5.8, Q5.13)
+8. Boss round at the gate: at 3 HP or less the boss itself speaks the posts; no enemies (Q5.14)
 9. A reply X can't find: one optional paste (Q5.9)
 
 Checks:
@@ -42,9 +42,11 @@ Checks:
 - Q5.6 Posted shows the strike and "+5 at the return", never confirmed XP. Proof: desk test.
 - Q5.7 Nothing is capped: the pace meter counts replies in the last 60 minutes and turns amber at 15, never blocking a round or button; a round begun after 60 minutes of rest gets +25% chest XP. Proof: pace test.
 - Q5.8 The day's first round lights the flame and adds a pending +50 XP; a patron visit that day turns it gold; streak marks at 3, 7, 14 and 30 days; one missed day a week keeps the streak. Proof: flame test.
-- Q5.10 A zone's trail runs from the last boss rung to the next (zone 2: 10 to 25 followers), with a waypoint every 5 followers; the hero's place is followers gained in the zone, never replies, XP or felled enemies. Proof: trail test.
-- Q5.11 In a fight the enemy stands in front and the zone boss stays on stage behind it at the trail's end, never replaced; at 3 boss HP or less the boss steps forward to the gate. Proof: desk test.
+- Q5.10 A zone's trail runs from the last boss rung to the next in 4 equal parts, rounded up (zone 2: waypoints at 14, 18, 22; zone 5: 138, 175, 213); the hero's place is followers gained in the zone, never replies, XP or felled enemies. Proof: trail test.
+- Q5.11 In a trail fight only the enemy stands on stage; the zone's boss shows as its portrait at the end of the strip, with its HP on the plate. Proof: desk test.
 - Q5.12 The trail's bestiary counts the zone's felled enemies by type (elites marked), and a zone's encounters use that zone's enemy set. Proof: trail test.
+- Q5.13 A round ends at the zone's camp (each zone has its own): the chest seals there, the flame shows, and a rest timer counts toward the rested bonus; Leave camp starts the next round. Proof: desk test.
+- Q5.14 At 3 boss HP or less you are at the gate: every round is a boss round, the boss on stage speaks each post and no enemy appears; only followers take its HP, and at the milestone the next zone's trail opens. Proof: desk test.
 - Q5.9 A reply not found at its first check asks once, optionally, for its link; after 48 hours unfound it earns 0 and leaves the chest. Proof: return test.
 
 ## Data model
@@ -54,8 +56,9 @@ Checks:
 - **Outcome**: from the Chronicle (views, replies back, followed, checked at).
 - **Sealed chest**: one per round: its replies, rested, sealed at, opened at, XP.
 - **Day flame**: date, lit by round, gold, streak, rest day used this week.
-- **Zone trail**: zone number, from rung, to rung (the boss), waypoints every 5 followers, felled by type. Computed from followers and enemies; nothing new stored but felled counts.
-- **Camp**: followers traced to a reply (the Chronicle's traced follows), shown with the reply that won them.
+- **Zone trail**: zone number, from rung, to rung (the boss), waypoints at each quarter, felled by type. Computed from followers and enemies; nothing new stored but felled counts.
+- **Zone camp**: one per zone, where rounds end; holds the rest timer, sealed chests and the flame. Backdrop art per zone from the artist.
+- **Camp** (recruits): followers traced to a reply (the Chronicle's traced follows), shown with the reply that won them.
 
 ## Code hygiene
 
@@ -74,7 +77,8 @@ Weekly Trial and its share card, the camp screen itself, skill mastery stars, re
 - The pace meter turns amber at 15 replies in an hour.
 - "Help users paste without overburdening": the engine finds replies itself; only a reply not found at its first check asks once, optionally, for its link.
 - The zone's enemy art comes from art/enemies/ (PR 24); the page shows type icons where that art is not on main yet.
-- A waypoint every 5 followers; the boss steps forward at 3 HP or less.
+- Waypoints split each zone in 4 equal parts, rounded up; the gate (boss rounds) starts at 3 boss HP or less.
+- Boss portraits are the artist's `art/icons/boss-<rung>.png`; until they land the page crops the boss still at 1x. Camp backdrops per zone are also an artist request; the stage layers stand in.
 - Waypoints are markers only in v2: no reward, so progress stays honest. (Proposed rewards are an open question.)
 
 ## Decided
@@ -94,3 +98,4 @@ Weekly Trial and its share card, the camp screen itself, skill mastery stars, re
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
 | v1 | 2026-12-10 | for approval | Itai: "wait - an enemy appears instead of the boss.... we need to think about the 'trail' in each zone and how we progress in it (this needs to be part of story 5)" | |
+| v2 | 2026-12-10 | for approval | Itai: "I don't like it. We need to generate icons for each boss and have it at the top. Between rounds maybe we need to be at camp (different camps for each zone) and we need to think when we're facing the boss"; "why is there an enemy here?"; "how do you decide the 4 parts? ... a portrait of each boss at the top (we can't see the boss... not all of them are flying, it needs to match the lore)" | |
