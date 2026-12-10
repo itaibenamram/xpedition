@@ -632,6 +632,7 @@ button.x-stat { position: relative; }
 .x-campfire .hd b { font: 400 20px var(--font-display); }
 .x-rest { display: grid; gap: 4px; }
 .x-rest .x-track i { --c: var(--xp); }
+.x-trail img.gate { box-shadow: 0 0 0 2px var(--acc); border-radius: var(--r-sm); }  /* at the gate: boss rounds */
 </style>
 </head>
 <body>
@@ -918,7 +919,7 @@ button.x-stat { position: relative; }
     </figure>
     <figure class="surface pad">
       <div class="col">
-        <div style="position:relative;height:36px"><div class="x-trail" style="top:0"><b class="on"></b><i class="on"></i><b class="me"></b><i></i><b></b><i></i><span class="x-portrait" style="background-image:url(../art/bosses/25_echo_wisp.png)" role="img" aria-label="Echo Wisp"></span></div></div>
+        <div style="position:relative;height:36px"><div class="x-trail" style="top:0"><b class="on"></b><i class="on"></i><b class="me"></b><i></i><b></b><i></i><img src="../art/icons/bosses.png" alt="Echo Wisp"></div></div>
         <div class="x-trailmap">
           <div class="x-wp gate"><img class="x-ic" src="../art/icons/bosses.png" alt=""><div><b>Echo Wisp</b><small>the gate · steps out at 3 HP</small></div><span>25</span></div>
           <div class="x-wp"><span class="dot"></span><div><b>Waypoint</b><small>a quarter of the zone</small></div><span>18</span></div>
@@ -934,7 +935,7 @@ button.x-stat { position: relative; }
         <div class="row"><span class="x-portrait" style="background-image:url(../art/bosses/10_the_first_ten.png)" role="img" aria-label="The First Ten"></span><span class="x-portrait" style="background-image:url(../art/bosses/25_echo_wisp.png)" role="img" aria-label="Echo Wisp"></span><span class="x-portrait gate" style="background-image:url(../art/bosses/50_half_hundred.png)" role="img" aria-label="Half Hundred, at the gate"></span></div>
         <div class="x-campfire" style="position:static"><div class="hd"><img class="x-ic" src="../art/icons/streak.png" alt=""><b>Camp</b><span class="grow"></span><span class="chip line">zone 2</span></div><div class="x-rest"><div class="x-bar"><div class="hd"><span>Resting</span><b>18 / 60 min</b></div><div class="x-track"><i style="width:30%"></i></div></div></div><span class="btn x-go">Leave camp</span></div>
       </div>
-      <figcaption><span class="new">new</span> <b>Boss portraits</b> sit at the end of the trail strip: the boss's still at 1x cropped to its face in a coral frame, gold-ringed when you are at the gate; the artist's <code>boss-&lt;rung&gt;</code> portraits replace the crop. <b>The camp panel</b> holds the time between rounds: rest toward the rested chest, sealed chests, the flame, and Leave camp. Each zone's camp backdrop comes from the artist.</figcaption>
+      <figcaption><span class="new">new</span> <b>Boss portraits</b> (for the boss plate and the trail sheet): the boss's still at 1x cropped to its face in a coral frame, gold-ringed at the gate, until the artist's <code>boss-&lt;rung&gt;</code> portraits land. The trail strip keeps the boss icon at its end. <b>The camp panel</b> holds the time between rounds: rest toward the rested chest, sealed chests, the flame, and Leave camp. Each zone's camp backdrop comes from the artist.</figcaption>
     </figure>
   </div>
 
