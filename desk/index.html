@@ -98,6 +98,10 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 @keyframes x-fire{to{background-position-x:calc(-384px*var(--sc,2))}}
 .camplog{position:absolute;z-index:1;width:96px;height:32px;bottom:calc(var(--ground) + 8px);left:calc(50% - 36px - 32px*var(--sc,2));background:no-repeat 0 0/96px 32px;image-rendering:pixelated}
 .x-field.camp .hero{left:calc(50% - 84px - 32px*var(--sc,2))}
+/* Tight stage: tall bubbles need the sky, so the fighters stand at 1x art (whole-number scale). */
+.x-field.tight :is(.hero,.sp-foe,.shadow-box,.sp-enemy,.x-patron){scale:.5;transform-origin:50% 100%}
+.says.cap{overflow-y:auto;overscroll-behavior:contain}
+@media (max-width:899px){.x-field.bare .top{visibility:hidden}.x-field.bare .says{top:78px}}
 .x-field.camp .anim-hero{animation:x-sit 1.2s steps(4) infinite}@keyframes x-sit{to{background-position-x:-768px}}
 .x-say .x-token{float:right;width:64px;height:64px;margin:-4px -4px 0 6px;image-rendering:pixelated}
 /* Strips of 4 frames from the artist. Idle holds frame 1 and breathes by whole pixels; one-shot strips start from frame 1. */
@@ -305,7 +309,7 @@ const bossImg=n=>BOSS_ART[n]?`../art/bosses/${BOSS_ART[n]}.png`:'';
 const GEAR=[[3,'Mantle','lv','mantle'],[6,'Banner','lv','banner'],[10,'Badge','f','badge'],[50,'Golden aura','f','aura']];
 const icon=(n,c='')=>`<img class="ic ${c}" src="../art/icons/${n}.png" alt="">`;
 const DIFF={easy:{n:'Easy',r:15,p:1,size:5},medium:{n:'Medium',r:50,p:2,size:10},hard:{n:'Hard',r:100,p:3,size:20}};
-const START={handle:'@yourhandle',diff:'medium',today:{replies:23,posts:1,round:5},pending:0,goal:{n:50,days:12,pull:1.5},cls:'builder',xp:1640,followers:14,startFollowers:1,streak:2,claimed:[],done:{},
+const START={handle:'@yourhandle',diff:'medium',today:{replies:23,posts:1,round:4},pending:0,goal:{n:50,days:12,pull:1.5},cls:'builder',xp:1640,followers:14,startFollowers:1,streak:2,claimed:[],done:{},
  quests:[
   {id:'q1',kind:'question',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,xp:10,post:'Shipping my side project on weekends. What do you cut first when time is short? I keep cutting the wrong things: tests, then onboarding, then the landing page, and every launch slips another week anyway.',draft:'Same boat. I cut features, never the daily ship.',moves:[{skill:'workshop-tale',entry:'j2',draft:'I cut features, never the daily ship. Smallest thing that works goes out tonight.',bonus:5},{skill:'blueprint',draft:'1. Cut anything a user cannot see 2. Ship the smallest working slice 3. Polish next week.',bonus:5},{skill:'answer',draft:'Settings pages. Nobody opens them in week one.',bonus:0}]},
   {id:'q2',kind:'take',elite:true,a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,xp:10,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. Solo, I want the team.',moves:[{skill:'answer',draft:'Claude Code. Cursor feels like a faster me, Claude feels like a team.',bonus:0},{skill:'workshop-tale',draft:'I run Opus to plan and Sol to build. Solo, I want the team, not a faster me.',bonus:5},{skill:'add',draft:'The real pick is where your specs live. Agents follow a short spec, not a big editor.',bonus:0}]},
@@ -357,8 +361,15 @@ const GROUND={160:136,360:300};let STAGE={w:320,h:160,g:136};
 /* Smallest scale whose art covers the field from the feet to the top, in whole device pixels (crisp at 1.5x and 2x displays too). */
 function fitStage(){const f=$('field'),h=$('hero'),d=devicePixelRatio||1,gr=f.clientHeight-h.offsetTop-h.offsetHeight+12,k=Math.max(2,Math.ceil((f.clientHeight-gr)*d/STAGE.g)),s=k/d;
  f.style.setProperty('--sc',s);f.style.setProperty('--gr',`${gr}px`);f.style.setProperty('--sw',`${STAGE.w*s}px`);f.style.setProperty('--sh',`${STAGE.h*s}px`);f.style.setProperty('--sb',`${gr-(STAGE.h-STAGE.g)*s}px`);placeSays()}
-/* Wide screens: the bubbles sit just above the tallest head on stage (measured, so any sprite, patron or bubble height fits), never higher than under the plates. Field-local px, so the 4K zoom below needs no extra math. */
-function placeSays(){const s=$('say');s.style.top='';if(!matchMedia('(min-width:900px)').matches)return;let head=1/0;for(const e of $('field').querySelectorAll('#hero,#foe,#enemy,#patron'))if(e.offsetHeight)head=Math.min(head,e.offsetTop);if(head<1/0)s.style.top=Math.max(s.offsetTop,head-s.offsetHeight-16)+'px'}
+/* Text never covers a fighter. Wide screens: the bubbles sit just above the tallest head on stage, never higher than under the plates. If they still reach a fighter (phone, tall chest), the fighters drop to 1x art (on phones, if still needed, the bubbles take the trail strip's place), then the bubbles scroll above the heads and the hand. Heads are the art's first opaque row, measured once per sheet. Layout boxes in field px, so entry animations and the 4K zoom do not skew it. */
+const INK={};
+function ink(n){const u=getComputedStyle(n).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1];if(!u)return 0;if(INK[u]==null){INK[u]=0;const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,0,i.width,i.height).data;let k=3;while(k<d.length&&!d[k])k+=4;INK[u]=Math.floor(k/4/i.width)/i.height;placeSays()}catch{}};i.src=u}return INK[u]}
+function placeSays(){const f=$('field'),s=$('say'),z=parseFloat(getComputedStyle(f).zoom)||1,o=f.getBoundingClientRect(),wide=matchMedia('(min-width:900px)').matches,loc=r=>({t:(r.top-o.top)/z,b:(r.bottom-o.top)/z,l:(r.left-o.left)/z,r:(r.right-o.left)/z});
+ s.style.top=s.style.maxHeight='';s.classList.remove('cap');f.classList.remove('tight','bare');
+ const heads=()=>[...f.querySelectorAll('#hero,#foe,#enemy,#patron')].filter(e=>e.offsetHeight&&!e.hidden&&getComputedStyle(e).display!=='none').map(e=>{const n=e.firstElementChild?.style.backgroundImage?e.firstElementChild:e,r=loc(n.getBoundingClientRect());return {...r,t:r.t+ink(n)*(r.b-r.t)}});
+ const floor=(fighters=true)=>{let lim=1/0;for(const e of [$('hand'),$('bar')])if(e?.offsetHeight)lim=Math.min(lim,loc(e.getBoundingClientRect()).t);const x=s.offsetLeft-(wide?s.offsetWidth/2:0),kids=[...s.children].map(k=>({left:x+k.offsetLeft,right:x+k.offsetLeft+k.offsetWidth}));if(fighters)for(const h of heads()){const w=(h.r-h.l)*.2;if(kids.some(k=>k.right>h.l+w&&k.left<h.r-w))lim=Math.min(lim,h.t)}return lim-16};
+ if(wide){const top=Math.min(...heads().map(h=>h.t));if(top<1/0)s.style.top=Math.max(s.offsetTop,top-s.offsetHeight-16)+'px'}
+ if(s.offsetTop+s.offsetHeight<=floor())return;if(floor()<floor(false))f.classList.add('tight');if(!wide&&s.offsetTop+s.offsetHeight>floor()&&floor()<floor(false))f.classList.add('bare');const room=floor()-s.offsetTop;if(s.offsetHeight>room){s.classList.add('cap');s.style.maxHeight=Math.max(80,room)+'px'}}
 /* At camp the zone's night layers and the shared props replace the stage (camp-prompt.md: same 640x360 grid). */
 function stageArt(n,camp){const L=camp?[`camp/camp_${n}_far`,`camp/camp_${n}_ground`,'camp/camp_props']:['far','mid','ground'].map(l=>`stages/stage_${n}_${l}`);
  ['far','mid','ground'].forEach((l,i)=>{$('l'+l).style.backgroundImage=BOSS_ART[n]?`url(../art/${L[i]}.png)`:''});
@@ -384,14 +395,16 @@ function battle(){const Q=S.quests,D=DIFF[S.diff],R=S.today,B=boardNow(),vw=S.re
  stageEnemy(S.ret?S.ret.fights[S.ret.i]?.enemy:vw==null&&cur&&!st(cur)?enemyOf(cur):null);
  let top=trailStrip(),say='',hand='';
  if(S.ret){const R=S.ret;if(R.fights.length)top+=`<div class="rl">Replay: what X did with your replies</div><div class="x-pips" role="list" aria-label="Fights">${R.fights.map((f,j)=>`<i role="listitem" class="${j<R.i?'done':j===R.i?'now at':''}" title="@${esc(f.author)}"></i>`).join('')}</div>`;[say,hand]=returnView()}
- else if(Q.length&&vw==null)top+=`${P.burst?paceHtml(P):''}<div class="rl">Round ${R.round} of ${Math.ceil(D.r/D.size)}${S.combo>1?`<span class="x-combo"><img class="x-ic" src="../art/icons/combo.png" alt="">x${S.combo}</span>`:''}</div><div class="x-pips" role="list" aria-label="Encounters">${Q.map((q,j)=>`<i role="listitem" class="${st(q)==='posted'?'done':st(q)?'skip':q===cur?'now':''}${q===cur?' at':''}" data-cur="${q.id}" title="${j+1}: ${esc(q.a)}"></i>`).join('')}</div>`;
+ else if(Q.length&&vw==null)top+=`${P.burst?paceHtml(P):''}<div class="rl">${roundOf(R.round)}${S.combo>1?`<span class="x-combo"><img class="x-ic" src="../art/icons/combo.png" alt="">x${S.combo}</span>`:''}</div><div class="x-pips" role="list" aria-label="Encounters">${Q.map((q,j)=>`<i role="listitem" class="${st(q)==='posted'?'done':st(q)?'skip':q===cur?'now':''}${q===cur?' at':''}" data-cur="${q.id}" title="${j+1}: ${esc(q.a)}"></i>`).join('')}</div>`;
  if(S.ret);else if(vw!=null)[say,hand]=visit(B,B.ws[vw]);
  else if(cur&&(S.cur||Q.some(q=>!st(q))))[say,hand]=encounter(cur,fresh);
  else if(Q.length){say=camp(Q);hand=nextBtn('Leave camp')}
  else{const b=curBoss();say=`<div class="x-say foe"><b>${esc(b[1])}<small>${b[0]-S.followers} followers to go</small></b><span class="t">${S.nextPoolMin!=null?`No fresh posts right now. Next pool in ${S.nextPoolMin} min.`:'Bring me fresh posts. Every reply you land brings followers closer.'}</span></div>`;hand=nextBtn()}
  $('top').innerHTML=top;$('say').innerHTML=say;$('hand').innerHTML=hand;placeSays();
  if(fresh&&vw==null){const s=$('say');s.classList.remove('x-enc-in','back');void s.offsetWidth;s.classList.add('x-enc-in');if(S.dir<0)s.classList.add('back')}}
-function nextBtn(label='Next round'){const D=DIFF[S.diff],T=S.today;return `<div class="nr"><button class="btn pri" data-round="1">${label}</button><small>${T.round?`Round ${T.round+1} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} encounters</small></div>`}
+/* Rounds past the daily goal are extra, so the header stops counting against it (no "Round 8 of 5"). */
+function roundOf(n){const m=Math.ceil(DIFF[S.diff].r/DIFF[S.diff].size);return n>m?`Round ${n} · past today's ${m}`:`Round ${n} of ${m}`}
+function nextBtn(label='Next round'){const D=DIFF[S.diff],T=S.today;return `<div class="nr"><button class="btn pri" data-round="1">${label}</button><small>${T.round?roundOf(T.round+1):'First round'} · ${D.size} encounters</small></div>`}
 function encounter(q,fresh){const d=st(q),lift=S.lift===q.id&&!d,ask=S.asked[q.id],P=pick(q),W=wide();
  const foe=`<div class="x-say foe${lift||d?' short':''}" id="foeSay" data-more="${q.id}" tabindex="0" role="button" aria-label="Post by @${esc(q.h)}. Tap for the whole post"><b>@${esc(q.h)}<small>${esc(q.f)} · ${q.age} min</small> ${enemyOf(q)?typeChip(enemyOf(q)):''}</b><span class="t">${esc(q.text||q.post)}</span>${!d&&!lift?`<span class="x-swipe">${W?'Pick a card: keys 1 to 4. Arrows move between posts.':'Tap to read the whole post. Swipe for another.'}</span>`:''}</div>`;
  const own=P.i<0,name=own?(q.rough?'Say it rough':'Your words'):P.k?`${esc(P.k.name)}${P.m.bonus?` <small>+${P.m.bonus}</small>`:''}`:'Your reply';
