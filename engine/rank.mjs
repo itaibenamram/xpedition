@@ -13,7 +13,11 @@ export function normalize(response) {
       author: t.screen_name,
       followers: t.user_info?.followers_count ?? 0,
       bio: t.user_info?.description ?? '',
-      text: String(t.text ?? '').replace(/\s+/g, ' '),
+      // Line breaks stay: the desk shows the post as written.
+      text: String(t.text ?? '')
+        .replace(/[^\S\n]+/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim(),
       createdAt: new Date(t.created_at).toISOString(),
       views: Number(t.views ?? 0),
       replies: t.replies ?? 0,
