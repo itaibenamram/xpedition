@@ -61,7 +61,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 .x-combo{display:inline-flex;align-items:center;gap:4px;font:400 20px var(--font-display);color:var(--warn);line-height:1}.x-combo .x-ic{width:16px;height:16px}
 
 /* Speech bubbles: the boss says the post, the hero says the draft. */
-.says{position:absolute;z-index:4;top:112px;left:12px;right:12px;display:flex;flex-direction:column;gap:14px}
+/* Bubbles sit just above the fighters' heads on tall screens (4K), never higher than under the plates. */
+.says{position:absolute;z-index:4;top:max(112px,calc(100% - var(--ground) - 560px));left:12px;right:12px;display:flex;flex-direction:column;gap:14px}
 .x-say{position:relative;padding:8px 10px;border-radius:var(--r);background:var(--say);color:var(--say-ink);border:2px solid var(--say-ink);box-shadow:0 2px 0 var(--say-ink);font-size:14px;line-height:1.35}
 .x-say b{display:block;font:400 17px var(--font-display)}
 .x-say b small{font:12px var(--font);opacity:.7;margin-left:4px}
@@ -172,7 +173,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
  .wide-only{display:inline}.phone-only{display:none}
  .x-field{--hx:calc(50% - 400px);--fx:calc(50% - 420px);min-height:640px}
  .top{top:14px}
- .says{top:72px;left:50%;right:auto;width:min(860px,calc(100% - 24px));transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px 24px}
+ .says{top:max(72px,calc(100% - var(--ground) - 560px));left:50%;right:auto;width:min(860px,calc(100% - 24px));transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px 24px}
  .x-say.foe{grid-column:2;margin:0}.x-say.me{grid-column:1;grid-row:2;margin:0 0 0 120px}
  .says>.x-roundchest{grid-column:1/-1}
  .x-hand{bottom:86px;gap:12px}
