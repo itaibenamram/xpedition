@@ -41,7 +41,12 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 .shadow-box i{position:absolute;top:0;bottom:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 4' shape-rendering='crispEdges' preserveAspectRatio='none'%3E%3Cpath fill='%23140c2a' fill-opacity='.5' d='M4 0h8v1H4zM1 1h14v2H1zM4 3h8v1H4z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .x-patron{--s:2;position:absolute;z-index:2;right:var(--fx,-60px);bottom:calc(var(--ground) - 12px);width:calc(128px*var(--s));height:calc(160px*var(--s));background:no-repeat 0 0/calc(512px*var(--s)) calc(160px*var(--s));image-rendering:pixelated;animation:x-patron-idle 1.2s steps(4) infinite}
 @keyframes x-patron-idle{to{background-position-x:calc(-512px*var(--s))}}
-.x-field.visit .sp-foe,.x-field.visit .shadow-box,.x-field.visit #bossPlate{display:none}
+.x-field.visit .sp-foe,.x-field.visit .shadow-box,.x-field.visit #bossPlate,.x-field.visit .sp-enemy{display:none}
+/* Zone enemies (art/enemies, art/anim/enemies): 80x80 frames at 2x, base on y=76, in front of the boss. Idle loops 0.8s, hit plays 0.4s. */
+.sp-enemy{--fw:160px;position:absolute;z-index:2;right:calc(var(--fx,-60px) + 150px);bottom:calc(var(--ground) - 6px);width:var(--fw);height:var(--fw);background:no-repeat 0 0/calc(4*var(--fw)) var(--fw);image-rendering:pixelated;animation:f4e .8s steps(4) infinite}
+.sp-enemy.once{animation:f4e1 .4s steps(4,jump-none) 1 forwards}
+@keyframes f4e{to{background-position-x:calc(-4*var(--fw))}}@keyframes f4e1{to{background-position-x:calc(-3*var(--fw))}}
+.x-say .x-token{float:right;width:64px;height:64px;margin:-4px -4px 0 6px;image-rendering:pixelated}
 /* Strips of 4 frames from the artist. Idle holds frame 1 and breathes by whole pixels; one-shot strips start from frame 1. */
 .anim-hero{width:192px;height:256px;background:no-repeat 0 0/768px 256px;image-rendering:pixelated;animation:breathe-h 1.6s steps(1,end) infinite}
 .anim-boss{--fw:calc(128px*var(--px));height:var(--fw);background:no-repeat 0 0/calc(4*var(--fw)) var(--fw);image-rendering:pixelated;animation:breathe-b 2s steps(1,end) infinite}
@@ -191,6 +196,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
   <div class="hero" id="hero" role="img" aria-label="Your character"></div>
   <div class="shadow-box" id="foeShadow" aria-hidden="true"><i></i></div>
   <div class="sp-foe anim-boss" id="foe" role="img" aria-label=""></div>
+  <div class="sp-enemy" id="enemy" role="img" aria-label="" hidden></div>
   <div class="x-patron" id="patron" role="img" aria-label="" hidden></div>
   <div class="says" id="say" aria-live="polite"></div>
   <div class="x-hand" id="hand"></div>
@@ -208,6 +214,8 @@ const CLASSES=[
 const BOSSES=[[10,'The First Ten','Guild invites'],[25,'Echo Wisp','Daily quests x2'],[50,'Half Hundred','Goal coach'],[100,'Hundred Club Golem','Original-post quests'],[250,'The Mute Wall','Rival matches'],[500,'The Creator Gate','Real X unlock: Creator Subscriptions'],[1000,'The Thousand','Mentor badge'],[2500,'Signal Tower','Prestige gear'],[5000,'The Algorithm','Legend title'],[10000,'Blue Dragon','Prestige: the ladder restarts at x2']];
 /* Measured from the art: empty rows under the feet, and the feet's span (x from, x to) in the 128px frame. */
 const BOSS_FOOT={10:[5,13,114],25:[11,54,101],50:[5,30,102],100:[5,35,101],250:[5,28,94],500:[5,36,84]};
+/* One enemy per post kind in each zone (the zone is the boss being fought). */
+const ENEMY={10:{question:['1_quizzle','Quizzle'],help:['1_knotroot','Knotroot'],joke:['1_gigglecap','Gigglecap'],take:['1_soapbox_toad','Soapbox Toad']},25:{question:['2_whoolet','Whoolet'],help:['2_iceblock_cub','Iceblock Cub'],joke:['2_pratfall_penguin','Pratfall Penguin'],take:['2_cold_take_ram','Cold Take Ram']}};
 const BOSS_ART={10:'10_the_first_ten',25:'25_echo_wisp',50:'50_half_hundred',100:'100_hundred_club_golem',250:'250_the_mute_wall',500:'500_the_creator_gate'};
 const bossImg=n=>BOSS_ART[n]?`../art/bosses/${BOSS_ART[n]}.png`:'';
 const GEAR=[[3,'Mantle','lv','mantle'],[6,'Banner','lv','banner'],[10,'Badge','f','badge'],[50,'Golden aura','f','aura']];
@@ -215,9 +223,9 @@ const icon=(n,c='')=>`<img class="ic ${c}" src="../art/icons/${n}.png" alt="">`;
 const DIFF={easy:{n:'Easy',r:15,p:1,size:5},medium:{n:'Medium',r:50,p:2,size:10},hard:{n:'Hard',r:100,p:3,size:20}};
 const START={handle:'@yourhandle',diff:'medium',today:{replies:23,posts:1,round:5},pending:0,goal:{n:50,days:12,pull:1.5},cls:'builder',xp:1640,followers:14,startFollowers:1,streak:2,claimed:[],done:{},
  quests:[
-  {id:'q1',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,xp:10,post:'Shipping my side project on weekends. What do you cut first when time is short? I keep cutting the wrong things: tests, then onboarding, then the landing page, and every launch slips another week anyway.',draft:'Same boat. I cut features, never the daily ship.',moves:[{skill:'workshop-tale',draft:'I cut features, never the daily ship. Smallest thing that works goes out tonight.',bonus:5},{skill:'blueprint',draft:'1. Cut anything a user cannot see 2. Ship the smallest working slice 3. Polish next week.',bonus:5},{skill:'answer',draft:'Settings pages. Nobody opens them in week one.',bonus:0}]},
-  {id:'q2',a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,xp:10,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. Solo, I want the team.',moves:[{skill:'answer',draft:'Claude Code. Cursor feels like a faster me, Claude feels like a team.',bonus:0},{skill:'workshop-tale',draft:'I run Opus to plan and Sol to build. Solo, I want the team, not a faster me.',bonus:5},{skill:'add',draft:'The real pick is where your specs live. Agents follow a short spec, not a big editor.',bonus:0}]},
-  {id:'q3',a:'Lena Ships',h:'lenaships',f:'1.8k',age:18,xp:10,post:'My agent keeps ignoring my 400-line spec. Anyone else?',draft:'Yes. One page and one goal per run fixed mine.',moves:[{skill:'blueprint',draft:'1. Cut the spec to one page 2. One goal per run 3. Make it read the spec back first.',bonus:5},{skill:'workshop-tale',draft:'I moved my specs to .html so I read what the agent will build. Way fewer misses.',bonus:5},{skill:'answer',draft:'Yes. 400 lines is a novel to it. One page and one goal per run fixed mine.',bonus:0}]}],
+  {id:'q1',kind:'question',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,xp:10,post:'Shipping my side project on weekends. What do you cut first when time is short? I keep cutting the wrong things: tests, then onboarding, then the landing page, and every launch slips another week anyway.',draft:'Same boat. I cut features, never the daily ship.',moves:[{skill:'workshop-tale',draft:'I cut features, never the daily ship. Smallest thing that works goes out tonight.',bonus:5},{skill:'blueprint',draft:'1. Cut anything a user cannot see 2. Ship the smallest working slice 3. Polish next week.',bonus:5},{skill:'answer',draft:'Settings pages. Nobody opens them in week one.',bonus:0}]},
+  {id:'q2',kind:'take',a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,xp:10,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. Solo, I want the team.',moves:[{skill:'answer',draft:'Claude Code. Cursor feels like a faster me, Claude feels like a team.',bonus:0},{skill:'workshop-tale',draft:'I run Opus to plan and Sol to build. Solo, I want the team, not a faster me.',bonus:5},{skill:'add',draft:'The real pick is where your specs live. Agents follow a short spec, not a big editor.',bonus:0}]},
+  {id:'q3',kind:'help',a:'Lena Ships',h:'lenaships',f:'1.8k',age:18,xp:10,post:'My agent keeps ignoring my 400-line spec. Anyone else?',draft:'Yes. One page and one goal per run fixed mine.',moves:[{skill:'blueprint',draft:'1. Cut the spec to one page 2. One goal per run 3. Make it read the spec back first.',bonus:5},{skill:'workshop-tale',draft:'I moved my specs to .html so I read what the agent will build. Way fewer misses.',bonus:5},{skill:'answer',draft:'Yes. 400 lines is a novel to it. One page and one goal per run fixed mine.',bonus:0}]}],
  loot:[
   {id:'l1',h:'mayabuilds',how:'You replied to her post about shipping after bedtime',conf:'direct'},
   {id:'l2',h:'tomcodes',how:'Replied in the same thread as you on the Cursor poll',conf:'likely'},
@@ -260,7 +268,7 @@ const cards=q=>E&&q.moves?.some(m=>m.skill)?q.moves:[{draft:q.draft}];
 const pick=q=>{const m=cards(q)[S.sel[q.id]??0]||cards(q)[0];return {m,k:m.skill&&E?.skill(m.skill),draft:m.draft,xp:m.skill?moveXp(m,S.round):q.xp,url:m.intentUrl||m.url||q.url||'https://x.com/intent/post?in_reply_to='+encodeURIComponent(q.id)+'&text='+encodeURIComponent(m.draft)}};
 function battle(){const Q=S.quests,D=DIFF[S.diff],R=S.today,B=boardNow(),vw=visitNow(B);
  stagePatron(vw!=null?B.ws[vw]:null);
- const cur=Q.find(q=>q.id===S.cur)||Q.find(q=>!st(q)),fresh=cur&&cur.id!==S.shown;S.shown=cur?.id;
+ const cur=Q.find(q=>q.id===S.cur)||Q.find(q=>!st(q)),fresh=cur&&cur.id!==S.shown;S.shown=cur?.id;stageEnemy(cur&&!st(cur)?cur:null);
  let top='',say='',hand='';
  if(Q.length&&vw==null)top=`<div class="rl">Round ${R.round} of ${Math.ceil(D.r/D.size)}${S.combo>1?`<span class="x-combo"><img class="x-ic" src="../art/icons/combo.png" alt="">x${S.combo}</span>`:''}</div><div class="x-pips" role="list" aria-label="Encounters">${Q.map((q,j)=>`<i role="listitem" class="${st(q)==='posted'?'done':st(q)?'skip':q===cur?'now':''}${q===cur?' at':''}" data-cur="${q.id}" title="${j+1}: ${esc(q.a)}"></i>`).join('')}</div>`;
  if(vw!=null)[say,hand]=visit(B,B.ws[vw]);
@@ -292,9 +300,12 @@ function dayNow(){const d=new Date(),date=`${d.getFullYear()}-${String(d.getMont
  if(!S.live&&E){const w=E.dayWindows(day)[0];now=w.appears+6}return {day,now}}
 function boardNow(){if(!E)return null;const {day,now}=dayNow();return {day,now,ws:E.boardView(S.save||{},day,now)}}
 function visitNow(B){if(!B||S.visit===-1)return null;const n=S.visit??B.ws.find(w=>w.state==='here'||w.state==='accepted')?.n,w=B.ws[n];return w&&(w.state==='here'||w.state==='accepted')?n:null}
+const foeOf=q=>q&&ENEMY[curBoss()[0]]?.[q.kind];
+function stageEnemy(q){const el=$('enemy'),e=foeOf(q);if(el.dataset.busy)return;el.hidden=!e;if(e){el.style.backgroundImage=`url(../art/anim/enemies/${e[0]}_idle.png)`;el.setAttribute('aria-label',e[1])}}
+async function enemyHit(q){const el=$('enemy'),e=foeOf(q);if(!e)return;el.hidden=false;el.setAttribute('aria-label',e[1]);const a=`../art/anim/enemies/${e[0]}_`;await play(el,a+'hit.png',a+'idle.png');stageEnemy(S.quests.find(x=>x.id===S.shown&&!st(x)))}
 function stagePatron(w){const el=$('patron');$('field').classList.toggle('visit',!!w);el.hidden=!w;if(w){const p=E.patron(w.patron);el.style.backgroundImage=`url(../art/patrons/${p.art}_idle.png)`;el.setAttribute('aria-label',p.name)}}
 function visit(B,w){const p=E.patron(w.patron),acc=w.state==='accepted';
- const foe=`<div class="x-say foe${acc?' short':''}"><b>${esc(p.name)}<small>${esc(p.title)} · ${p.type} post</small>${w.state==='here'?`<span class="x-timer">${w.leaves-B.now} min left</span>`:''}</b><span class="t">"${esc(p.offer)}"</span></div>`;
+ const foe=`<div class="x-say foe${acc?' short':''}"><img class="x-token" src="../art/patrons/${p.art}_icon.png" alt=""><b>${esc(p.name)}<small>${esc(p.title)} · ${p.type} post</small>${w.state==='here'?`<span class="x-timer">${w.leaves-B.now} min left</span>`:''}</b><span class="t">"${esc(p.offer)}"</span></div>`;
  if(acc){const q=w.quest||{},ex=[q.shot&&`Screenshot: ${q.shot}`,q.hook&&`Hook: ${q.hook}`,q.beats&&`Beats: ${[].concat(q.beats).join(' · ')}`,q.title&&`Title: ${q.title}`,q.outline&&`Outline: ${[].concat(q.outline).join(' · ')}`,q.quoteUrl&&`Quoting ${q.quoteUrl.replace('https://x.com/','@').replace(/\/status\/.*/,'')}`].filter(Boolean);
   return [foe+`<div class="x-say me"><b>Your ${p.type} post</b>${esc(q.draft||'')}${ex.map(e=>`<span class="ex">${esc(e)}</span>`).join('')}<div class="x-sayacts"><a class="btn x-go" href="${esc(q.intentUrl||'#')}" target="_blank" rel="noopener">Post on X</a><button class="btn" data-vposted="${w.n}">Posted</button><button class="btn" data-visit="-1">Later</button></div></div>`,'']}
  const sel=S.boon??'postXp',bl={postXp:b=>`+${b.xp[p.type]} XP<small>on this post</small>`,nextReplies:b=>`+${b.xp} XP<small>next ${b.replies} replies</small>`,shield:()=>`Shield<small>streak, 1 day</small>`};
@@ -369,7 +380,7 @@ function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');
 function step(d){const Q=S.quests,i=Q.findIndex(q=>q.id===S.shown),n=Q[i+d];if(!n)return;S.cur=n.id;S.dir=d;S.lift=null;render()}
 function posted(id){const q=S.quests.find(x=>x.id===id),i=S.sel[id]??0,m=q.moves?.[i];q.xp=m?.skill?moveXp(m,S.round):q.xp;if(m&&E?.skill(m.skill)?.ult&&S.round)S.round.ultUsed=true;
  S.done[id]='posted';delete S.cur;S.lift=null;S.dir=1;S.pending+=q.xp;S.combo=(S.combo||0)+1;S.best=Math.max(S.best||0,S.combo);S.today.replies++;
- setTimeout(()=>{heroDo('attack');bossDo('hit');fx($('foe'),`+${q.xp} XP checking`)},50);tap(id,'posted',i)}
+ setTimeout(()=>{heroDo('attack');bossDo('hit');enemyHit(q);fx($('foe'),`+${q.xp} XP checking`)},50);tap(id,'posted',i)}
 function skip(id){S.done[id]='skipped';delete S.cur;S.lift=null;S.dir=1;S.combo=0;tap(id,'skipped')}
 /* Swipe the lifted card up: the first opens X with its draft, the second marks it Posted. Swipe the boss's bubble sideways to move between posts. */
 {let t0=null,swiped=0;const f=$('field');
@@ -414,7 +425,7 @@ document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(
 /* Live play (D-7): desk/round.js sets window.xpLive when the page runs as the player's artifact. Without it the desk shows sample data. */
 const kf=n=>n>=1000?(Math.round(n/100)/10)+'k':String(n);
 function tap(id,status,move){window.xpLive?.tap(id,status,move).then(show).catch(()=>{})}
-function show(save,player){if(!save)return;S.save=save;const prev=S.live?S.followers:null;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,draft:q.draft,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves}));
+function show(save,player){if(!save)return;S.save=save;const prev=S.live?S.followers:null;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,draft:q.draft,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves,kind:q.kind}));
  S.done={};for(const q of r?.quests??[]){if(q.status!=='open')S.done[q.postId]=q.status;if(q.chosen!=null)S.sel[q.postId]=q.chosen}S.combo=r?.combo??0;S.best=r?.bestCombo??0;S.pending=(save.pending??[]).reduce((a,x)=>a+x.xp,0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render();if(prev!=null&&S.followers>prev)awayReport(prev)}
 /* The live player: real handle, followers, XP and learnings replace every sample number. Parts that later stories fill (loot, stats) show as empty. */
 function live(player,save){const day=new Date().toISOString().slice(0,10),rounds=save.rounds??[],todays=rounds.filter(r=>String(r.at).startsWith(day));
