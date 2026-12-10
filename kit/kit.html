@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="1.10">
+<meta name="kit:version" content="1.13">
 <title>XPedition design kit · v1.4</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -567,6 +567,74 @@ button.x-stat { position: relative; }
 .x-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: var(--r); background: var(--track); }
 .x-seg span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border-radius: var(--r-sm); font: 400 17px var(--font-display); color: var(--mute); }
 .x-seg span.on { background: var(--sunk); color: var(--ink); }
+/* kit 1.10 · post now, loot later (flow 5) */
+.x-enemy { position: absolute; z-index: 2; display: grid; justify-items: center; gap: 4px; }  /* enemy slot: the artist's sprite at 2x; the type icon at 4x stands in until it lands */
+.x-enemy > img { width: 64px; height: 64px; image-rendering: pixelated; }
+.x-type { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: var(--r-sm); background: var(--shade); color: var(--ink); font: 400 15px var(--font-display); white-space: nowrap; }
+.x-type .x-ic { width: 16px; height: 16px; }
+.x-type.elite { color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }  /* reach-pool post: an elite */
+.x-skillcard .x-weak { position: absolute; top: -9px; left: -6px; padding: 0 4px; border-radius: var(--r-sm); background: var(--boss); color: var(--say-ink); font: 400 14px var(--font-display); line-height: 16px; }  /* the enemy is weak to this skill: views hit x2 */
+.x-pace { display: grid; gap: 4px; }
+.x-pace .hd { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
+.x-pace .hd b { font: 400 15px var(--font-display); color: var(--ink); white-space: nowrap; }
+.x-pace .x-track { height: 8px; }
+.x-pace .x-track i { --c: var(--xp); }
+.x-pace.burst .x-track i { --c: var(--warn); } .x-pace.burst .hd b { color: var(--warn); }  /* amber on a burst; never blocks */
+.x-flame { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r); background: var(--shade); }
+.x-flame .x-ic { width: 32px; height: 32px; }
+.x-flame b { font: 400 24px var(--font-display); line-height: 1; color: var(--ink); }
+.x-flame small { font-size: var(--fs-xs); color: var(--mute); }
+.x-flame.out .x-ic { filter: brightness(0); opacity: .5; }  /* not lit today yet */
+.x-flame.gold b { color: var(--acc); } .x-flame.gold { box-shadow: inset 0 0 0 1px var(--acc); }  /* a patron visit today */
+.x-roundchest.sealed { border-style: dashed; border-color: var(--line2); }
+.x-roundchest.sealed > .x-ic { filter: grayscale(1) brightness(.7); }
+.x-fight { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--track-edge); }
+.x-fight > .x-ic { width: 32px; height: 32px; }
+.x-fight .t { font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x-fight .x-track { height: 8px; margin-top: 4px; }
+.x-fight > b { font: 400 18px var(--font-display); color: var(--xp); white-space: nowrap; }
+.x-fight > b.zero { color: var(--faint); }
+.x-fight .why { font-size: var(--fs-xs); color: var(--mute); }
+.x-crit { display: inline-block; padding: 0 6px; border-radius: var(--r-sm); background: var(--acc); color: var(--acc-ink); font: 400 15px var(--font-display); }  /* author replied back: the enemy falls */
+.x-enemy small { padding: 0 6px; border-radius: var(--r-sm); background: var(--shade); color: var(--ink); }
+.x-float.dmg { color: var(--boss); text-shadow: 0 2px 0 var(--say-ink); }  /* views landing as damage */
+.x-float.gold { color: var(--acc); text-shadow: 0 2px 0 var(--say-ink); }  /* earned later, at the return */
+/* kit 1.11 · the zone trail (flow 5 v2) */
+.x-field .sp-foe.far { width: 128px; height: 128px; background-size: 512px 128px; z-index: 0; opacity: .85; }  /* the zone boss waits at the trail's end, 1x, behind the enemy; never replaced */
+.x-trail { position: absolute; left: 12px; right: 12px; z-index: 3; display: flex; align-items: center; gap: 0; padding: 4px 8px; border-radius: var(--r); background: var(--shade); }
+.x-trail i { flex: 1; height: 4px; background: var(--track); }
+.x-trail i.on { background: var(--acc); }
+.x-trail b { flex: none; width: 12px; height: 12px; border-radius: var(--r-sm); background: var(--track); border: 1px solid var(--track-edge); }
+.x-trail b.on { background: var(--acc); border-color: var(--acc); }
+.x-trail b.me { width: 16px; height: 16px; background: var(--xp); border: 2px solid var(--say-ink); }  /* the hero: followers gained in this zone */
+.x-trail img { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
+.x-trailmap { display: grid; gap: 0; }
+.x-wp { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; position: relative; }
+.x-wp::before { content: ""; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: var(--track-edge); z-index: 0; }
+.x-wp > .x-ic, .x-wp > .dot { position: relative; z-index: 1; justify-self: center; }
+.x-wp > .x-ic { width: 32px; height: 32px; }
+.x-wp > .dot { width: 14px; height: 14px; border-radius: var(--r-sm); background: var(--track); border: 1px solid var(--track-edge); }
+.x-wp.done > .dot { background: var(--acc); border-color: var(--acc); }
+.x-wp.me > .dot { width: 18px; height: 18px; background: var(--xp); border: 2px solid var(--say-ink); }
+.x-wp b { font: 400 18px var(--font-display); } .x-wp small { display: block; font-size: var(--fs-xs); color: var(--mute); }
+.x-wp > span:last-child { font: 400 16px var(--font-display); color: var(--mute); white-space: nowrap; }
+.x-wp.gate b { color: var(--boss); }
+.x-bestiary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.x-bestiary span { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--track-edge); font-size: var(--fs-xs); color: var(--mute); }
+.x-bestiary .x-ic { width: 32px; height: 32px; }
+.x-bestiary b { font: 400 18px var(--font-display); color: var(--ink); }
+/* kit 1.12 · boss portrait, camp, boss round (flow 5 v3) */
+.x-portrait { flex: none; width: 48px; height: 48px; box-sizing: content-box; border-radius: var(--r-sm); border: 2px solid var(--boss); background: var(--sunk) no-repeat 50% 20% / 128px 128px; image-rendering: pixelated; }  /* the boss's still at 1x, cropped to its face; the artist's boss-<rung> portrait replaces it */
+.x-trail .x-portrait { margin: -10px 0; }
+.x-trail .x-portrait.gate { box-shadow: 0 0 0 2px var(--acc); }  /* you are at the gate: boss rounds */
+.x-campfire { position: absolute; left: 12px; right: 12px; bottom: 84px; z-index: 5; display: grid; gap: 8px; padding: 12px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--track-edge); }
+.x-campfire .hd { display: flex; align-items: center; gap: 8px; }
+.x-campfire .hd b { font: 400 20px var(--font-display); }
+.x-rest { display: grid; gap: 4px; }
+.x-rest .x-track i { --c: var(--xp); }
+.x-trail img.gate { box-shadow: 0 0 0 2px var(--acc); border-radius: var(--r-sm); }  /* at the gate: boss rounds */
+.x-plate.foe.pic { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; align-items: center; padding-left: 6px; }  /* the boss plate with its portrait (artist's boss-<rung>; still crop until then) */
+.x-plate.foe.pic .x-portrait { margin: 0; }
 
 /* Art v2 (kit 1.10): the artist's boss portraits on the boss plate, and the camp at night. */
 .x-plate.foe.pic { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; align-items: center; padding-left: 6px; }
@@ -624,10 +692,10 @@ button.x-stat { position: relative; }
 
 <div class="kit-bar">
   <b class="x-num">XPedition design kit</b><span class="chip line">v1.4 · mobile-first</span>
-  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#icons">Icons</a><a href="#hero">Hero</a><a href="#progress">Level, XP, boss</a><a href="#stats">Stats, streak</a><a href="#today">Today</a><a href="#quests">Quests</a><a href="#loot">Loot</a><a href="#classes">Classes</a><a href="#ladder">Boss ladder</a><a href="#share">Share card</a><a href="#overlays">Overlays</a><a href="#states">States</a><a href="#motion">Motion</a><a href="#frames">Frames</a></nav>
+  <nav><a href="#foundations">Foundations</a><a href="#controls">Controls</a><a href="#icons">Icons</a><a href="#hero">Hero</a><a href="#progress">Level, XP, boss</a><a href="#stats">Stats, streak</a><a href="#today">Today</a><a href="#quests">Quests</a><a href="#return">Enemies</a><a href="#loot">Loot</a><a href="#classes">Classes</a><a href="#ladder">Boss ladder</a><a href="#share">Share card</a><a href="#overlays">Overlays</a><a href="#states">States</a><a href="#motion">Motion</a><a href="#frames">Frames</a></nav>
 </div>
 <div class="page">
-  <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#icons">Icons</a><a class="chip line" href="#hero">Hero</a><a class="chip line" href="#progress">Level, XP, boss</a><a class="chip line" href="#stats">Stats, streak</a><a class="chip line" href="#today">Today</a><a class="chip line" href="#quests">Quests</a><a class="chip line" href="#loot">Loot</a><a class="chip line" href="#classes">Classes</a><a class="chip line" href="#ladder">Boss ladder</a><a class="chip line" href="#share">Share card</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">States</a><a class="chip line" href="#motion">Motion</a><a class="chip line" href="#frames">Frames</a></nav>
+  <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#icons">Icons</a><a class="chip line" href="#hero">Hero</a><a class="chip line" href="#progress">Level, XP, boss</a><a class="chip line" href="#stats">Stats, streak</a><a class="chip line" href="#today">Today</a><a class="chip line" href="#quests">Quests</a><a class="chip line" href="#return">Enemies</a><a class="chip line" href="#loot">Loot</a><a class="chip line" href="#classes">Classes</a><a class="chip line" href="#ladder">Boss ladder</a><a class="chip line" href="#share">Share card</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">States</a><a class="chip line" href="#motion">Motion</a><a class="chip line" href="#frames">Frames</a></nav>
   <h1 class="x-num">XPedition design kit · v1.4</h1>
   <p class="lede">A pocket RPG menu you open once a day: a night-violet world with a sky-blue hero stage and your class art standing in it. Jersey 15 for names and numbers, Rubik for text at 16px, 44px touch targets, 14px panels. Motion is the reward: every verified gain animates, and nothing else moves. Game rules live in the concept doc; this kit only covers how they look.</p>
 
@@ -837,6 +905,54 @@ button.x-stat { position: relative; }
     <figure class="surface pad" style="grid-column:1/-1;overflow-x:auto">
       <div style="width:1200px;height:600px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden"><div class="x-field wide" style="height:600px"><div class="layer" style="background-image:url(../art/stages/stage_25_far.png)"></div><div class="layer" style="background-image:url(../art/stages/stage_25_mid.png)"></div><div class="layer" style="background-image:url(../art/stages/stage_25_ground.png)"></div><div class="x-plate me"><b>@yourhandle</b><small>Lv 5</small></div><div class="x-plate foe pic"><img class="x-face" src="../art/bosses/portraits/boss-25.png" alt=""><div><b>Echo Wisp</b><small>11 HP</small><div class="x-track"><i class="boss" style="width:56%"></i></div></div></div><div class="x-pips top"><i class="done"></i><i class="done"></i><i class="skip"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sp-hero" style="left:160px;bottom:200px;background-image:url(../art/anim/builder/male/idle.png)"></div><div class="sp-foe" style="right:160px;bottom:244px;background-image:url(../art/anim/bosses/25_echo_wisp_idle.png)"></div><div class="x-say foe" style="right:110px;width:340px;top:64px"><b>@maya_ships<small>3.1k · 22 min</small></b><span class="t">Shipping my side project on weekends. What do you cut first when time is short?</span></div><div class="x-say me" style="left:330px;width:330px;top:170px"><b>Workshop Tale <small>+5</small></b>I cut features, never the daily ship. Smallest thing that works goes out, the rest waits.<div class="x-sayacts"><span class="btn x-go">Reply on X <kbd>Enter</kbd></span><span class="btn">Skip <kbd>→</kbd></span></div></div><div class="x-hand"><div class="x-skillcard up "><kbd>1</kbd><span class="x-bonus">+5</span><img class="x-ic" src="../art/icons/shape-story.png" alt="">Workshop Tale<small>a story</small></div><div class="x-skillcard  "><kbd>2</kbd><span class="x-bonus">+5</span><img class="x-ic" src="../art/icons/shape-help.png" alt="">Blueprint<small>2-3 steps</small></div><div class="x-skillcard  "><kbd>3</kbd><img class="x-ic" src="../art/icons/replies.png" alt="">Answer<small>straight</small></div><div class="x-skillcard  lock"><kbd>4</kbd><img class="x-ic" src="../art/icons/posts.png" alt="">Show the Build<small>GRIT 30</small></div></div><div class="x-tabbar dock"><span class="on"><img src="../art/icons/quests.png" alt="quests"></span><span><img src="../art/icons/loot.png" alt="loot"></span><span><span class="x-herobtn"><img src="../art/logo/xp_icon.png" alt="Hero"></span></span><span><img src="../art/icons/achievements.png" alt="achievements"></span><span><img src="../art/icons/settings.png" alt="settings"></span></div></div></div>
       <figcaption><span class="new">new</span> <b>Wide hand (desktop)</b>: <span class="mono">.x-field.wide</span> is the phone battle made wide, never a different layout. Cards grow to 112px and show their <b>number key</b> (<span class="mono">kbd</span>); the hero's bubble carries <b>small</b> Reply on X and Skip (<span class="mono">.x-sayacts</span>); the command bar docks under the cards (<span class="mono">.x-tabbar.dock</span>). <b>No sidebar</b>: hero, loot and chronicle open as windows over the stage. Round pips sit top centre (<span class="mono">.x-pips.top</span>).</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="return">Enemies and the return</h2>
+  <div class="spec">
+    <figure class="surface pad">
+      <div class="col">
+        <div class="row"><span class="x-type"><img class="x-ic" src="../art/icons/shape-ask.png" alt="">Question</span><span class="x-type"><img class="x-ic" src="../art/icons/shape-help.png" alt="">Call for help</span><span class="x-type"><img class="x-ic" src="../art/icons/shape-quip.png" alt="">Joke</span><span class="x-type"><img class="x-ic" src="../art/icons/shape-pushback.png" alt="">Hot take</span><span class="x-type elite"><img class="x-ic" src="../art/icons/shape-pushback.png" alt="">Elite hot take</span></div>
+        <div class="row"><div class="x-skillcard"><span class="x-weak">x2</span><span class="x-bonus">+5</span><img class="x-ic" src="../art/icons/shape-help.png" alt="">Blueprint<small>2-3 steps</small></div><div class="x-skillcard"><img class="x-ic" src="../art/icons/replies.png" alt="">Answer<small>straight</small></div></div>
+      </div>
+      <figcaption><span class="new">new</span> Every reply is a fight. <b>The enemy's type is the post's kind</b>: question, call for help, joke or hot take, each with its reply-shape icon; a reach-pool post is an <b>elite</b> (gold edge). A skill the enemy is <b>weak to</b> carries a coral <b>x2</b> on the card's left corner (its views hit double). The artist's enemy sprites stand in the <code>.x-enemy</code> slot; until they land the type icon does, at 4x.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col">
+        <div class="x-fight"><img class="x-ic" src="../art/icons/shape-ask.png" alt=""><div><div class="t">I cut features, never the daily ship.</div><div class="x-track"><i class="boss" style="width:100%"></i></div><span class="x-crit">Critical</span> <span class="why">@maya_ships replied · 312 views</span></div><b>+35</b></div>
+        <div class="x-fight"><img class="x-ic" src="../art/icons/shape-quip.png" alt=""><div><div class="t">Cursor for the edits, Claude for the thinking.</div><div class="x-track"><i class="boss" style="width:42%"></i></div><span class="why">42 of 100 HP · checking again tonight</span></div><b>+5</b></div>
+        <div class="x-fight"><img class="x-ic" src="../art/icons/shape-help.png" alt=""><div><div class="t">Ship the fix first, then the post.</div><span class="why">3rd reply to @devkofi today</span></div><b class="zero">0</b></div>
+      </div>
+      <figcaption><span class="new">new</span> <b>The return</b> replays each fight from fetched numbers only. Views are damage to the enemy's HP (100, elite 1,000); an author's reply back is a <b>Critical</b> that fells it. A reply that earns nothing says why in one line, in muted ink, never red.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col">
+        <div class="row"><span class="x-flame out"><img class="x-ic" src="../art/icons/streak.png" alt=""><b>3</b><small>light today</small></span><span class="x-flame"><img class="x-ic" src="../art/icons/streak.png" alt=""><b>4</b><small>days</small></span><span class="x-flame gold"><img class="x-ic" src="../art/icons/streak.png" alt=""><b>7</b><small>days</small></span></div>
+        <div class="x-pace"><div class="hd"><span>Pace</span><b>6 in the last hour</b></div><div class="x-track"><i style="width:40%"></i></div></div>
+        <div class="x-pace burst"><div class="hd"><span>Pace · rest an hour for a richer chest</span><b>16 in the last hour</b></div><div class="x-track"><i style="width:100%"></i></div></div>
+        <div class="x-roundchest sealed"><img class="x-ic" src="../art/icons/loot.png" alt=""><b class="x-num">Sealed</b><p class="xs mute">Opens when X has had its say</p></div>
+      </div>
+      <figcaption><span class="new">new</span> <b>The flame</b>: unlit (silhouette) until the day's first round, lit after it, gold after a patron visit. <b>The pace meter</b> counts replies in the last hour and turns amber on a burst; it only advises and <b>never disables a button</b>. <b>A sealed chest</b> has a dashed edge and a grey chest until the return opens it.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col">
+        <div style="position:relative;height:36px"><div class="x-trail" style="top:0"><b class="on"></b><i class="on"></i><b class="me"></b><i></i><b></b><i></i><img src="../art/icons/bosses.png" alt="Echo Wisp"></div></div>
+        <div class="x-trailmap">
+          <div class="x-wp gate"><img class="x-ic" src="../art/icons/bosses.png" alt=""><div><b>Echo Wisp</b><small>the gate · steps out at 3 HP</small></div><span>25</span></div>
+          <div class="x-wp"><span class="dot"></span><div><b>Waypoint</b><small>a quarter of the zone</small></div><span>18</span></div>
+          <div class="x-wp me"><span class="dot"></span><div><b>You are here</b><small>15 followers</small></div><span>15</span></div>
+          <div class="x-wp done"><span class="dot"></span><div><b>Camp</b><small>The First Ten felled</small></div><span>10</span></div>
+        </div>
+        <div class="x-bestiary"><span><img class="x-ic" src="../art/icons/shape-ask.png" alt=""><b>6</b>Question</span><span><img class="x-ic" src="../art/icons/shape-help.png" alt=""><b>3</b>Help</span><span><img class="x-ic" src="../art/icons/shape-quip.png" alt=""><b>4</b>Joke</span><span><img class="x-ic" src="../art/icons/shape-pushback.png" alt=""><b>1</b>Hot take</span></div>
+      </div>
+      <figcaption><span class="new">new</span> <b>The zone trail.</b> A zone runs from one boss rung to the next. The strip sits under the plates on the stage; tapping the boss plate opens the full trail. <b>The hero's place is followers only</b> (mint), waypoints split the zone in 4 equal parts, passed ones gold, the boss's portrait waits at the gate. The bestiary counts the zone's enemies felled by type.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="col">
+        <div class="x-plate foe pic" style="position:static;width:220px"><span class="x-portrait" style="background-image:url(../art/bosses/25_echo_wisp.png)" role="img" aria-label="Echo Wisp portrait"></span><div><b>Echo Wisp</b><small>10 HP</small><div class="x-track"><i class="boss" style="width:40%"></i></div></div></div><div class="row"><span class="x-portrait" style="background-image:url(../art/bosses/10_the_first_ten.png)" role="img" aria-label="The First Ten"></span><span class="x-portrait" style="background-image:url(../art/bosses/25_echo_wisp.png)" role="img" aria-label="Echo Wisp"></span><span class="x-portrait gate" style="background-image:url(../art/bosses/50_half_hundred.png)" role="img" aria-label="Half Hundred, at the gate"></span></div>
+        <div class="x-campfire" style="position:static"><div class="hd"><img class="x-ic" src="../art/icons/streak.png" alt=""><b>Camp</b><span class="grow"></span><span class="chip line">zone 2</span></div><div class="x-rest"><div class="x-bar"><div class="hd"><span>Resting</span><b>18 / 60 min</b></div><div class="x-track"><i style="width:30%"></i></div></div></div><span class="btn x-go">Leave camp</span></div>
+      </div>
+      <figcaption><span class="new">new</span> <b>Boss portraits</b> sit on the boss plate (and the trail sheet): the boss's still at 1x cropped to its face in a coral frame, gold-ringed at the gate, until the artist's <code>boss-&lt;rung&gt;</code> portraits land: 24x24 art shown at 2x (48px). The trail strip keeps the boss icon at its end. <b>The camp panel</b> holds the time between rounds: rest toward the rested chest, sealed chests, the flame, and Leave camp. Each zone's camp backdrop comes from the artist.</figcaption>
     </figure>
   </div>
 
