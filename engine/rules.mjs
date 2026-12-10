@@ -1,16 +1,38 @@
 // Game rules as data. Every number here is a design decision; change it here only.
 
-/** XP per verified action. Pending until the engine finds the action on X. */
+/** XP per verified action. Replies pay at the return, from X's real numbers (flow 5). */
 export const XP = Object.freeze({
-  questReply: 10, // reply drafted by a round and posted
+  questReply: 5, // reply drafted by a round, posted and found on X
+  views100: 5, // the reply reached 100 views
+  views1k: 15, // ... and 1,000 views
   selfReply: 5, // reply the player found and wrote alone
   post: 20, // original post
   authorReply: 25, // the post's author replied back
   followerDirect: 100, // new follower authored a post you replied to
   followerLikely: 50, // new follower was in a thread you replied in
   followerOther: 25, // new follower, source unknown
-  dayTarget: 100, // bonus for hitting today's difficulty target
+  firstRound: 50, // the day's first round lights the flame (Q5.8)
 });
+
+/** View marks a reply's XP climbs at, and the XP key each pays. */
+export const VIEW_MARKS = Object.freeze([
+  [100, 'views100'],
+  [1000, 'views1k'],
+]);
+
+// ---- Post now, loot later (flow 5): every reply is a fight X decides.
+/** Enemy HP by pool; a weakness doubles view damage only, never XP. Unfound after `retreatH` hours, it retreats. */
+export const ENEMY = Object.freeze({ hp: 100, eliteHp: 1000, weakX: 2, retreatH: 48 });
+/** Nothing is capped: the meter turns amber at a burst, and a round after a rest fills a richer chest (Q5.7). */
+export const PACE = Object.freeze({ windowMin: 60, burst: 15, restMin: 60, restedX: 1.25 });
+/** The round chest opens once every reply has a check this long after posting (Q5.4). */
+export const CHEST = Object.freeze({ openAfterH: 12 });
+/** Streak marks; one missed day in any 7 keeps the streak (Q5.8). */
+export const FLAME = Object.freeze({ marks: [3, 7, 14, 30], restDaysPerWeek: 1 });
+/** Replies that earn 0 XP: a link, over half its words shared with one of the last 20, a 3rd reply to one author a day (Q5.3). */
+export const QUALITY = Object.freeze({ repeatOf: 20, repeatShare: 0.5, sameAuthorPerDay: 2 });
+/** A zone splits into 4 equal parts; at 3 boss HP every round is a boss round; a return replays the 8 newest fights. */
+export const TRAIL = Object.freeze({ parts: 4, gateHp: 3, returnMax: 8 });
 
 /** Hours a pending action may stay unverified before it is dropped. */
 export const PENDING_TTL_H = 24;

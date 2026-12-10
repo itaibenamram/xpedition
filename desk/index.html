@@ -6,7 +6,7 @@
 <style>
 /* play-a-round v7 (D-11, D-12): the desk is the battle. Phone = Card hand, desktop = Wide hand (the same screen made wide, no sidebar).
    Parts and tokens are copied from kit/kit.css (kit 1.8). Whole-number scale only: hero 1x, boss and patrons 2x, stage layers 3x. */
-:root{color-scheme:dark;--bg:#1d1533;--panel:#2a2047;--sunk:#33285a;--line:#43366f;--line2:#574a8a;--ink:#f6f1ff;--mute:#c0b4e0;--faint:#8d80b5;--acc:#ffd23f;--acc-ink:#2b2100;--accb:#3a3020;--warn:#f0b35a;--bad:#ff7a7a;--xp:#5ee6a8;--xp-ink:#10261c;--boss:#ff6b57;--track:#160f29;--track-edge:#0f0a1d;--sky1:#4f9fd4;--sky2:#84c4e6;--say:#fffdf6;--say-me:#e8fff4;--say-ink:#1b1424;--cls:#ffd23f;--r-sm:2px;--r:6px;--r-lg:8px;--tap:44px;--font:Rubik,system-ui,sans-serif;--font-display:"Jersey 15",Rubik,sans-serif}
+:root{color-scheme:dark;--bg:#1d1533;--panel:#2a2047;--sunk:#33285a;--line:#43366f;--line2:#574a8a;--ink:#f6f1ff;--mute:#c0b4e0;--faint:#8d80b5;--acc:#ffd23f;--acc-ink:#2b2100;--accb:#3a3020;--warn:#f0b35a;--bad:#ff7a7a;--xp:#5ee6a8;--xp-ink:#10261c;--boss:#ff6b57;--track:#160f29;--track-edge:#0f0a1d;--sky1:#4f9fd4;--sky2:#84c4e6;--say:#fffdf6;--say-me:#e8fff4;--say-ink:#1b1424;--cls:#ffd23f;--r-sm:2px;--r:6px;--r-lg:8px;--tap:44px;--font:Rubik,system-ui,sans-serif;--font-display:"Jersey 15",Rubik,sans-serif;--shade:rgb(0 0 0 / .35);--fs-xs:13px;--fs-sm:14px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
 body{color:var(--ink);font:16px/1.5 var(--font)}
@@ -47,8 +47,58 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 .x-field.visit .sp-foe,.x-field.visit .shadow-box,.x-field.visit #bossPlate,.x-field.visit .sp-enemy{display:none}
 /* Zone enemies (art/enemies, art/anim/enemies): 80x80 frames at 2x, base on y=76, in front of the boss. Idle loops 0.8s, hit plays 0.4s. */
 .sp-enemy{--fw:160px;position:absolute;z-index:2;right:calc(var(--fx,-60px) + 150px);bottom:calc(var(--ground) - 6px);width:var(--fw);height:var(--fw);background:no-repeat 0 0/calc(4*var(--fw)) var(--fw);image-rendering:pixelated;animation:f4e .8s steps(4) infinite}
-.sp-enemy.once{animation:f4e1 .4s steps(4,jump-none) 1 forwards}
+.sp-enemy.once{animation:f4e1 .4s steps(4,jump-none) 1 forwards}.sp-enemy.hold{animation:f4e1 .6s steps(4,jump-none) 1 forwards}
 @keyframes f4e{to{background-position-x:calc(-4*var(--fw))}}@keyframes f4e1{to{background-position-x:calc(-3*var(--fw))}}
+.x-field.trail #foe,.x-field.trail #foeShadow{display:none}
+.x-field.trail .sp-enemy{right:calc(var(--fx,-60px) + 72px)}
+.sp-enemy.elite{--fw:240px}.sp-enemy.icon{--fw:128px;background-size:128px 128px;animation:none}
+.sp-enemy .crown{position:absolute;left:50%;top:0;width:48px;height:48px;transform:translateX(-50%);image-rendering:pixelated}
+/* Flow 5 parts, copied from kit/kit.css 1.10-1.12: enemy type, weak mark, pace, flame, sealed chest, fight row, trail, camp. */
+.x-type{display:inline-flex;align-items:center;gap:4px;padding:0 6px 0 2px;border-radius:var(--r-sm);background:var(--shade);color:var(--ink);font:400 14px var(--font-display);white-space:nowrap;vertical-align:middle}.x-say .x-type{background:var(--say-ink);color:var(--say)}
+.x-type .x-ic{width:16px;height:16px}.x-type.elite{color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.x-skillcard .x-weak{position:absolute;top:-9px;left:-6px;padding:0 4px;border-radius:var(--r-sm);background:var(--boss);color:var(--say-ink);font:400 14px var(--font-display);line-height:16px}
+.x-pace{display:grid;gap:4px;width:min(300px,100%)}.x-pace .hd{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-xs);color:var(--mute)}.x-pace .hd b{font:400 15px var(--font-display);color:var(--ink);white-space:nowrap}
+.x-pace .x-track{height:8px}.x-pace .x-track i{--c:var(--xp)}.x-pace.burst .x-track i{--c:var(--warn)}.x-pace.burst .hd b{color:var(--warn)}
+.top .x-pace{padding:4px 8px;border-radius:var(--r);background:var(--shade)}
+.x-flame{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--r);background:var(--shade)}.x-flame .x-ic{width:32px;height:32px}
+.x-flame b{font:400 24px var(--font-display);line-height:1;color:var(--ink)}.x-flame small{font-size:var(--fs-xs);color:var(--mute)}
+.x-flame.out .x-ic{filter:brightness(0);opacity:.5}.x-flame.gold b{color:var(--acc)}.x-flame.gold{box-shadow:inset 0 0 0 1px var(--acc)}
+.x-fight.sealed{border-style:dashed;border-color:var(--line2)}.x-fight.sealed>.x-ic{filter:grayscale(1) brightness(.7)}
+.x-roundchest.sealed{border-style:dashed;border-color:var(--line2);animation:none}.x-roundchest.sealed>.x-ic{filter:grayscale(1) brightness(.7)}
+.x-fight{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:var(--r);background:var(--panel);border:1px solid var(--track-edge);text-align:left;width:100%}
+.x-fight>.x-ic{width:32px;height:32px}.x-fight .t{font-size:var(--fs-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-fight .x-track{height:8px;margin-top:4px}.x-fight>b{font:400 18px var(--font-display);color:var(--xp);white-space:nowrap}.x-fight>b.zero{color:var(--faint)}.x-fight .why{font-size:var(--fs-xs);color:var(--mute)}
+.x-say .x-fight{background:none;border:0;padding:6px 0 0;color:var(--say-ink)}.x-say .x-fight .why{color:var(--say-ink);opacity:.75}
+.x-crit{display:inline-block;padding:0 6px;border-radius:var(--r-sm);background:var(--acc);color:var(--acc-ink);font:400 15px var(--font-display)}
+.x-trail{position:relative;display:flex;align-items:center;width:min(340px,calc(100vw - 24px));padding:6px 8px;border:0;border-radius:var(--r);background:var(--shade);cursor:pointer}
+.x-trail i{position:relative;flex:1;height:4px;background:var(--track)}.x-trail i s{position:absolute;inset:0 auto 0 0;background:var(--acc)}
+.x-trail b{flex:none;width:12px;height:12px;border-radius:var(--r-sm);background:var(--track);border:1px solid var(--track-edge)}.x-trail b.on{background:var(--acc);border-color:var(--acc)}
+.x-trail i b.me{position:absolute;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);background:var(--xp);border:2px solid var(--say-ink);z-index:1}
+.x-trail img{flex:none;width:24px;height:24px;margin:-4px 0 -4px 2px;image-rendering:pixelated}.x-trail img.gate{box-shadow:0 0 0 2px var(--acc);border-radius:var(--r-sm)}
+.x-trailmap{display:grid}
+.x-wp{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;position:relative}
+.x-wp::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:2px;background:var(--track-edge);z-index:0}
+.x-wp>.x-ic,.x-wp>.dot{position:relative;z-index:1;justify-self:center}.x-wp>.x-ic{width:32px;height:32px;image-rendering:pixelated}
+.x-wp>.dot{width:14px;height:14px;border-radius:var(--r-sm);background:var(--track);border:1px solid var(--track-edge)}
+.x-wp.done>.dot{background:var(--acc);border-color:var(--acc)}.x-wp.me>.dot{width:18px;height:18px;background:var(--xp);border:2px solid var(--say-ink)}
+.x-wp b{font:400 18px var(--font-display)}.x-wp small{display:block;font-size:var(--fs-xs);color:var(--mute)}
+.x-wp>span:last-child{font:400 16px var(--font-display);color:var(--mute);white-space:nowrap}.x-wp.gate b{color:var(--boss)}
+.x-bestiary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.x-bestiary span{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:var(--r);background:var(--panel);border:1px solid var(--track-edge);font-size:var(--fs-xs);color:var(--mute);text-align:center}
+.x-bestiary .x-ic{width:32px;height:32px}.x-bestiary b{font:400 18px var(--font-display);color:var(--ink)}
+.x-campfire{display:grid;gap:8px;padding:12px;border-radius:var(--r-lg);background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--track-edge);max-width:420px;width:100%;margin:0 auto}
+.x-campfire .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.x-campfire .hd b{font:400 20px var(--font-display)}.x-campfire .grow{flex:1}
+.x-campfire .x-roundchest{padding:8px;gap:4px}.x-campfire .x-roundchest .x-ic{width:32px;height:32px}
+.chip{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font:400 13px var(--font-display);border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.x-paste{display:grid;gap:6px}.x-paste div{display:flex;gap:6px}.x-paste input{flex:1;min-height:44px;padding:0 10px;border-radius:var(--r);border:1px solid var(--track-edge);background:var(--track);color:var(--ink);font:inherit}
+/* Camp between rounds (flow 5): the zone's camp at night, the fire on the ground line at the stage's scale, the hero sitting on a log at 1x. */
+.x-field.camp #foe,.x-field.camp #foeShadow,.x-field.camp .sp-enemy,.x-field.camp #bossPlate{display:none}
+.x-field.camp{background:linear-gradient(to top,var(--track) var(--floor),transparent var(--floor)),linear-gradient(var(--track-edge),var(--bg))}
+.campfire{position:absolute;z-index:3;left:calc(50% + 84px - 32px*var(--sc,2));bottom:calc(var(--gr,240px) - 4px*var(--sc,2));width:calc(64px*var(--sc,2));height:calc(64px*var(--sc,2));background:url(../art/camp/campfire.png) no-repeat 0 0/calc(384px*var(--sc,2)) 100%;image-rendering:pixelated;animation:x-fire .8s steps(6) infinite}
+@keyframes x-fire{to{background-position-x:calc(-384px*var(--sc,2))}}
+.camplog{position:absolute;z-index:1;width:96px;height:32px;bottom:calc(var(--ground) + 8px);left:calc(50% - 36px - 32px*var(--sc,2));background:no-repeat 0 0/96px 32px;image-rendering:pixelated}
+.x-field.camp .hero{left:calc(50% - 84px - 32px*var(--sc,2))}
+.x-field.camp .anim-hero{animation:x-sit 1.2s steps(4) infinite}@keyframes x-sit{to{background-position-x:-768px}}
 .x-say .x-token{float:right;width:64px;height:64px;margin:-4px -4px 0 6px;image-rendering:pixelated}
 /* Strips of 4 frames from the artist. Idle holds frame 1 and breathes by whole pixels; one-shot strips start from frame 1. */
 .anim-hero{width:192px;height:256px;background:no-repeat 0 0/768px 256px;image-rendering:pixelated;animation:breathe-h 1.6s steps(1,end) infinite}
@@ -59,7 +109,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 @keyframes f4h1{to{background-position-x:-576px}}@keyframes f4b1{to{background-position-x:calc(-3*var(--fw))}}
 
 /* Round pips (D-10): mint posted, red skipped, a ring on the one shown. */
-.top{position:absolute;left:0;right:0;top:58px;z-index:3;display:grid;justify-items:center;gap:4px;pointer-events:none}
+.top{position:absolute;left:0;right:0;top:78px;z-index:3;display:grid;justify-items:center;gap:4px;pointer-events:none}
 .top>*{pointer-events:auto}
 .rl{font:700 15px var(--font-display);color:var(--ink);text-shadow:0 1px 0 var(--say-ink);display:flex;gap:10px;align-items:center}
 .x-pips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:0 12px}
@@ -68,7 +118,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 .x-combo{display:inline-flex;align-items:center;gap:4px;font:400 20px var(--font-display);color:var(--warn);line-height:1}.x-combo .x-ic{width:16px;height:16px}
 
 /* Speech bubbles: the boss says the post, the hero says the draft. */
-.says{position:absolute;z-index:4;top:112px;left:12px;right:12px;display:flex;flex-direction:column;gap:14px}
+.says{position:absolute;z-index:4;top:150px;left:12px;right:12px;display:flex;flex-direction:column;gap:14px}
 .x-say{position:relative;padding:8px 10px;border-radius:var(--r);background:var(--say);color:var(--say-ink);border:2px solid var(--say-ink);box-shadow:0 2px 0 var(--say-ink);font-size:14px;line-height:1.35}
 .x-say b{display:block;font:400 17px var(--font-display)}
 .x-say b small{font:12px var(--font);opacity:.7;margin-left:4px}
@@ -164,6 +214,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 .ach{background:var(--panel);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2);border-radius:var(--r);padding:12px;text-align:center}
 .ach.got{border-color:var(--acc)}.ach b{display:block;margin-top:6px}.ach p{margin:4px 0 8px;font-size:13px;color:var(--mute)}
 .ach img.bi{width:64px;height:64px;image-rendering:pixelated}
+.fx.dmg{color:var(--boss)}.fx.gold{color:var(--acc)}
 .fx{position:fixed;pointer-events:none;font:700 22px var(--font-display);color:var(--xp);text-shadow:0 2px 0 #000;animation:up 1s ease-out forwards;z-index:9}
 @keyframes up{to{transform:translateY(-60px);opacity:0}}
 .lvup{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:rgba(15,10,29,.82);z-index:10;animation:fade 2.2s ease forwards;pointer-events:none}
@@ -179,9 +230,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
  .wide-only{display:inline}.phone-only{display:none}
  .x-field{--hx:calc(50% - 400px);--fx:calc(50% - 420px);min-height:640px}
  .top{top:14px}
- .says{top:72px;left:50%;right:auto;width:min(860px,calc(100% - 24px));transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px 24px}
+ .says{top:116px;left:50%;right:auto;width:min(860px,calc(100% - 24px));transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px 24px}
  .x-say.foe{grid-column:2;margin:0}.x-say.me{grid-column:1;grid-row:2;margin:0 0 0 120px}
- .says>.x-roundchest{grid-column:1/-1}
+ .says>.x-roundchest,.says>.x-campfire{grid-column:1/-1}
  .x-hand{bottom:86px;gap:12px}
  .x-skillcard{width:112px;height:132px;font-size:18px}.x-skillcard small{font-size:13px}.x-skillcard.boon{width:128px}
  .x-tabbar{left:50%;right:auto;width:420px;transform:translateX(-50%)}
@@ -203,6 +254,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
   <div class="sp-foe anim-boss" id="foe" role="img" aria-label=""></div>
   <div class="sp-enemy" id="enemy" role="img" aria-label="" hidden></div>
   <div class="x-patron" id="patron" role="img" aria-label="" hidden></div>
+  <div class="camplog" id="campLog" hidden></div><div class="campfire" id="campFire" role="img" aria-label="Campfire" hidden></div>
   <div class="says" id="say" aria-live="polite"></div>
   <div class="x-hand" id="hand"></div>
   <section class="over" id="over" hidden></section>
@@ -221,6 +273,9 @@ const BOSSES=[[10,'The First Ten','Guild invites'],[25,'Echo Wisp','Daily quests
 const BOSS_FOOT={10:[5,13,114],25:[11,54,101],50:[5,30,102],100:[5,35,101],250:[5,28,94],500:[5,36,84]};
 /* One enemy per post kind in each zone (the zone is the boss being fought). */
 const ENEMY={10:{question:['1_quizzle','Quizzle'],help:['1_knotroot','Knotroot'],joke:['1_gigglecap','Gigglecap'],take:['1_soapbox_toad','Soapbox Toad']},25:{question:['2_whoolet','Whoolet'],help:['2_iceblock_cub','Iceblock Cub'],joke:['2_pratfall_penguin','Pratfall Penguin'],take:['2_cold_take_ram','Cold Take Ram']}};
+/* Enemy types (flow 5): the post's kind, with its reply-shape icon; the icon at 4x stands in where a zone has no enemy art yet. */
+const TYPE={question:['shape-ask','Question'],help:['shape-help','Call for help'],joke:['shape-quip','Joke'],take:['shape-side','Hot take']};
+const ZERO={link:()=>'has a link',repeat:()=>'near-repeat of an earlier reply',author:a=>`3rd reply to @${a} that day`};
 const BOSS_ART={10:'10_the_first_ten',25:'25_echo_wisp',50:'50_half_hundred',100:'100_hundred_club_golem',250:'250_the_mute_wall',500:'500_the_creator_gate'};
 const bossImg=n=>BOSS_ART[n]?`../art/bosses/${BOSS_ART[n]}.png`:'';
 const GEAR=[[3,'Mantle','lv','mantle'],[6,'Banner','lv','banner'],[10,'Badge','f','badge'],[50,'Golden aura','f','aura']];
@@ -229,14 +284,18 @@ const DIFF={easy:{n:'Easy',r:15,p:1,size:5},medium:{n:'Medium',r:50,p:2,size:10}
 const START={handle:'@yourhandle',diff:'medium',today:{replies:23,posts:1,round:5},pending:0,goal:{n:50,days:12,pull:1.5},cls:'builder',xp:1640,followers:14,startFollowers:1,streak:2,claimed:[],done:{},
  quests:[
   {id:'q1',kind:'question',a:'Maya Builds',h:'mayabuilds',f:'3.1k',age:22,xp:10,post:'Shipping my side project on weekends. What do you cut first when time is short? I keep cutting the wrong things: tests, then onboarding, then the landing page, and every launch slips another week anyway.',draft:'Same boat. I cut features, never the daily ship.',moves:[{skill:'workshop-tale',draft:'I cut features, never the daily ship. Smallest thing that works goes out tonight.',bonus:5},{skill:'blueprint',draft:'1. Cut anything a user cannot see 2. Ship the smallest working slice 3. Polish next week.',bonus:5},{skill:'answer',draft:'Settings pages. Nobody opens them in week one.',bonus:0}]},
-  {id:'q2',kind:'take',a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,xp:10,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. Solo, I want the team.',moves:[{skill:'answer',draft:'Claude Code. Cursor feels like a faster me, Claude feels like a team.',bonus:0},{skill:'workshop-tale',draft:'I run Opus to plan and Sol to build. Solo, I want the team, not a faster me.',bonus:5},{skill:'add',draft:'The real pick is where your specs live. Agents follow a short spec, not a big editor.',bonus:0}]},
+  {id:'q2',kind:'take',elite:true,a:'Dev Kofi',h:'devkofi',f:'6.4k',age:31,xp:10,post:'Claude Code or Cursor for a solo SaaS in 2026? Pick one.',draft:'Claude Code. Solo, I want the team.',moves:[{skill:'answer',draft:'Claude Code. Cursor feels like a faster me, Claude feels like a team.',bonus:0},{skill:'workshop-tale',draft:'I run Opus to plan and Sol to build. Solo, I want the team, not a faster me.',bonus:5},{skill:'add',draft:'The real pick is where your specs live. Agents follow a short spec, not a big editor.',bonus:0}]},
   {id:'q3',kind:'help',a:'Lena Ships',h:'lenaships',f:'1.8k',age:18,xp:10,post:'My agent keeps ignoring my 400-line spec. Anyone else?',draft:'Yes. One page and one goal per run fixed mine.',moves:[{skill:'blueprint',draft:'1. Cut the spec to one page 2. One goal per run 3. Make it read the spec back first.',bonus:5},{skill:'workshop-tale',draft:'I moved my specs to .html so I read what the agent will build. Way fewer misses.',bonus:5},{skill:'answer',draft:'Yes. 400 lines is a novel to it. One page and one goal per run fixed mine.',bonus:0}]}],
  loot:[
   {id:'l1',h:'mayabuilds',how:'You replied to her post about shipping after bedtime',conf:'direct'},
   {id:'l2',h:'tomcodes',how:'Replied in the same thread as you on the Cursor poll',conf:'likely'},
   {id:'l3',h:'quietbuilder',how:'Found you another way',conf:'other'}],
  log:[['Day 2','Questions back get the author to reply about 1 in 2 times.'],['Day 2','Fresh posts under 25 minutes old pull 3x the views.'],['Day 1','Generic praise gets under 30 views. Take a side.']],
- stats:{REACH:31,CHARM:48,SPEED:62,PULL:37,VOICE:22,GRIT:15}};
+ stats:{REACH:31,CHARM:48,SPEED:62,PULL:37,VOICE:22,GRIT:15},restMin:18,bestiary:{question:{n:6,elite:1},help:{n:3,elite:0},joke:{n:4,elite:0},take:{n:2,elite:1}},
+ /* The return on the first visit: two earlier fights resolve from X's numbers, then round 4's chest opens. */
+ ret:{fights:[{quest:'p1',author:'lenaships',draft:'Friday deploys taught me to love feature flags forever.',enemy:{type:'joke',elite:false,hp:100,damage:214,crit:false,state:'felled'},views:214,xp:10,crit:false,camp:null,zero:null},
+  {quest:'p2',author:'mayabuilds',draft:'I cut features, never the daily ship.',enemy:{type:'question',elite:false,hp:100,damage:312,crit:true,state:'felled'},views:156,xp:35,crit:true,camp:'mayabuilds',zero:null}],
+  chests:[{n:4,xp:56,rested:true,lit:false,lines:[{quest:'p1',author:'lenaships',xp:10,zero:null,found:true},{quest:'p2',author:'mayabuilds',xp:35,zero:null,found:true},{quest:'p3',author:'devkofi',xp:0,zero:'author',found:true}]}],late:0}};
 const SD={SPEED:'Share of your replies to posts under 20 minutes old',GRIT:'Streak days x 10',PULL:'Followers per 10 replies x 20',REACH:'Median views per reply, once replies are checked on X',CHARM:'Share of authors who replied back, once replies are checked on X',VOICE:'Drafts you posted with light edits, once replies are checked on X'};
 /* engine/ arrives with the module script below; until then the hand holds one card. */
 let E=null;window.xpEngine=e=>{E=e;if(S)render()};
@@ -256,12 +315,13 @@ const ART={builder:'../art/px/builder_male.png',scout:'../art/px/archer_female.p
 const CH='<svg class="chest" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="4" width="10" height="7" fill="#9a6b3f"/><rect x="1" y="3" width="10" height="3" fill="#b5824f"/><rect x="1" y="6" width="10" height="1" fill="#1a1226"/><rect x="5" y="5" width="2" height="3" fill="#ffd23f"/></svg>';
 
 /* The stage: plates, hero, boss (its HP is the followers left to its milestone) and the stage art. */
-function stage(){const c=cls(),lv=lvOf(S.xp),b=curBoss(),f=$('foe');
- document.documentElement.style.setProperty('--cls',c.col);
- {const k=heroStrip('idle'),h=$('hero');if(h.dataset.k!==k){h.dataset.k=k;h.innerHTML=heroAnim()}}
+function stage(){const c=cls(),lv=lvOf(S.xp),b=curBoss(),f=$('foe'),camp=S.mode==='camp';
+ document.documentElement.style.setProperty('--cls',c.col);$('field').classList.toggle('camp',camp);
+ {const k=heroStrip(camp?'sit':'idle'),h=$('hero');if(h.dataset.k!==k){h.dataset.k=k;h.innerHTML=heroAnim(camp?'sit':'idle')}}
+ $('campFire').hidden=$('campLog').hidden=!camp||!BOSS_ART[b[0]];if(camp)$('campLog').style.backgroundImage=`url(../art/camp/seat_${b[0]}.png)`;
  f.hidden=!BOSS_ART[b[0]];if(BOSS_ART[b[0]]&&!f.dataset.busy){f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;f.className='sp-foe anim-boss';f.setAttribute('aria-label',b[1])}
  const prev=(BOSSES[BOSSES.indexOf(b)-1]?.[0])??0,hp=Math.max(0,b[0]-S.followers);
- $('bossPlateName').textContent=b[1];face(b[0]);stageArt(b[0]);foot(b[0]);
+ $('bossPlateName').textContent=b[1];face(b[0]);stageArt(b[0],camp);foot(b[0]);
  $('bossHpTxt').innerHTML=`${icon('hp','s')} ${hp}`;$('bossHp').style.width=Math.min(100,hp/(b[0]-prev)*100)+'%';
  $('heroName').textContent=S.handle;$('heroLv').textContent='Lv '+lv}
 /* Boss portrait: the artist's 24x24 boss-<rung>.png at 2x on the boss plate. */
@@ -271,43 +331,81 @@ function foot(n){const ft=BOSS_FOOT[n],f=$('foe'),sh=$('foeShadow');sh.hidden=!f
 const GROUND={160:136,360:300};let STAGE={w:320,h:160,g:136};
 /* Smallest scale whose art covers the field from the feet to the top, in whole device pixels (crisp at 1.5x and 2x displays too). */
 function fitStage(){const f=$('field'),h=$('hero'),d=devicePixelRatio||1,gr=f.clientHeight-h.offsetTop-h.offsetHeight+12,k=Math.max(2,Math.ceil((f.clientHeight-gr)*d/STAGE.g)),s=k/d;
- f.style.setProperty('--sw',`${STAGE.w*s}px`);f.style.setProperty('--sh',`${STAGE.h*s}px`);f.style.setProperty('--sb',`${gr-(STAGE.h-STAGE.g)*s}px`);placeSays()}
+ f.style.setProperty('--sc',s);f.style.setProperty('--gr',`${gr}px`);f.style.setProperty('--sw',`${STAGE.w*s}px`);f.style.setProperty('--sh',`${STAGE.h*s}px`);f.style.setProperty('--sb',`${gr-(STAGE.h-STAGE.g)*s}px`);placeSays()}
 /* Wide screens: the bubbles sit just above the tallest head on stage (measured, so any sprite, patron or bubble height fits), never higher than under the plates. Field-local px, so the 4K zoom below needs no extra math. */
 function placeSays(){const s=$('say');s.style.top='';if(!matchMedia('(min-width:900px)').matches)return;let head=1/0;for(const e of $('field').querySelectorAll('#hero,#foe,#enemy,#patron'))if(e.offsetHeight)head=Math.min(head,e.offsetTop);if(head<1/0)s.style.top=Math.max(s.offsetTop,head-s.offsetHeight-16)+'px'}
-function stageArt(n){for(const l of ['far','mid','ground'])$('l'+l).style.backgroundImage=BOSS_ART[n]?`url(../art/stages/stage_${n}_${l}.png)`:'';
- if(!BOSS_ART[n])return;const im=new Image();im.onload=()=>{if(GROUND[im.height]){STAGE={w:im.width,h:im.height,g:GROUND[im.height]};fitStage()}};im.src=`../art/stages/stage_${n}_far.png`}
+/* At camp the zone's night layers and the shared props replace the stage (camp-prompt.md: same 640x360 grid). */
+function stageArt(n,camp){const L=camp?[`camp/camp_${n}_far`,`camp/camp_${n}_ground`,'camp/camp_props']:['far','mid','ground'].map(l=>`stages/stage_${n}_${l}`);
+ ['far','mid','ground'].forEach((l,i)=>{$('l'+l).style.backgroundImage=BOSS_ART[n]?`url(../art/${L[i]}.png)`:''});
+ if(!BOSS_ART[n])return;const im=new Image();im.onload=()=>{if(GROUND[im.height]){STAGE={w:im.width,h:im.height,g:GROUND[im.height]};fitStage()}};im.src=`../art/${L[0]}.png`}
 
 /* The battle: one encounter at a time. The boss says the post, the hand holds the skills, the hero says the lifted card's draft. */
 const st=q=>S.done[q.id];
 const cards=q=>E&&q.moves?.some(m=>m.skill)?q.moves:[{draft:q.draft}];
 const pick=q=>{const m=cards(q)[S.sel[q.id]??0]||cards(q)[0];return {m,k:m.skill&&E?.skill(m.skill),draft:m.draft,xp:m.skill?moveXp(m,S.round):q.xp,url:m.intentUrl||m.url||q.url||'https://x.com/intent/post?in_reply_to='+encodeURIComponent(q.id)+'&text='+encodeURIComponent(m.draft)}};
-function battle(){const Q=S.quests,D=DIFF[S.diff],R=S.today,B=boardNow(),vw=visitNow(B);
+const modeNow=()=>S.ret?'return':visitNow(boardNow())!=null?'visit':!S.quests.length?'idle':S.cur||S.quests.some(q=>!st(q))?'fight':'camp';
+function battle(){const Q=S.quests,D=DIFF[S.diff],R=S.today,B=boardNow(),vw=S.ret?null:visitNow(B),P=paceNow();
  stagePatron(vw!=null?B.ws[vw]:null);
- const cur=Q.find(q=>q.id===S.cur)||Q.find(q=>!st(q)),fresh=cur&&cur.id!==S.shown;S.shown=cur?.id;stageEnemy(cur&&!st(cur)?cur:null);
- let top='',say='',hand='';
- if(Q.length&&vw==null)top=`<div class="rl">Round ${R.round} of ${Math.ceil(D.r/D.size)}${S.combo>1?`<span class="x-combo"><img class="x-ic" src="../art/icons/combo.png" alt="">x${S.combo}</span>`:''}</div><div class="x-pips" role="list" aria-label="Encounters">${Q.map((q,j)=>`<i role="listitem" class="${st(q)==='posted'?'done':st(q)?'skip':q===cur?'now':''}${q===cur?' at':''}" data-cur="${q.id}" title="${j+1}: ${esc(q.a)}"></i>`).join('')}</div>`;
- if(vw!=null)[say,hand]=visit(B,B.ws[vw]);
+ const cur=Q.find(q=>q.id===S.cur)||Q.find(q=>!st(q)),fresh=cur&&cur.id!==S.shown;S.shown=cur?.id;
+ stageEnemy(S.ret?S.ret.fights[S.ret.i]?.enemy:vw==null&&cur&&!st(cur)?enemyOf(cur):null);
+ let top=trailStrip(),say='',hand='';
+ if(S.ret){const R=S.ret;if(R.fights.length)top+=`<div class="rl">While you were away</div><div class="x-pips" role="list" aria-label="Fights">${R.fights.map((f,j)=>`<i role="listitem" class="${j<R.i?'done':j===R.i?'now at':''}" title="@${esc(f.author)}"></i>`).join('')}</div>`;[say,hand]=returnView()}
+ else if(Q.length&&vw==null)top+=`${P.burst?paceHtml(P):''}<div class="rl">Round ${R.round} of ${Math.ceil(D.r/D.size)}${S.combo>1?`<span class="x-combo"><img class="x-ic" src="../art/icons/combo.png" alt="">x${S.combo}</span>`:''}</div><div class="x-pips" role="list" aria-label="Encounters">${Q.map((q,j)=>`<i role="listitem" class="${st(q)==='posted'?'done':st(q)?'skip':q===cur?'now':''}${q===cur?' at':''}" data-cur="${q.id}" title="${j+1}: ${esc(q.a)}"></i>`).join('')}</div>`;
+ if(S.ret);else if(vw!=null)[say,hand]=visit(B,B.ws[vw]);
  else if(cur&&(S.cur||Q.some(q=>!st(q))))[say,hand]=encounter(cur,fresh);
- else if(Q.length)say=chest(Q);
+ else if(Q.length){say=camp(Q);hand=nextBtn('Leave camp')}
  else{const b=curBoss();say=`<div class="x-say foe"><b>${esc(b[1])}<small>${b[0]-S.followers} followers to go</small></b><span class="t">${S.nextPoolMin!=null?`No fresh posts right now. Next pool in ${S.nextPoolMin} min.`:'Bring me fresh posts. Every reply you land brings followers closer.'}</span></div>`;hand=nextBtn()}
  $('top').innerHTML=top;$('say').innerHTML=say;$('hand').innerHTML=hand;placeSays();
  if(fresh&&vw==null){const s=$('say');s.classList.remove('x-enc-in','back');void s.offsetWidth;s.classList.add('x-enc-in');if(S.dir<0)s.classList.add('back')}}
-function nextBtn(){const D=DIFF[S.diff],T=S.today;return `<div class="nr"><button class="btn pri" data-round="1">Next round</button><small>${T.round?`Round ${T.round+1} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} encounters</small></div>`}
+function nextBtn(label='Next round'){const D=DIFF[S.diff],T=S.today;return `<div class="nr"><button class="btn pri" data-round="1">${label}</button><small>${T.round?`Round ${T.round+1} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} encounters</small></div>`}
 function encounter(q,fresh){const d=st(q),lift=S.lift===q.id&&!d,ask=S.asked[q.id],P=pick(q),W=wide();
- const foe=`<div class="x-say foe${(lift||d)&&S.more!==q.id?' short':''}${S.more===q.id?' open':''}" id="foeSay" data-more="${q.id}" tabindex="0" role="button" aria-label="Post by @${esc(q.h)}. Tap for the whole post"><b>@${esc(q.h)}<small>${esc(q.f)} · ${q.age} min</small></b><span class="t">${esc(q.text||q.post)}</span>${!d&&!lift?`<span class="x-swipe">${W?'Pick a card: keys 1 to 4. Arrows move between posts.':'Pick a card. Swipe here for another post.'}</span>`:''}</div>`;
+ const foe=`<div class="x-say foe${(lift||d)&&S.more!==q.id?' short':''}${S.more===q.id?' open':''}" id="foeSay" data-more="${q.id}" tabindex="0" role="button" aria-label="Post by @${esc(q.h)}. Tap for the whole post"><b>@${esc(q.h)}<small>${esc(q.f)} · ${q.age} min</small> ${enemyOf(q)?typeChip(enemyOf(q)):''}</b><span class="t">${esc(q.text||q.post)}</span>${!d&&!lift?`<span class="x-swipe">${W?'Pick a card: keys 1 to 4. Arrows move between posts.':'Pick a card. Swipe here for another post.'}</span>`:''}</div>`;
  const name=P.k?`${esc(P.k.name)}${P.m.bonus?` <small>+${P.m.bonus}</small>`:''}`:'Your reply';
  let hero='';
- if(d==='posted')hero=`<div class="x-say me"><b>Posted <small>+${q.xp} XP checking</small></b><span class="t">${esc(P.draft)}</span><div class="x-sayacts"><a class="btn" href="https://x.com/i/status/${esc(q.id)}" target="_blank" rel="noopener">View post</a><button class="btn" data-undo="${q.id}">Undo</button></div></div>`;
+ if(d==='posted')hero=`<div class="x-say me"><b>Posted <small>${q.zero?`0 XP: ${ZERO[q.zero](q.h)}`:`+${q.xp} at the return`}</small></b><span class="t">${esc(P.draft)}</span><div class="x-sayacts"><a class="btn" href="https://x.com/i/status/${esc(q.id)}" target="_blank" rel="noopener">View post</a><button class="btn" data-undo="${q.id}">Undo</button></div></div>`;
  else if(d)hero=`<div class="x-say me"><b>Skipped</b><div class="x-sayacts"><button class="btn" data-undo="${q.id}">Undo</button></div></div>`;
  else if(ask)hero=`<div class="x-say me"><b>Did you post it?</b><span class="t">${esc(P.draft)}</span>${W?'':'<span class="x-swipe">Swipe the card up again for Posted</span>'}<div class="x-sayacts"><button class="btn pri" data-posted="${q.id}">Posted<kbd class="wide-only">Enter</kbd></button><button class="btn" data-skip="${q.id}">Skip<kbd class="wide-only">S</kbd></button></div></div>`;
  else if(lift)hero=`<div class="x-say me"><b>${name}</b>${esc(P.draft)}${W?'':'<span class="x-swipe">Swipe the card up to reply on X</span>'}<div class="x-sayacts"><a class="btn x-go" id="goX" href="${esc(P.url)}" target="_blank" rel="noopener" data-ask="${q.id}">Reply on X<kbd class="wide-only">Enter</kbd></a><button class="btn" data-skip="${q.id}">Skip<kbd class="wide-only">S</kbd></button></div></div>`;
  if(d)return [foe+hero,''];
  const i=S.sel[q.id]??0,nl=E&&E.nextLocked(me().cls,me().lv,me().st);
- const hand=cards(q).map((m,j)=>{const k=m.skill&&E?.skill(m.skill),up=lift&&j===i;return `<button class="x-skillcard${k?.cls?' cls':''}${up?' up':''}" data-move="${q.id}" data-i="${j}" aria-pressed="${up}"${up?' id="liftCard"':''}><kbd class="wide-only">${j+1}</kbd>${m.bonus?`<span class="x-bonus">+${m.bonus}</span>`:''}<img class="x-ic" src="../art/icons/${k?k.icon:'replies'}.png" alt="">${k?esc(k.name):'Reply'}${k?.ult?'<span class="x-pip" title="Ultimate: once a round"></span>':''}</button>`}).join('')
+ const en=enemyOf(q);
+ const hand=cards(q).map((m,j)=>{const k=m.skill&&E?.skill(m.skill),up=lift&&j===i,weak=en&&m.skill&&E?.weakTo(m.skill,en.type);return `<button class="x-skillcard${k?.cls?' cls':''}${up?' up':''}" data-move="${q.id}" data-i="${j}" aria-pressed="${up}"${up?' id="liftCard"':''}${weak?` title="${TYPE[en.type][1]} is weak to it: views hit x2"`:''}><kbd class="wide-only">${j+1}</kbd>${weak?'<span class="x-weak">x2</span>':''}${m.bonus?`<span class="x-bonus">+${m.bonus}</span>`:''}<img class="x-ic" src="../art/icons/${k?k.icon:'replies'}.png" alt="">${k?esc(k.name):'Reply'}${k?.ult?'<span class="x-pip" title="Ultimate: once a round"></span>':''}</button>`}).join('')
   +(nl?`<span class="x-skillcard lock" title="Locked: ${esc(nl.name)}${nl.lock.untracked?`. ${nl.lock.stat} is tracked once replies are checked on X`:''}"><kbd class="wide-only">${cards(q).length+1}</kbd><img class="x-ic" src="../art/icons/${nl.icon}.png" alt="">${esc(nl.name)}<small>${req(nl.lock)}</small></span>`:'');
  return [foe+hero,hand]}
-function chest(Q){const posted=Q.filter(q=>st(q)==='posted'),R=S.today,used=Object.entries(posted.reduce((a,q)=>{const n=pick(q).k?.name;if(n)a[n]=(a[n]||0)+1;return a},{})).map(([n,c])=>`${c} ${n}`).join(', ');
- return `<div class="x-roundchest">${icon('loot','l')}<b class="num" style="font-size:26px">Round ${R.round} cleared</b><div class="x-stats3"><span><b>+${posted.reduce((a,q)=>a+q.xp,0)}</b>XP checking</span><span><b>x${S.best||0}</b>best combo</span><span><b>$${(S.round?.costUsd??0.002).toFixed(3)}</b>${S.round?.claudeCalls??1} Claude call</span></div><p class="meta" style="margin:0">${posted.length} posted · ${Q.length-posted.length} skipped${used?' · '+esc(used):''}</p><button class="btn pri" data-round="1" style="width:100%">Next round</button></div>`}
+/* Camp between rounds (Q5.13): the round's chest seals here; the flame, the rest timer and Leave camp. */
+const localDate=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const clock=iso=>new Date(iso).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const flameNow=()=>S.live&&E&&S.save?E.flame(S.save,localDate()):{lit:true,gold:false,streak:S.streak,marks:[3,7,14,30].filter(m=>S.streak>=m)};
+const paceNow=()=>S.live&&E&&S.save?E.pace(S.save,new Date()):{n:S.today.replies%16,burst:false,restMin:S.restMin};
+function paceHtml(P){return `<div class="x-pace${P.burst?' burst':''}"><div class="hd"><span>Pace${P.burst?' · rest an hour for a richer chest':''}</span><b>${P.n} in the last hour</b></div><div class="x-track"><i style="width:${Math.min(100,P.n/15*100)}%"></i></div></div>`}
+function flameHtml(F){return `<span class="x-flame${F.lit?'':' out'}${F.gold?' gold':''}" title="${F.lit?F.gold?'Lit, and gold after a patron visit':'Lit by today\'s first round':'Today\'s first round lights it'}"><img class="x-ic" src="../art/icons/streak.png" alt=""><b>${F.streak}</b><small>${F.lit?'day streak':'light today'}</small></span>${F.marks.length?`<span class="chip">marks ${F.marks.join(' · ')}</span>`:''}`}
+function camp(Q){const posted=Q.filter(q=>st(q)==='posted'),c=S.live&&E&&S.round?E.roundChest(S.round):null,sealed=!c||c.sealed,P=paceNow(),z=zone(),rest=Math.min(60,P.restMin??60);
+ const opens=c?.opensAt??new Date(Date.now()+12*36e5).toISOString();
+ return `<div class="x-campfire"><div class="hd"><img class="x-ic" src="../art/icons/streak.png" alt=""><b>Camp</b>${z?`<span class="chip">zone ${z.zone}</span>`:''}<span class="grow"></span>${flameHtml(flameNow())}</div>
+ <div class="x-fight${sealed?' sealed':''}">${icon('loot')}<div><div class="t"><b>Round ${S.today.round} chest · ${sealed?'sealed':`opened +${c.xp} XP`}</b></div><span class="why">${posted.length} strikes · best combo x${S.best||0} · $${(S.round?.costUsd??0.002).toFixed(3)}, ${S.round?.claudeCalls??1} Claude call${sealed?` · opens about ${clock(opens)}, when X has had its say${S.round?.lit?' · +50 first round today':''}`:''}</span></div></div>
+ <div class="x-pace"><div class="hd"><span>${rest>=60?'Rested: the next chest gets +25%':'Resting'}</span><b>${rest} / 60 min</b></div><div class="x-track"><i style="width:${rest/60*100}%"></i></div></div></div>`}
+/* The return (Q5.1): earlier fights replay one at a time from fetched numbers, then the chests open (Q5.4). */
+function typeChip(e){return `<span class="x-type${e.elite?' elite':''}"><img class="x-ic" src="../art/icons/${TYPE[e.type][0]}.png" alt="">${e.elite?'Elite ':''}${TYPE[e.type][1]}</span>`}
+const STATE={felled:'felled',open:'still standing',retreated:'retreated'};
+function fightRow(f){const e=f.enemy;return `<div class="x-fight"><img class="x-ic" src="../art/icons/${e?TYPE[e.type][0]:'bosses'}.png" alt=""><div><div class="t">${esc(f.draft||'@'+f.author)}</div>${e?`<div class="x-track"><i style="width:${Math.min(100,e.damage/e.hp*100)}%;--c:var(--boss)"></i></div>`:''}${f.crit?'<span class="x-crit">Critical</span> ':''}<span class="why">@${esc(f.author)} · ${f.views} views${e?` · ${e.damage} of ${e.hp} HP, ${STATE[e.state]}`:''}${f.zero?` · 0 XP: ${ZERO[f.zero](f.author)}`:''}</span>${f.camp?`<div class="why">@${esc(f.camp)} followed you and joins the camp</div>`:''}</div></div>`}
+function returnView(){const R=S.ret,f=R.fights[R.i];if(!f)return [opened(R),''];
+ return [`<div class="x-say me"><b>Your reply to @${esc(f.author)} ${f.enemy?typeChip(f.enemy):''}</b>${fightRow(f)}<div class="x-sayacts"><button class="btn pri" data-ret="next">${R.i+1<R.fights.length?'Next fight':'Open the chest'}</button>${R.i+1<R.fights.length?'<button class="btn" data-ret="skip">Skip to the chest</button>':''}</div></div>`,'']}
+function opened(R){const xp=R.chests.reduce((a,c)=>a+c.xp,0)+R.late,lines=R.chests.flatMap(c=>c.lines),rows=R.skipped||matchMedia('(prefers-reduced-motion:reduce)').matches?R.fights.map(fightRow).join(''):'';
+ if(!R.chests.length&&!R.late)return `<div class="x-roundchest sealed">${icon('loot','l')}<b class="num" style="font-size:24px">Chests still sealed</b>${rows?`<div class="list" style="width:100%">${rows}</div>`:''}<p class="meta" style="margin:0">A chest opens once every reply has had 12 hours on X.</p><button class="btn pri" data-ret="close" style="width:100%">Back to the battle</button></div>`;
+ const extra=[R.chests.some(c=>c.rested)&&'+25% rested',R.chests.some(c=>c.lit)&&'+50 first round of the day',R.late&&`+${R.late} from later views`].filter(Boolean).join(' · ');
+ return `<div class="x-roundchest">${icon('loot','l')}<b class="num" style="font-size:26px">Chest${R.chests.length>1?'s':''} open · +${xp} XP</b><div class="list" style="width:100%">${rows}${lines.map(l=>`<div class="x-fight">${icon('replies')}<div><div class="t">@${esc(l.author)}</div>${l.xp?'':`<span class="why">${l.found?ZERO[l.zero]?.(l.author)??'':'not found on X'}</span>`}</div><b class="${l.xp?'':'zero'}">${l.xp?'+'+l.xp:'0'}</b></div>`).join('')}</div>${extra?`<p class="meta" style="margin:0">${extra}</p>`:''}<button class="btn pri" data-round="1" style="width:100%">Next round</button></div>`}
+async function retPlay(f){const e=f.enemy;await heroDo('attack');if(e){fx($('enemy'),`-${e.damage}`,'dmg');if(f.crit)fx($('hero'),'Critical!','gold');await enemyHit(e,e.state==='felled')}if(f.camp)fx($('bossPlate'),`@${f.camp} · -1 HP`,'dmg')}
+/* The zone trail (Q5.10): 4 equal parts, the hero placed by followers only, the boss icon at the gate. */
+const zone=()=>E?.trail(S.followers);
+function trailStrip(){const z=zone();if(!z)return '';const pts=[z.from,...z.waypoints,z.to];
+ return `<button class="x-trail" data-t="trail" aria-label="Zone ${z.zone} trail: ${S.followers} of ${z.to} followers. Open the trail">${pts.slice(0,-1).map((p,k)=>{const n=pts[k+1],w=Math.max(0,Math.min(1,(S.followers-p)/(n-p))),here=S.followers>=p&&S.followers<n;return `<b class="${S.followers>=p?'on':''}"></b><i><s style="width:${w*100}%"></s>${here?`<b class="me" style="left:${w*100}%"></b>`:''}</i>`}).join('')}<img class="${z.gate?'gate':''}" src="../art/icons/bosses.png" alt=""></button>`}
+function trailView(){const z=zone();if(!z)return '<div class="box empty"><b>The ladder is cleared</b></div>';
+ const prev=BOSSES.find(b=>b[0]===z.from),B=S.live?S.save?.bestiary?.[z.to]??{}:S.bestiary;
+ const rows=[[z.to+1,`<div class="x-wp gate"><img class="x-ic" src="../art/bosses/portraits/boss-${z.to}.png" alt=""><div><b>${esc(z.boss)}</b><small>the gate · boss rounds at 3 HP or less</small></div><span>${z.to}</span></div>`],
+  ...z.waypoints.map(w=>[w,`<div class="x-wp${S.followers>=w?' done':''}"><span class="dot"></span><div><b>Waypoint</b><small>a quarter of the zone</small></div><span>${w}</span></div>`]),
+  [S.followers+.5,`<div class="x-wp me"><span class="dot"></span><div><b>You are here</b><small>${S.followers} followers</small></div><span>${S.followers}</span></div>`],
+  [z.from,`<div class="x-wp done"><span class="dot"></span><div><b>Camp</b><small>${prev?esc(prev[1])+' felled':'the start'}</small></div><span>${z.from}</span></div>`]].sort((a,b)=>b[0]-a[0]);
+ return `<p class="coach">Only new followers move you along the trail. ${z.hp} to go to ${esc(z.boss)}${z.gate?': every round is a boss round now':''}.</p><div class="box x-trailmap">${rows.map(r=>r[1]).join('')}</div><h2 style="font-size:20px;margin:4px 0 0">${icon('bosses','s')}Bestiary</h2><div class="x-bestiary">${Object.entries(TYPE).map(([t,[ic,n]])=>`<span><img class="x-ic" src="../art/icons/${ic}.png" alt=""><b>${B[t]?.n??0}</b>${n}${B[t]?.elite?` · ${B[t].elite} elite`:''}</span>`).join('')}</div>`}
 
 /* Quest board (flow 3): a patron visit is an encounter of its own. The patron says the offer, the boons are the hand. */
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -315,9 +413,13 @@ function dayNow(){const d=new Date(),date=`${d.getFullYear()}-${String(d.getMont
  if(!S.live&&E){const w=E.dayWindows(day)[0];now=w.appears+6}return {day,now}}
 function boardNow(){if(!E)return null;const {day,now}=dayNow();return {day,now,ws:E.boardView(S.save||{},day,now)}}
 function visitNow(B){if(!B||S.visit===-1)return null;const n=S.visit??B.ws.find(w=>w.state==='here'||w.state==='accepted')?.n,w=B.ws[n];return w&&(w.state==='here'||w.state==='accepted')?n:null}
-const foeOf=q=>q&&ENEMY[curBoss()[0]]?.[q.kind];
-function stageEnemy(q){const el=$('enemy'),e=foeOf(q);if(el.dataset.busy)return;el.hidden=!e;if(e){el.style.backgroundImage=`url(../art/anim/enemies/${e[0]}_idle.png)`;el.setAttribute('aria-label',e[1])}}
-async function enemyHit(q){const el=$('enemy'),e=foeOf(q);if(!e)return;el.hidden=false;el.setAttribute('aria-label',e[1]);const a=`../art/anim/enemies/${e[0]}_`;await play(el,a+'hit.png',a+'idle.png');stageEnemy(S.quests.find(x=>x.id===S.shown&&!st(x)))}
+/* A trail fight puts the enemy alone where the boss stood (Q5.11); an elite is 3x with the crown. A boss round has none (Q5.14). */
+const enemyOf=q=>q.enemy!==undefined?q.enemy:q.kind?{type:q.kind,elite:!!q.elite,hp:q.elite?1000:100}:null;
+const foeOf=e=>e&&ENEMY[curBoss()[0]]?.[e.type];
+function stageEnemy(e){const el=$('enemy'),a=foeOf(e);$('field').classList.toggle('trail',!!e);if(el.dataset.busy)return;el.hidden=!e;if(!e)return;
+ el.className=`sp-enemy${e.elite?' elite':''}${a?'':' icon'}`;el.style.backgroundImage=a?`url(../art/anim/enemies/${a[0]}_idle.png)`:`url(../art/icons/${TYPE[e.type][0]}.png)`;
+ el.setAttribute('aria-label',`${e.elite?'Elite ':''}${a?a[1]:TYPE[e.type][1]}`);el.innerHTML=e.elite?'<img class="crown" src="../art/enemies/elite_crown.png" alt="">':''}
+async function enemyHit(e,dead){const el=$('enemy'),a=foeOf(e);if(!a)return;const u=`../art/anim/enemies/${a[0]}_`;await play(el,u+(dead?'defeat':'hit')+'.png',u+'idle.png',dead?'hold':'once')}
 function stagePatron(w){const el=$('patron');$('field').classList.toggle('visit',!!w);el.hidden=!w;if(w){const p=E.patron(w.patron);el.style.backgroundImage=`url(../art/patrons/${p.art}_idle.png)`;el.setAttribute('aria-label',p.name)}}
 function visit(B,w){const p=E.patron(w.patron),acc=w.state==='accepted';
  const foe=`<div class="x-say foe${acc?' short':''}"><img class="x-token" src="../art/patrons/${p.art}_icon.png" alt=""><b>${esc(p.name)}<small>${esc(p.title)} · ${p.type} post</small>${w.state==='here'?`<span class="x-timer">${w.leaves-B.now} min left</span>`:''}</b><span class="t">"${esc(p.offer)}"</span></div>`;
@@ -335,11 +437,16 @@ function boardHtml(){const B=boardNow();if(!B)return '';
 
 /* Command bar and the windows it opens over the paused stage. */
 const BAR=[['quests','Battle'],['loot','Loot'],['hero','Hero'],['achievements','Badges'],['settings','Settings']];
-function bar(){const unc=S.loot.filter(l=>!S.claimed.includes(l.id)).length;
+function bar(){const unc=S.loot.filter(l=>!S.claimed.includes(l.id)).length+asks().length;
  $('bar').innerHTML=BAR.map(([id,n])=>`<span class="${tab===id?'on':''}">${id==='hero'?`<button class="x-herobtn" data-t="hero" aria-label="Hero" aria-pressed="${tab===id}"><img src="../art/logo/xp_icon.png" alt=""></button>`:`<button class="tile" data-t="${id}" aria-label="${n}" title="${n}" aria-pressed="${tab===id}"><img src="../art/icons/${id}.png" alt="">${id==='loot'&&unc?`<span class="b">${unc}</span>`:''}</button>`}</span>`).join('')}
 function over(){const o=$('over');o.hidden=tab==='quests';if(o.hidden)return;
- const title={loot:['loot','Loot'],hero:['classes',S.handle],achievements:['achievements','Badges'],settings:['settings','Settings']}[tab];
- o.innerHTML=`<h2>${icon(title[0])}${esc(title[1])}</h2>`+({loot,hero:heroView,achievements:badges,settings:setView})[tab]()}
+ const title={loot:['loot','Loot'],hero:['classes',S.handle],achievements:['achievements','Badges'],settings:['settings','Settings'],trail:['bosses',`Zone ${zone()?.zone??''} trail`]}[tab];
+ o.innerHTML=`<h2>${icon(title[0])}${esc(title[1])}</h2>`+({loot:()=>sealedHtml()+loot(),hero:heroView,achievements:badges,settings:setView,trail:trailView})[tab]()}
+/* Loot also holds the sealed chests and, once, an optional link for a reply X can't find (Q5.9). */
+const asks=()=>S.live&&E&&S.save?E.askLink(S.save,new Date()):[];
+function sealedHtml(){if(!S.live||!E||!S.save)return '';
+ return (S.save.rounds??[]).filter(r=>r.sealedAt&&!r.chest).map(r=>{const c=E.roundChest(r);return `<div class="loot">${icon('loot','l')}<div><div class="who">Round ${r.n} chest · sealed</div><p>${c.posted} strikes · opens about ${c.opensAt?clock(c.opensAt):'soon'}</p></div><span class="chip">sealed</span></div>`}).join('')
+  +asks().map(q=>`<div class="box x-paste"><b>X can't find your reply to @${esc(q.author)}</b><span class="meta">Paste its link if you have it. Optional: after 48 hours the chest opens without it.</span><div><input type="url" id="paste-${esc(q.postId)}" placeholder="https://x.com/you/status/…" aria-label="Link to your reply to @${esc(q.author)}"><button class="btn" data-paste="${esc(q.postId)}">Save</button><button class="btn" data-nopaste="${esc(q.postId)}">Not now</button></div></div>`).join('')}
 function loot(){if(!S.loot.length)return '<div class="box empty"><b>No loot yet</b>New followers drop here when Next round refreshes your follower list.</div>';
  if(S.live)return '<div class="list">'+S.loot.map(l=>`<div class="loot">${CH}<div><div class="who">@${esc(l.h)} followed you</div><p>${esc(new Date(l.at).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</p></div><a class="btn" href="https://x.com/${esc(l.h)}" target="_blank" rel="noopener">Profile</a></div>`).join('')+'</div>';
  return '<div class="list">'+S.loot.map(l=>{const c=S.claimed.includes(l.id),col=l.conf==='direct'?'var(--xp)':l.conf==='likely'?'var(--acc)':'var(--mute)',xp=l.conf==='other'?25:100;
@@ -353,7 +460,7 @@ function setView(){const D=DIFF[S.diff];return `<div class="box"><b>Daily diffic
 function heroView(){const c=cls(),lv=lvOf(S.xp),nx=xpFor(lv+1),cu=lv===1?0:xpFor(lv),b=curBoss(),D=DIFF[S.diff],T=S.today,hv=S.hv||'skills';
  const stats=S.stats?`<div class="box" id="statsBox"><button class="x-info" id="statsInfo" aria-label="About stats" aria-expanded="false"><img src="../art/icons/info.png" alt=""></button><div class="stats">${Object.entries(S.stats).map(([k,v])=>`<button class="st" aria-expanded="false"><span>${k}</span><div class="x-track"><i style="width:${v??0}%;--c:${k==='GRIT'?'var(--acc)':'var(--cls)'}"></i></div><b>${v??'–'}</b><span class="tip">${SD[k]}</span></button>`).join('')}</div><p class="note">${Object.values(S.stats).includes(null)?'SPEED, GRIT and PULL come from your rounds. REACH, CHARM and VOICE start once replies are checked on X.':'Stats come from your last 14 days on X and update every round.'}</p></div>`:'';
  return `<div class="x-herosheet"><div class="face" style="background-image:url(${heroStrip('idle')})"></div><div><div class="meta">${esc(c.name)} · Lv ${lv} · ${S.followers} followers · ${icon('streak','s')} ${S.streak} day streak</div>
-  <div class="bh"><span class="ico-row">${icon('xp','s')}XP to Lv ${lv+1}</span><b>${S.xp-cu} / ${nx-cu}${S.pending?`<span class="pend">+${S.pending} checking</span>`:''}</b></div><div class="x-track"><i style="width:${Math.max(0,Math.min(100,(S.xp-cu)/(nx-cu)*100))}%;--c:var(--xp)"></i></div>
+  <div class="bh"><span class="ico-row">${icon('xp','s')}XP to Lv ${lv+1}</span><b>${S.xp-cu} / ${nx-cu}${S.pending?`<span class="pend">+${S.pending} at the return</span>`:''}</b></div><div class="x-track"><i style="width:${Math.max(0,Math.min(100,(S.xp-cu)/(nx-cu)*100))}%;--c:var(--xp)"></i></div>
   <div class="bh"><span class="ico-row">${icon('bosses','s')}${esc(b[1])}</span><b>${S.followers} / ${b[0]}</b></div><div class="x-track"><i style="width:${Math.min(100,S.followers/b[0]*100)}%;--c:var(--boss)"></i></div></div></div>
  <div class="gear">${GEAR.map(g=>{const got=g[2]==='lv'?lv>=g[0]:S.followers>=g[0];return `<span class="bd ${got?'got':''}" title="${g[1]}: ${g[2]==='lv'?'reach level '+g[0]:g[0]+' followers'}">${icon(g[3],'l')}${got?g[1]:(g[2]==='lv'?'Lv '+g[0]:g[0]+' fol.')}</span>`}).join('')}</div>
  ${stats}
@@ -372,22 +479,23 @@ function chronicle(){const cur=curBoss()[0];
 
 const ANIM_CLS={builder:'builder',scout:'archer',sage:'wizard',jester:'jester',duelist:'knight'};
 const heroStrip=k=>`../art/anim/${ANIM_CLS[cls().id]||'builder'}/${S.look||'male'}/${k}.png`;
-function heroAnim(){return `<div class="anim-hero" id="heroSpr" style="background-image:url(${heroStrip('idle')})"></div>`}
+function heroAnim(k='idle'){return `<div class="anim-hero" id="heroSpr" style="background-image:url(${heroStrip(k)})"></div>`}
 /* Play one strip once, then return to idle (or hold the last frame). It always settles: with reduced motion or a hidden tab
    no animationend comes, and a sprite left busy kept the old boss and stage on screen for good. */
 function play(el,url,idle,mode='once'){if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return Promise.resolve();return new Promise(res=>{el.dataset.busy='1';const base=el.className.replace(/ (once|hold)/g,'');el.className=base;void el.offsetWidth;el.style.backgroundImage=`url(${url})`;el.className=base+' '+mode;
  let t=0;const end=()=>{if(t<0)return;clearTimeout(t);t=-1;if(mode==='once'){el.className=base;el.style.backgroundImage=`url(${idle})`}delete el.dataset.busy;res()};
  el.addEventListener('animationend',end,{once:true});t=setTimeout(end,1500)})}
-const heroDo=k=>play($('heroSpr'),heroStrip(k),heroStrip('idle'),k==='victory'?'hold':'once');
+const heroDo=k=>play($('heroSpr'),heroStrip(k),heroStrip(S.mode==='camp'?'sit':'idle'),k==='victory'?'hold':'once');
 const bossDo=k=>{const f=$('foe'),a=f.dataset.art;return a?play(f,`../art/anim/bosses/${a}_${k}.png`,`../art/anim/bosses/${a}_idle.png`,k==='defeat'?'hold':'once'):Promise.resolve()};
 /* Since your last visit: each new follower is a hit on the boss; a crossed milestone is fought on its own stage before the desk moves on. */
-async function awayReport(prev){if(prev==null||S.followers<=prev)return;try{localStorage.setItem('xp.seenFollowers',String(S.followers))}catch{}
+async function awayReport(prev){if(prev==null||S.followers<=prev)return;if(S.ret){S.awayPrev=prev;return}try{localStorage.setItem('xp.seenFollowers',String(S.followers))}catch{}
  const gained=S.followers-prev,b=BOSSES.filter(x=>x[0]>prev&&x[0]<=S.followers&&BOSS_ART[x[0]]).at(-1),won=!!b;
  if(won){const f=$('foe');f.dataset.busy='1';f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;foot(b[0]);$('bossPlateName').textContent=b[1];face(b[0]);stageArt(b[0])}fx($('foe'),`+${gained} follower${gained>1?'s':''}`);
  await heroDo('attack');await bossDo('hit');if(won){await bossDo('defeat');await heroDo('victory');setTimeout(()=>{delete $('foe').dataset.busy;render()},1200)}}
 window.xpAway=awayReport;
-function render(){$('field').classList.toggle('wide',wide());stage();battle();bar();over();fitStage()}
-function fx(el,txt){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx';f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top+20)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+function render(){$('field').classList.toggle('wide',wide());S.mode=modeNow();stage();battle();bar();over();fitStage();
+ const R=S.ret,f=R?.fights[R.i];if(f&&R.played!==R.i&&tab==='quests'){R.played=R.i;setTimeout(()=>retPlay(f),80)}}
+function fx(el,txt,c=''){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fx '+c;f.textContent=txt;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top+20)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
 function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');
  if(lvOf(S.xp)>before){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div><div class="num">Level ${lvOf(S.xp)}</div><p>${esc(cls().name)} grows stronger</p></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2200)}}
 
@@ -395,7 +503,7 @@ function gain(el,n){const before=lvOf(S.xp);S.xp+=n;fx(el,'+'+n+' XP');
 function step(d){const Q=S.quests,i=Q.findIndex(q=>q.id===S.shown),n=Q[i+d];if(!n)return;S.cur=n.id;S.dir=d;S.lift=null;render()}
 function posted(id){const q=S.quests.find(x=>x.id===id),i=S.sel[id]??0,m=q.moves?.[i];q.xp=m?.skill?moveXp(m,S.round):q.xp;if(m&&E?.skill(m.skill)?.ult&&S.round)S.round.ultUsed=true;
  S.done[id]='posted';delete S.cur;S.lift=null;S.dir=1;S.pending+=q.xp;S.combo=(S.combo||0)+1;S.best=Math.max(S.best||0,S.combo);S.today.replies++;
- setTimeout(()=>{heroDo('attack');bossDo('hit');enemyHit(q);fx($('foe'),`+${q.xp} XP checking`)},50);tap(id,'posted',i)}
+ const en=enemyOf(q);setTimeout(()=>{if(S.mode!=='camp')heroDo('attack');if(en)enemyHit(en);else bossDo('hit');fx($(en?'enemy':'foe'),q.zero?'0 XP':`+${q.xp} at the return`,'gold')},50);tap(id,'posted',i)}
 function skip(id){S.done[id]='skipped';delete S.cur;S.lift=null;S.dir=1;S.combo=0;tap(id,'skipped')}
 /* Swipe the lifted card up: the first opens X with its draft, the second marks it Posted. Swipe the boss's bubble sideways to move between posts. */
 {let t0=null,swiped=0;const f=$('field');
@@ -413,9 +521,11 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
  else if(q&&!st(q)&&(e.key==='s'||e.key==='S')){skip(q.id);render()}});
 document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(i){const b=$('statsBox');i.setAttribute('aria-expanded',b.classList.toggle('info'));return}
  const s=e.target.closest('button.st');if(s){const o=!s.classList.contains('open');document.querySelectorAll('button.st.open').forEach(x=>{x.classList.remove('open');x.setAttribute('aria-expanded','false')});if(o){s.classList.add('open');s.setAttribute('aria-expanded','true')}return}
- const t=e.target.closest('[data-diff],[data-round],[data-t],[data-hv],[data-more],[data-cur],[data-move],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls],[data-visit],[data-boon],[data-accept],[data-vposted]');if(!t)return;
+ const t=e.target.closest('[data-diff],[data-round],[data-t],[data-hv],[data-more],[data-cur],[data-move],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls],[data-visit],[data-boon],[data-accept],[data-vposted],[data-ret],[data-paste],[data-nopaste]');if(!t)return;
  if(t.dataset.t){tab=tab===t.dataset.t?'quests':t.dataset.t;if(tab==='loot'&&S.live)S.claimed=S.loot.map(l=>l.id)}
  else if(t.dataset.hv){S.hv=t.dataset.hv}
+ else if(t.dataset.ret){const R=S.ret,a=t.dataset.ret;if(a==='next')R.i++;else if(a==='skip'){R.skipped=true;R.i=R.fights.length}else{S.ret=null;stageEnemy(null);if(S.awayPrev!=null){render();awayReport(S.awayPrev);S.awayPrev=null;return}}}
+ else if(t.dataset.paste||t.dataset.nopaste){const id=t.dataset.paste||t.dataset.nopaste,url=t.dataset.paste?$('paste-'+id)?.value??'':'';t.disabled=true;window.xpPaste?.(id,url).then(sv=>{S.save=sv;render()}).catch(()=>{t.disabled=false});return}
  else if(t.dataset.more){S.more=S.more===t.dataset.more?null:t.dataset.more}
  else if(t.dataset.cur){S.dir=S.quests.findIndex(q=>q.id===t.dataset.cur)-S.quests.findIndex(q=>q.id===S.shown);S.cur=t.dataset.cur;S.lift=null}
  else if(t.dataset.move){const id=t.dataset.move,j=+t.dataset.i;S.lift=S.lift===id&&(S.sel[id]??0)===j?null:id;S.sel[id]=j}
@@ -431,7 +541,7 @@ document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(
   const done=sv=>{const p=sv.pending.at(-1);if(sv.pending.length>before){S.pending+=p.xp;S.today.posts++;setTimeout(()=>{heroDo('attack');fx($('hero'),`+${p.xp} XP checking`)},50)}S.save=sv;S.visit=undefined;render()};
   if(window.xpLive?.posted){window.xpLive.posted(day,n).then(done).catch(()=>{});return}done(E.postVisit(S.save,day,n));return}
  else if(t.dataset.diff){S.diff=t.dataset.diff}
- else if(t.dataset.round){tab='quests';S.lift=null;if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){const prev=S.followers;if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render();if(S.followers>prev)awayReport(prev)}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';t.insertAdjacentHTML('afterend',`<small>Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</small>`)});return}
+ else if(t.dataset.round){tab='quests';S.lift=null;if(S.ret){S.ret=null;if(S.awayPrev!=null){const p=S.awayPrev;S.awayPrev=null;setTimeout(()=>awayReport(p),50)}}if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){const prev=S.followers;if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render();if(S.followers>prev)awayReport(prev)}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';t.insertAdjacentHTML('afterend',`<small>Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</small>`)});return}
   S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={};S.combo=0;S.best=0}
  else if(t.dataset.undo){const q=S.quests.find(x=>x.id===t.dataset.undo);if(S.done[q.id]==='posted'){S.pending=Math.max(0,S.pending-q.xp);S.today.replies--}delete S.done[q.id];delete S.asked[q.id];S.cur=q.id;tap(q.id,'open')}
  else if(t.dataset.claim){S.claimed.push(t.dataset.claim);gain(t,+t.dataset.xp)}
@@ -440,16 +550,16 @@ document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(
 /* Live play (D-7): desk/round.js sets window.xpLive when the page runs as the player's artifact. Without it the desk shows sample data. */
 const kf=n=>n>=1000?(Math.round(n/100)/10)+'k':String(n);
 function tap(id,status,move){window.xpLive?.tap(id,status,move).then(show).catch(()=>{})}
-function show(save,player){if(!save)return;S.save=save;const prev=S.live?S.followers:null;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,draft:q.draft,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves,kind:q.kind}));
- S.done={};for(const q of r?.quests??[]){if(q.status!=='open')S.done[q.postId]=q.status;if(q.chosen!=null)S.sel[q.postId]=q.chosen}S.combo=r?.combo??0;S.best=r?.bestCombo??0;S.pending=(save.pending??[]).reduce((a,x)=>a+x.xp,0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render();if(prev!=null&&S.followers>prev)awayReport(prev)}
+function show(save,player,ret){if(!save)return;S.save=save;if(ret&&(ret.fights.length||ret.chests.length||ret.late))S.ret={fights:ret.fights,chests:ret.chests,late:ret.late,i:0};const prev=S.live?S.followers:null;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,draft:q.draft,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves,kind:q.kind,enemy:q.enemy??null,zero:q.zero}));
+ S.done={};for(const q of r?.quests??[]){if(q.status!=='open')S.done[q.postId]=q.status;if(q.chosen!=null)S.sel[q.postId]=q.chosen}S.combo=r?.combo??0;S.best=r?.bestCombo??0;S.pending=(save.rounds??[]).filter(x=>!x.chest).flatMap(x=>x.quests).filter(q=>q.status==='posted'&&!q.zero).reduce((a,q)=>a+(q.xp??0),0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render();if(prev!=null&&S.followers>prev)awayReport(prev)}
 /* The live player: real handle, followers, XP and learnings replace every sample number. Parts that later stories fill (loot, stats) show as empty. */
 function live(player,save){const day=new Date().toISOString().slice(0,10),rounds=save.rounds??[],todays=rounds.filter(r=>String(r.at).startsWith(day));
- const days=new Set(rounds.map(r=>String(r.at).slice(0,10)));let streak=0;for(let d=new Date();days.has(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-1))streak++;
+ const days=new Set(rounds.map(r=>String(r.at).slice(0,10)));let streak=0;for(let d=new Date();days.has(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-1))streak++;if(E&&save.playDays)streak=E.flame(save,localDate()).streak;
  Object.assign(S,{live:true,handle:'@'+player.handle,followers:player.followerCount??player.followers?.length??0,startFollowers:player.startFollowers??0,cls:player.cls||S.cls,streak,loot:(player.loot??[]).map(l=>({id:l.h,h:l.h,at:l.at})),stats:E?E.sheet(save,player).stats:null,
   log:(player.learnings??[]).map(t=>['Voice',t]),today:{round:todays.at(-1)?.n??0,replies:todays.flatMap(r=>r.quests).filter(q=>q.status==='posted').length,posts:0}});
  CLASSES.forEach(c=>{if(!c.starter)c.have=0})}
 window.xpShow=show;
-function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.sel)S.sel={};if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;
+function start(d){S=Object.assign(JSON.parse(JSON.stringify(START)),d&&d.xp?d:{});if(!S.asked)S.asked={};if(!S.sel)S.sel={};if(!S.today)S.today=START.today;if(!S.goal)S.goal=START.goal;if(!S.diff)S.diff='medium';if(S.pending==null)S.pending=0;if(S.startFollowers==null)S.startFollowers=1;if(S.ret&&S.ret.i==null)S.ret.i=0;
  render();setInterval(render,60000);matchMedia('(min-width:900px)').addEventListener('change',render);addEventListener('resize',fitStage)}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
@@ -458,9 +568,30 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 <script type="module">
 import { accept, boardView, dayWindows, postVisit } from '../engine/board.mjs';
 import { nextLocked, tree } from '../engine/stats.mjs';
+import { askLink, roundChest } from '../engine/desk.mjs';
+import { weakTo } from '../engine/enemy.mjs';
+import { flame, pace } from '../engine/pace.mjs';
 import { BOONS, patron, skill } from '../engine/rules.mjs';
-import { acceptVisit, connect, loadPlayer, loadSave, nextRound, postedVisit, sheet, tap } from './round.js';
-window.xpEngine({ skill, tree, nextLocked, sheet, accept, boardView, dayWindows, postVisit, BOONS, patron });
+import { trail } from '../engine/trail.mjs';
+import { acceptVisit, connect, nextRound, openDesk, pasteLink, postedVisit, sheet, tap } from './round.js';
+window.xpEngine({
+  skill,
+  tree,
+  nextLocked,
+  sheet,
+  accept,
+  boardView,
+  dayWindows,
+  postVisit,
+  BOONS,
+  patron,
+  trail,
+  weakTo,
+  pace,
+  flame,
+  roundChest,
+  askLink,
+});
 const live = await connect();
 // Real progress needs only the database; Next round also needs Treg (mcp) and Claude (sample).
 if (live.db) {
@@ -471,9 +602,12 @@ if (live.db) {
       accept: (day, now, n, boon) => acceptVisit(live, day, now, n, boon),
       posted: (day, n) => postedVisit(live.db, day, n),
     };
-  const [save, player] = await Promise.all([loadSave(live.db), loadPlayer(live.db)]);
+  window.xpPaste = (id, url) => pasteLink(live.db, id, url);
+  // Opening the desk checks results when due (no Claude call) and settles the return before it plays (Q5.1).
+  const desk = await openDesk(live);
+  const { save, player } = desk;
   if (player.handle) {
-    window.xpShow(save, player);
+    window.xpShow(save, player, desk);
     // The follower count you last saw lives in this browser; the first visit only records it.
     let seen = null;
     try {

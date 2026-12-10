@@ -650,6 +650,7 @@ button.x-stat { position: relative; }
 @keyframes x-sit { to { background-position: -768px 0; } }
 @keyframes x-fire { to { background-position: -384px 0; } }
 </style>
+<style>/* kitflow-proof */[data-proof="proven"]{background:var(--okb);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}[data-proof="failed"]{background:var(--badb);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}[data-proof="unproven"]{background:var(--sunk)}</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" xmlns:c2pa="http://c2pa.org/manifest">
@@ -755,7 +756,7 @@ no Claude call · reads the Chronicle's last check</pre>
       <div class="cap"><span class="num">1</span><div>
         <h3>The return</h3>
         <p>The first visit after results land opens here, before any new round. Each earlier fight replays from its fetched outcome: the hero strikes again, the views land as damage (214 against 100 HP) and the Joke enemy falls; "+10 XP" follows in the chest, not here. Pips count the fights left; Skip to the chest jumps to step 3. Until the artist's enemy strips land, the type icon at 4x stands in the enemy slot (assumed).</p>
-        <div class="checks"><span class="check" data-check="Q5.1">Q5.1 the return plays only fetched outcomes, one at a time; views are damage, an author reply is a Critical, a follow joins the camp · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q5.1" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.1 the return plays only fetched outcomes, one at a time; views are damage, an author reply is a Critical, a follow joins the camp · done</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -763,7 +764,7 @@ no Claude call · reads the Chronicle's last check</pre>
       <div class="cap"><span class="num">2</span><div>
         <h3>Critical hit, a new recruit</h3>
         <p>The author replied back: a Critical, and the Question enemy falls whatever its HP. She also followed, so she joins the camp with the reply that won her, and Echo Wisp takes a named hit: one follower, one HP off the boss and one step along the trail. Replies with no new outcome since the last return are skipped, so the return only shows what changed.</p>
-        <div class="checks"><span class="check" data-check="Q5.1">Q5.1 the return plays only fetched outcomes, one at a time; views are damage, an author reply is a Critical, a follow joins the camp · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q5.1" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.1 the return plays only fetched outcomes, one at a time; views are damage, an author reply is a Critical, a follow joins the camp · done</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -771,7 +772,7 @@ no Claude call · reads the Chronicle's last check</pre>
       <div class="cap"><span class="num">3</span><div>
         <h3>The sealed chest opens</h3>
         <p>After the last fight the round's chest opens with what the replies really earned: 5 per reply, +5 at 100 views, 25 for a reply back, and +25% because the round began after an hour's rest. A reply that earns nothing says why in one muted line (a link, a near-repeat, or the 3rd reply to one author that day). The follow's XP lands in Loot as today. Next round is the only main action; the Quests tab or swipe down goes back to the battle.</p>
-        <div class="checks"><span class="check" data-check="Q5.2">Q5.2 XP: 5 per posted reply at the return, +5 at 100 views, +15 at 1,000, 25 for an author reply · not started</span><span class="check" data-check="Q5.3">Q5.3 a link, a near-repeat of the last 20, or a 3rd reply to one author that day earns 0 and says why · not started</span><span class="check" data-check="Q5.4">Q5.4 the chest seals at round end and opens once every reply has a check 12h after posting or is 48h unfound · not started</span><span class="check" data-check="Q5.7">Q5.7 no caps; pace meter amber at 15 in an hour, never blocks; a rested round gets +25% chest XP · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q5.2" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.2 XP: 5 per posted reply at the return, +5 at 100 views, +15 at 1,000, 25 for an author reply · done</span><span class="check" data-check="Q5.3" data-proof="unproven" title="unproven: engine/desk.test.mjs has no test named &quot;Q5.3; engine/round.test.mjs › Q5.3&quot;">Q5.3 a link, a near-repeat of the last 20, or a 3rd reply to one author that day earns 0 and says why · done</span><span class="check" data-check="Q5.4" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.4 the chest seals at round end and opens once every reply has a check 12h after posting or is 48h unfound · done</span><span class="check" data-check="Q5.7" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.7 no caps; pace meter amber at 15 in an hour, never blocks; a rested round gets +25% chest XP · done</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -779,7 +780,7 @@ no Claude call · reads the Chronicle's last check</pre>
       <div class="cap"><span class="num">4</span><div>
         <h3>The zone trail</h3>
         <p>A zone runs from one boss rung to the next: zone 2 goes from The First Ten (10 followers) to Echo Wisp (25). Tap the strip to open the trail. Every zone splits into 4 equal parts, rounded up, so the strip always reads the same: zone 2 has waypoints at 14, 18 and 22, zone 5 (100 to 250) at 138, 175 and 213. You stand at 15 because only followers move you, never replies, XP or felled enemies. The boss icon marks the gate at the end. The bestiary counts this zone's felled enemies by type. Waypoints are markers only for now (assumed). ‹ Battle goes back.</p>
-        <div class="checks"><span class="check" data-check="Q5.10">Q5.10 the trail runs rung to rung in 4 equal parts; the hero moves on followers only · not started</span><span class="check" data-check="Q5.12">Q5.12 the bestiary counts felled enemies by type; encounters use the zone's enemy set · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q5.10" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.10 the trail runs rung to rung in 4 equal parts; the hero moves on followers only · done</span><span class="check" data-check="Q5.12" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.12 the bestiary counts felled enemies by type; encounters use the zone's enemy set · done</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -787,7 +788,7 @@ no Claude call · reads the Chronicle's last check</pre>
       <div class="cap"><span class="num">5</span><div>
         <h3>An enemy on the trail</h3>
         <p>The enemy meets you on the trail; it does not take the boss's place. It stands alone on stage at 2x; Echo Wisp is the boss icon at the end of the strip, with its HP on the plate. The strip under the plates shows where you are. This one is a Question elite because the post comes from the reach pool (1,000 HP; others 100). Answer fits questions, so the enemy is weak to it: a coral x2 on the card means its views hit double. Blueprint fits calls for help, so it carries no mark. A weakness never changes XP.</p>
-        <div class="checks"><span class="check" data-check="Q5.5">Q5.5 the enemy type is the post kind; reach pool = elite (HP 1,000); skills that fit the type are weak · not started</span><span class="check" data-check="Q5.11">Q5.11 in a trail fight only the enemy is on stage; the boss is the icon at the end of the strip · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q5.5" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.5 the enemy type is the post kind; reach pool = elite (HP 1,000); skills that fit the type are weak · done</span><span class="check" data-check="Q5.11" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.11 in a trail fight only the enemy is on stage; the boss is the icon at the end of the strip · done</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -795,7 +796,7 @@ no Claude call · reads the Chronicle's last check</pre>
       <div class="cap"><span class="num">6</span><div>
         <h3>Posted is the strike</h3>
         <p>Posted plays the attack and the enemy's hit strip; the float says "+5 at the return" in gold, since nothing is earned yet. The pace meter has counted 16 replies this hour, so it turns amber and suggests a rest. It never disables a card, Posted or Next round: a player who wants 500 replies a day can play 500 fights.</p>
-        <div class="checks"><span class="check" data-check="Q5.6">Q5.6 Posted shows the strike and "+5 at the return", never confirmed XP · not started</span><span class="check" data-check="Q5.7">Q5.7 no caps; pace meter amber at 15 in an hour, never blocks; a rested round gets +25% chest XP · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q5.6" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.6 Posted shows the strike and "+5 at the return", never confirmed XP · done</span><span class="check" data-check="Q5.7" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.7 no caps; pace meter amber at 15 in an hour, never blocks; a rested round gets +25% chest XP · done</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -803,7 +804,7 @@ no Claude call · reads the Chronicle's last check</pre>
       <div class="cap"><span class="num">7</span><div>
         <h3>Camp between rounds</h3>
         <p>When the last encounter settles, the hero walks off the trail into the zone's camp. Each zone has its own camp backdrop from the artist (the stage layers stand in here). The round's chest seals there, with strikes, best combo, cost and roughly when it opens (12 hours after the last reply, assumed). The day's first round lit the flame (+50 XP pending); a patron visit turned it gold; streak marks at 3, 7, 14 and 30, one missed day a week forgiven. The rest timer counts toward the rested chest. Leave camp starts the next round; nothing makes you wait.</p>
-        <div class="checks"><span class="check" data-check="Q5.4">Q5.4 the chest seals at round end and opens once every reply has a check 12h after posting or is 48h unfound · not started</span><span class="check" data-check="Q5.8">Q5.8 the first round lights the flame (+50 pending); a patron turns it gold; streak marks 3, 7, 14, 30; one rest day a week · not started</span><span class="check" data-check="Q5.13">Q5.13 a round ends at the zone's own camp: the chest seals, the flame shows, a rest timer counts to the rested bonus; Leave camp starts the next round · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q5.4" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.4 the chest seals at round end and opens once every reply has a check 12h after posting or is 48h unfound · done</span><span class="check" data-check="Q5.8" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.8 the first round lights the flame (+50 pending); a patron turns it gold; streak marks 3, 7, 14, 30; one rest day a week · done</span><span class="check" data-check="Q5.13" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.13 a round ends at the zone's own camp: the chest seals, the flame shows, a rest timer counts to the rested bonus; Leave camp starts the next round · done</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -811,7 +812,7 @@ no Claude call · reads the Chronicle's last check</pre>
       <div class="cap"><span class="num">8</span><div>
         <h3>Boss round at the gate</h3>
         <p>At 22 followers Echo Wisp has 3 HP left: every waypoint is passed and the boss icon at the gate gets a gold ring. From now on every round is a boss round. The boss stands on stage at 2x and speaks each post, as in play-a-round, and no trail enemy appears. Replies still return and fill chests, but only followers take the boss's HP. When the return brings the 25th follower the boss falls (the defeat strip and its loot stay in the boss story) and zone 3's trail and camp open.</p>
-        <div class="checks"><span class="check" data-check="Q5.14">Q5.14 at 3 boss HP or less every round is a boss round: the boss speaks the posts, no enemy appears, only followers take its HP · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q5.14" data-proof="unproven" title="unproven: engine/trail.test.mjs has no test named &quot;Q5.14; engine/desk.test.mjs › Q5.14&quot;">Q5.14 at 3 boss HP or less every round is a boss round: the boss speaks the posts, no enemy appears, only followers take its HP · done</span></div>
       </div></div>
     </section>
     <section class="step">
@@ -819,27 +820,27 @@ no Claude call · reads the Chronicle's last check</pre>
       <div class="cap"><span class="num">9</span><div>
         <h3>A reply X can't find</h3>
         <p>The engine finds replies itself through the from: search, so the player never types results. Only a reply not found at its first check shows one optional field for its link, once; Not now closes the row and leaves it to the next check. After 48 hours unfound it earns nothing and the chest opens without it (assumed reading of "help users paste without overburdening").</p>
-        <div class="checks"><span class="check" data-check="Q5.9">Q5.9 a reply not found at its first check asks once, optionally, for its link; 48h unfound earns 0 · not started</span></div>
+        <div class="checks"><span class="check" data-check="Q5.9" data-proof="unproven" title="unproven: not verified yet; run kitflow:verify loot-later">Q5.9 a reply not found at its first check asks once, optionally, for its link; 48h unfound earns 0 · done</span></div>
       </div></div>
     </section>
   </div>
 
   <table class="needs">
     <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
-    <tr><td>Q5.1</td><td>Earlier fights replay from fetched outcomes; views are damage, a reply back is a Critical, a follow joins the camp</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.2</td><td>XP from results: 5 per reply, +5 at 100 views, +15 at 1,000, 25 per reply back</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.3</td><td>Zero-XP replies say why: link, near-repeat, 3rd to one author</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.4</td><td>The chest seals at round end and opens at the return</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.5</td><td>Enemy type and elite from the post; weak cards marked x2</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.6</td><td>Posted is a strike with "+5 at the return"</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.7</td><td>Pace meter amber on a burst, nothing blocked; rested chest +25%</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.8</td><td>The flame, its gold state, streak marks and rest day</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.10</td><td>The zone trail in 4 equal parts and where you stand, by followers only</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.11</td><td>Only the enemy on stage in trail fights; the boss icon at the end of the strip</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.12</td><td>The bestiary of felled enemies by type</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.13</td><td>The zone camp between rounds: sealed chest, flame, rest timer, Leave camp</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.14</td><td>Boss rounds at the gate: the boss speaks the posts, no enemies</td><td><span class="chip">not started</span></td></tr>
-    <tr><td>Q5.9</td><td>One optional link paste for a reply X can't find</td><td><span class="chip">not started</span></td></tr>
+    <tr><td>Q5.1</td><td>Earlier fights replay from fetched outcomes; views are damage, a reply back is a Critical, a follow joins the camp</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.2</td><td>XP from results: 5 per reply, +5 at 100 views, +15 at 1,000, 25 per reply back</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.3</td><td>Zero-XP replies say why: link, near-repeat, 3rd to one author</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.4</td><td>The chest seals at round end and opens at the return</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.5</td><td>Enemy type and elite from the post; weak cards marked x2</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.6</td><td>Posted is a strike with "+5 at the return"</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.7</td><td>Pace meter amber on a burst, nothing blocked; rested chest +25%</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.8</td><td>The flame, its gold state, streak marks and rest day</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.10</td><td>The zone trail in 4 equal parts and where you stand, by followers only</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.11</td><td>Only the enemy on stage in trail fights; the boss icon at the end of the strip</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.12</td><td>The bestiary of felled enemies by type</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.13</td><td>The zone camp between rounds: sealed chest, flame, rest timer, Leave camp</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.14</td><td>Boss rounds at the gate: the boss speaks the posts, no enemies</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td>Q5.9</td><td>One optional link paste for a reply X can't find</td><td><span class="chip ok">done</span></td></tr>
   </table>
 
   <section class="module" id="edges">

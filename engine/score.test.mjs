@@ -68,8 +68,8 @@ test('Q1.9 a class skill adds +5, the ultimate +15 once a round; the combo count
   save = settle(save, '2', 'posted', t, 0);
   save = settle(save, '3', 'posted', t, 0);
   assert.deepEqual(
-    save.pending.map((p) => p.xp),
-    [25, 10, 15],
+    save.rounds[0].quests.slice(0, 3).map((q) => q.xp),
+    [20, 5, 10],
     'ultimate +15 once, then a class skill +5',
   );
   assert.equal(save.rounds[0].combo, 3);

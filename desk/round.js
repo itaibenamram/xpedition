@@ -2,6 +2,7 @@
 // drafts through Claude (sample), the save in the desk database (db). Every decision is in engine/.
 import { accept, canAccept, dayWindows, postVisit } from '../engine/board.mjs';
 import { assignSkills, brief } from '../engine/brief.mjs';
+import { applyCheck, awaiting, migrate, openReturn, paste, returnQueue } from '../engine/desk.mjs';
 import { addLoot, newFollowers } from '../engine/loot.mjs';
 import { postBrief, postQuest } from '../engine/post-brief.mjs';
 import { normalize, rank } from '../engine/rank.mjs';
@@ -9,7 +10,18 @@ import { compact, openQuests, settle, startRound } from '../engine/round.mjs';
 import { DIFFICULTY, levelOf, POOL } from '../engine/rules.mjs';
 import { newSave } from '../engine/score.mjs';
 import { stats, unlockedSkills } from '../engine/stats.mjs';
-import { FOLLOWERS, followerCount, followerHandles, payload, SEARCH_USD, searchCalls } from '../providers/treg.mjs';
+import {
+  DETAIL,
+  detailTweet,
+  FOLLOWERS,
+  followerCount,
+  followerHandles,
+  payload,
+  resultsCall,
+  SEARCH_USD,
+  searchCalls,
+  tweets,
+} from '../providers/treg.mjs';
 
 /** The three capabilities, each null when this view can't use it (then the desk shows sample data). */
 export async function connect() {
@@ -23,7 +35,7 @@ const read = async (db, path, fallback) => {
   return snap.exists ? snap.data() : fallback;
 };
 
-export const loadSave = (db) => read(db, 'save/main', newSave());
+export const loadSave = async (db) => migrate(await read(db, 'save/main', newSave()));
 export const loadPlayer = (db) =>
   read(db, 'player/main', { handle: '', voice: '', topics: [], learnings: [], followers: [] });
 const store = (db, save) => db.doc('save/main').set(compact(save));
@@ -46,37 +58,98 @@ export async function tap(db, postId, status, move = 0) {
   return save;
 }
 
+const older = (iso, now) => !iso || (now - Date.parse(iso)) / 60000 >= POOL.refreshMin;
+const localDate = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * The results check (Q4.5, Q5.1): one follower call and, while replies wait for X's say, one from:/to: search,
+ * plus one detail call per pasted link. No Claude call. Runs at most once an hour unless `force`.
+ */
+export async function checkResults({ db, mcp }, now = new Date(), { force = false } = {}) {
+  const [save, player] = await Promise.all([loadSave(db), loadPlayer(db)]);
+  if (!player.handle || !mcp) return { save, player, calls: 0 };
+  const wait = awaiting(save, now);
+  // Replies Itai posted without tapping Posted are still open quests: look for them too.
+  const open = (save.rounds ?? []).filter((r) => r.quests.some((q) => q.status === 'open')).map((r) => r.at);
+  const look = wait.length + open.length > 0 && older(save.checkedAt, now);
+  if (!force && !look && !older(player.followersAt, now)) return { save, player, calls: 0 };
+  const since = new Date(
+    Math.min(now.getTime(), ...wait.map((q) => Date.parse(q.settledAt)), ...open.map(Date.parse)) - 60_000,
+  );
+  const pasted = wait.filter((q) => q.out?.pasted);
+  const calls = [
+    { endpoint_id: FOLLOWERS, params: { screen_name: player.handle } },
+    ...(look || force ? [resultsCall(player.handle, since)] : []),
+    ...pasted.map((q) => ({ endpoint_id: DETAIL, params: { tweet_id: q.out.reply } })),
+  ];
+  const results = await Promise.all(calls.map((c) => mcp.callTool('Treg', 'call', c).catch(() => null)));
+  const flw = payload(results[0]);
+  const handles = followerHandles(flw);
+  const recruits = newFollowers(player.followers, handles);
+  if (handles.length) {
+    Object.assign(player, {
+      loot: addLoot(player.loot, recruits, now),
+      followers: handles,
+      followerCount: followerCount(flw) ?? handles.length,
+      followersAt: now.toISOString(),
+    });
+    const { loot, followers, followerCount: count, followersAt } = player;
+    await db.doc('player/main').update({ loot, followers, followerCount: count, followersAt });
+  }
+  if (calls.length === 1) return { save, player, calls: 1 };
+  const found = results.slice(1, 1 + (look || force ? 1 : 0)).flatMap((r) => tweets(payload(r)));
+  const details = pasted.map((q, k) => detailTweet(payload(results[calls.length - pasted.length + k]), q.out.reply));
+  const next = applyCheck(
+    save,
+    {
+      tweets: [...found, ...details.filter((d) => d && !d.gone)],
+      handle: player.handle,
+      recruits,
+      gone: details.filter((d) => d?.gone).map((d) => d.id),
+    },
+    now,
+  );
+  await store(db, next);
+  return { save: next, player, calls: calls.length };
+}
+
+/**
+ * Opening the desk (Q5.1): check results when due, then the return: the fights with new outcomes, the chests
+ * that opened and any later view marks. The return is settled in the save before it plays, so it shows once.
+ */
+export async function openDesk(live, now = new Date()) {
+  const { save, player } = await checkResults(live, now);
+  const fights = returnQueue(save, now);
+  const opened = openReturn(save, now);
+  if (fights.length || opened.chests.length || opened.late) await store(live.db, opened.save);
+  return { save: opened.save, player, fights, chests: opened.chests, late: opened.late };
+}
+
+/** A pasted link for a reply X can't find, or Not now with no link (Q5.9). */
+export async function pasteLink(db, postId, url) {
+  const save = paste(await loadSave(db), postId, url);
+  await store(db, save);
+  return save;
+}
+
 /**
  * Next round. Returns { save, round } or { empty: true, nextPoolMin }.
  * Treg is called only when the pool is over an hour old (Q1.1); an empty pool never calls Claude (Q1.7).
  */
 export async function nextRound({ db, mcp, sample }, now = new Date()) {
-  const [save, player, cached] = await Promise.all([loadSave(db), loadPlayer(db), read(db, 'pool/current', null)]);
+  const checked = await checkResults({ db, mcp }, now);
+  const { player } = checked;
+  const [save, cached] = [checked.save, await read(db, 'pool/current', null)];
   const ageMin = cached ? (now - Date.parse(cached.at)) / 60000 : Infinity;
   let posts = cached?.posts ?? [];
   let searches = 0;
   if (ageMin >= POOL.refreshMin) {
-    // The follower list rides along with each pool refresh, so the desk's count is never over an hour old.
-    const calls = [
-      ...searchCalls(player.topics, now),
-      { endpoint_id: FOLLOWERS, params: { screen_name: player.handle } },
-    ];
+    const calls = searchCalls(player.topics, now);
     const results = await Promise.all(calls.map((c) => mcp.callTool('Treg', 'call', c)));
-    const flw = payload(results.pop());
-    const handles = followerHandles(flw);
     posts = results.flatMap((r) => normalize(payload(r)));
-    searches = calls.length - 1;
+    searches = calls.length;
     await db.doc('pool/current').set({ at: now.toISOString(), posts });
-    if (handles.length) {
-      Object.assign(player, {
-        loot: addLoot(player.loot, newFollowers(player.followers, handles), now),
-        followers: handles,
-        followerCount: followerCount(flw) ?? handles.length,
-        followersAt: now.toISOString(),
-      });
-      const { loot, followers, followerCount: count, followersAt } = player;
-      await db.doc('player/main').update({ loot, followers, followerCount: count, followersAt });
-    }
   }
   const size = DIFFICULTY[save.day?.difficulty ?? 'medium'].roundSize;
   const seen = (save.rounds ?? []).flatMap((r) => r.quests.map((q) => q.postId));
@@ -92,8 +165,10 @@ export async function nextRound({ db, mcp, sample }, now = new Date()) {
     drafts,
     size,
     now,
-    costUsd: (searches + (searches ? 1 : 0)) * SEARCH_USD,
+    costUsd: (searches + checked.calls) * SEARCH_USD,
     searches,
+    followers: player.followerCount ?? player.followers?.length ?? 0,
+    day: localDate(now),
   });
   await store(db, result.save);
   return { ...result, player };

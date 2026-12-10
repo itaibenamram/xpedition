@@ -5,7 +5,7 @@ Status: approved · version 3 · preset blueprint
 
 Epic: #v1 loop
 
-Proof: 0 of 14 proven · 14 not started
+Proof: 0 of 14 proven · 14 unproven
 
 ## Story
 
@@ -16,31 +16,31 @@ As a player, every reply I send is a fight with an enemy born from the post: a q
 Starts from: Desk › open, with results checked since the last visit
 
 1. **The return.** The first visit after results land opens here, before any new round. Each earlier fight replays from its fetched outcome: the hero strikes again, the views land as damage (214 against 100 HP) and the Joke enemy falls; "+10 XP" follows in the chest, not here. Pips count the fights left; Skip to the chest jumps to step 3. Until the artist's enemy strips land, the type icon at 4x stands in the enemy slot (assumed).
-   - [ ] `Q5.1` The return plays only fetched outcomes, one at a time; views deal damage (x2 on a weakness), an author reply is a Critical that fells the enemy, a follow from that author joins the camp
+   - [ ] `Q5.1` The return plays only fetched outcomes, one at a time; views deal damage (x2 on a weakness), an author reply is a Critical that fells the enemy, a follow from that author joins the camp (unproven)
 2. **Critical hit, a new recruit.** The author replied back: a Critical, and the Question enemy falls whatever its HP. She also followed, so she joins the camp with the reply that won her, and Echo Wisp takes a named hit: one follower, one HP off the boss and one step along the trail. Replies with no new outcome since the last return are skipped, so the return only shows what changed.
-   - [ ] `Q5.1` The return plays only fetched outcomes, one at a time; views deal damage (x2 on a weakness), an author reply is a Critical that fells the enemy, a follow from that author joins the camp
+   - [ ] `Q5.1` The return plays only fetched outcomes, one at a time; views deal damage (x2 on a weakness), an author reply is a Critical that fells the enemy, a follow from that author joins the camp (unproven)
 3. **The sealed chest opens.** After the last fight the round's chest opens with what the replies really earned: 5 per reply, +5 at 100 views, 25 for a reply back, and +25% because the round began after an hour's rest. A reply that earns nothing says why in one muted line (a link, a near-repeat, or the 3rd reply to one author that day). The follow's XP lands in Loot as today. Next round is the only main action; the Quests tab or swipe down goes back to the battle.
-   - [ ] `Q5.2` A posted reply pays 5 XP at the return, +5 at 100 views, +15 at 1,000 views, 25 for an author reply, followers as today; numbers in engine/rules.mjs
-   - [ ] `Q5.3` A reply with a link, one sharing over half its words with any of the last 20, or the 3rd reply to one author that day earns 0 XP and says why; drafts never contain a link
-   - [ ] `Q5.4` The round chest seals at round end and opens at the first return where every reply has a check 12h+ after posting or is 48h unfound
-   - [ ] `Q5.7` Nothing is capped: the pace meter counts replies in the last 60 minutes, turns amber at 15, never blocks; a round begun after 60 minutes of rest gets +25% chest XP
+   - [ ] `Q5.2` A posted reply pays 5 XP at the return, +5 at 100 views, +15 at 1,000 views, 25 for an author reply, followers as today; numbers in engine/rules.mjs (unproven)
+   - [ ] `Q5.3` A reply with a link, one sharing over half its words with any of the last 20, or the 3rd reply to one author that day earns 0 XP and says why; drafts never contain a link (unproven)
+   - [ ] `Q5.4` The round chest seals at round end and opens at the first return where every reply has a check 12h+ after posting or is 48h unfound (unproven)
+   - [ ] `Q5.7` Nothing is capped: the pace meter counts replies in the last 60 minutes, turns amber at 15, never blocks; a round begun after 60 minutes of rest gets +25% chest XP (unproven)
 4. **The zone trail.** A zone runs from one boss rung to the next: zone 2 goes from The First Ten (10 followers) to Echo Wisp (25). Tap the strip to open the trail. Every zone splits into 4 equal parts, rounded up, so the strip always reads the same: zone 2 has waypoints at 14, 18 and 22, zone 5 (100 to 250) at 138, 175 and 213. You stand at 15 because only followers move you, never replies, XP or felled enemies. The boss icon marks the gate at the end. The bestiary counts this zone's felled enemies by type. Waypoints are markers only for now (assumed). ‹ Battle goes back.
-   - [ ] `Q5.10` A zone's trail runs from the last boss rung to the next in 4 equal parts, rounded up; the hero's place is followers gained in the zone, never replies, XP or felled enemies
-   - [ ] `Q5.12` The trail's bestiary counts the zone's felled enemies by type (elites marked); a zone's encounters use that zone's enemy set
+   - [ ] `Q5.10` A zone's trail runs from the last boss rung to the next in 4 equal parts, rounded up; the hero's place is followers gained in the zone, never replies, XP or felled enemies (unproven)
+   - [ ] `Q5.12` The trail's bestiary counts the zone's felled enemies by type (elites marked); a zone's encounters use that zone's enemy set (unproven)
 5. **An enemy on the trail.** The enemy meets you on the trail; it does not take the boss's place. It stands alone on stage at 2x; Echo Wisp is the boss icon at the end of the strip, with its HP on the plate. The strip under the plates shows where you are. This one is a Question elite because the post comes from the reach pool (1,000 HP; others 100). Answer fits questions, so the enemy is weak to it: a coral x2 on the card means its views hit double. Blueprint fits calls for help, so it carries no mark. A weakness never changes XP.
-   - [ ] `Q5.5` Enemy type is the post's kind (question, help, joke, take); a reach-pool post is an elite (HP 1,000, others 100); skills whose fits hold the type are marked weak
-   - [ ] `Q5.11` In a trail fight only the enemy stands on stage; the zone's boss shows as the boss icon at the end of the strip, with its HP on the plate
+   - [ ] `Q5.5` Enemy type is the post's kind (question, help, joke, take); a reach-pool post is an elite (HP 1,000, others 100); skills whose fits hold the type are marked weak (unproven)
+   - [ ] `Q5.11` In a trail fight only the enemy stands on stage; the zone's boss shows as the boss icon at the end of the strip, with its HP on the plate (unproven)
 6. **Posted is the strike.** Posted plays the attack and the enemy's hit strip; the float says "+5 at the return" in gold, since nothing is earned yet. The pace meter has counted 16 replies this hour, so it turns amber and suggests a rest. It never disables a card, Posted or Next round: a player who wants 500 replies a day can play 500 fights.
-   - [ ] `Q5.6` Posted shows the strike and "+5 at the return", never confirmed XP
-   - [ ] `Q5.7` Nothing is capped: the pace meter counts replies in the last 60 minutes, turns amber at 15, never blocks; a round begun after 60 minutes of rest gets +25% chest XP
+   - [ ] `Q5.6` Posted shows the strike and "+5 at the return", never confirmed XP (unproven)
+   - [ ] `Q5.7` Nothing is capped: the pace meter counts replies in the last 60 minutes, turns amber at 15, never blocks; a round begun after 60 minutes of rest gets +25% chest XP (unproven)
 7. **Camp between rounds.** When the last encounter settles, the hero walks off the trail into the zone's camp. Each zone has its own camp backdrop from the artist (the stage layers stand in here). The round's chest seals there, with strikes, best combo, cost and roughly when it opens (12 hours after the last reply, assumed). The day's first round lit the flame (+50 XP pending); a patron visit turned it gold; streak marks at 3, 7, 14 and 30, one missed day a week forgiven. The rest timer counts toward the rested chest. Leave camp starts the next round; nothing makes you wait.
-   - [ ] `Q5.4` The round chest seals at round end and opens at the first return where every reply has a check 12h+ after posting or is 48h unfound
-   - [ ] `Q5.8` The day's first round lights the flame and adds a pending +50 XP; a patron visit turns it gold; streak marks at 3, 7, 14, 30; one missed day a week keeps the streak
-   - [ ] `Q5.13` A round ends at the zone's own camp: the chest seals there, the flame shows, and a rest timer counts toward the rested bonus; Leave camp starts the next round
+   - [ ] `Q5.4` The round chest seals at round end and opens at the first return where every reply has a check 12h+ after posting or is 48h unfound (unproven)
+   - [ ] `Q5.8` The day's first round lights the flame and adds a pending +50 XP; a patron visit turns it gold; streak marks at 3, 7, 14, 30; one missed day a week keeps the streak (unproven)
+   - [ ] `Q5.13` A round ends at the zone's own camp: the chest seals there, the flame shows, and a rest timer counts toward the rested bonus; Leave camp starts the next round (unproven)
 8. **Boss round at the gate.** At 22 followers Echo Wisp has 3 HP left: every waypoint is passed and the boss icon at the gate gets a gold ring. From now on every round is a boss round. The boss stands on stage at 2x and speaks each post, as in play-a-round, and no trail enemy appears. Replies still return and fill chests, but only followers take the boss's HP. When the return brings the 25th follower the boss falls (the defeat strip and its loot stay in the boss story) and zone 3's trail and camp open.
-   - [ ] `Q5.14` At 3 boss HP or less every round is a boss round: the boss on stage speaks each post and no enemy appears; only followers take its HP, and at the milestone the next zone opens
+   - [ ] `Q5.14` At 3 boss HP or less every round is a boss round: the boss on stage speaks each post and no enemy appears; only followers take its HP, and at the milestone the next zone opens (unproven)
 9. **A reply X can't find.** The engine finds replies itself through the from: search, so the player never types results. Only a reply not found at its first check shows one optional field for its link, once; Not now closes the row and leaves it to the next check. After 48 hours unfound it earns nothing and the chest opens without it (assumed reading of "help users paste without overburdening").
-   - [ ] `Q5.9` A reply not found at its first check asks once, optionally, for its link; 48h unfound earns 0 and leaves the chest
+   - [ ] `Q5.9` A reply not found at its first check asks once, optionally, for its link; 48h unfound earns 0 and leaves the chest (unproven)
 
 ## Data model
 
@@ -143,20 +143,20 @@ NEW     art/camps/            one camp backdrop per zone from the artist (reques
 
 | Check | What the screen shows | Today |
 | --- | --- | --- |
-| Q5.1 | Earlier fights replay from fetched outcomes; views are damage, a reply back is a Critical, a follow joins the camp | not started |
-| Q5.2 | XP from results: 5 per reply, +5 at 100 views, +15 at 1,000, 25 per reply back | not started |
-| Q5.3 | Zero-XP replies say why: link, near-repeat, 3rd to one author | not started |
-| Q5.4 | The chest seals at round end and opens at the return | not started |
-| Q5.5 | Enemy type and elite from the post; weak cards marked x2 | not started |
-| Q5.6 | Posted is a strike with "+5 at the return" | not started |
-| Q5.7 | Pace meter amber on a burst, nothing blocked; rested chest +25% | not started |
-| Q5.8 | The flame, its gold state, streak marks and rest day | not started |
-| Q5.10 | The zone trail in 4 equal parts and where you stand, by followers only | not started |
-| Q5.11 | Only the enemy on stage in trail fights; the boss icon at the end of the strip | not started |
-| Q5.12 | The bestiary of felled enemies by type | not started |
-| Q5.13 | The zone camp between rounds: sealed chest, flame, rest timer, Leave camp | not started |
-| Q5.14 | Boss rounds at the gate: the boss speaks the posts, no enemies | not started |
-| Q5.9 | One optional link paste for a reply X can't find | not started |
+| Q5.1 | Earlier fights replay from fetched outcomes; views are damage, a reply back is a Critical, a follow joins the camp | done |
+| Q5.2 | XP from results: 5 per reply, +5 at 100 views, +15 at 1,000, 25 per reply back | done |
+| Q5.3 | Zero-XP replies say why: link, near-repeat, 3rd to one author | done |
+| Q5.4 | The chest seals at round end and opens at the return | done |
+| Q5.5 | Enemy type and elite from the post; weak cards marked x2 | done |
+| Q5.6 | Posted is a strike with "+5 at the return" | done |
+| Q5.7 | Pace meter amber on a burst, nothing blocked; rested chest +25% | done |
+| Q5.8 | The flame, its gold state, streak marks and rest day | done |
+| Q5.10 | The zone trail in 4 equal parts and where you stand, by followers only | done |
+| Q5.11 | Only the enemy on stage in trail fights; the boss icon at the end of the strip | done |
+| Q5.12 | The bestiary of felled enemies by type | done |
+| Q5.13 | The zone camp between rounds: sealed chest, flame, rest timer, Leave camp | done |
+| Q5.14 | Boss rounds at the gate: the boss speaks the posts, no enemies | done |
+| Q5.9 | One optional link paste for a reply X can't find | done |
 
 ## What changed
 

@@ -70,7 +70,8 @@ test('Q3.5 boons: next replies earn +2 for 5 replies, the shield keeps the strea
   assert.deepEqual(save.boost, { left: 5, xp: 2 });
   save.rounds = [{ n: 1, quests: [{ postId: 'r1', status: 'open', ageMin: 40 }] }];
   save = settle(save, 'r1', 'posted', new Date('2026-12-09T13:00:00Z'));
-  assert.equal(save.pending.at(-1).xp, XP.questReply + 2);
+  assert.equal(save.rounds[0].quests[0].boost, 2, 'the boon rides on the reply, paid at the return');
+  assert.equal(save.rounds[0].quests[0].xp, XP.questReply + 2);
   assert.equal(save.boost.left, 4);
   const sh = postVisit(accept(newSave(), day, w.appears, 0, 'shield', quest), day, 0);
   assert.deepEqual(sh.shields, ['2026-12-10']);

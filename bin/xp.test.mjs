@@ -57,7 +57,8 @@ test('Q1.6 apply writes the round with its cost and one Claude call', () => {
   const round = JSON.parse(readFileSync(join(dir, 'save.json'))).rounds[0];
   assert.deepEqual([round.costUsd, round.claudeCalls, round.searches], [0.002, 1, 1]);
   xp(dir, 'settle', '101', 'posted');
-  assert.equal(JSON.parse(readFileSync(join(dir, 'save.json'))).pending.length, 1);
+  const q = JSON.parse(readFileSync(join(dir, 'save.json'))).rounds[0].quests[0];
+  assert.deepEqual([q.status, q.xp], ['posted', 5], 'Posted is the strike; XP comes at the return');
 });
 
 test('Q1.7 an empty pool writes no brief, so Claude is never called', () => {
