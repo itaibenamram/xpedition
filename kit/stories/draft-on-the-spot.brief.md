@@ -10,7 +10,7 @@ sources: [Itai 2026-12-10 "our replies are really overfitted, too similar, not p
 depends_on: [play-a-round, loot-later]
 stores_data: yes
 epic: v1 loop
-status: in development
+status: shipped
 prs: [31]
 version: 3
 ---
