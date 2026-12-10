@@ -18,7 +18,7 @@ Small accounts grow by replying, not by posting into the void. But finding fresh
 2. **The engine finds fresh posts** (under an hour old) from two pools: big accounts with climbing views, for reach, and small builders who tend to follow back.
 3. **Claude drafts one reply per post** in your voice, using only facts you gave it.
 4. **You tap Reply on X.** X opens with the draft filled in. Edit it, post it. Posting is always manual: XPedition never posts for you.
-5. **XP lands once your reply shows up on X.** New followers hit the boss. Beat the milestone and the boss falls.
+5. **Loot later.** Next time you open the desk, your earlier fights replay from X's real numbers: views are damage, an author's reply is a Critical. The round's chest opens with what the replies really earned. New followers hit the boss. Beat the milestone and the boss falls.
 
 <p align="center"><img src="docs/img/round.png" width="100%" alt="A round of quests: each card shows the post, the drafted reply, why it was picked, XP and Reply on X / Skip buttons"></p>
 
@@ -40,7 +40,8 @@ Small accounts grow by replying, not by posting into the void. But finding fresh
 | **Bosses** | 10, 25, 50, 100, 250 and 500 followers. Boss HP is the followers you still need. 500 is X's real Creator Subscriptions unlock. |
 | **Difficulty** | Easy: 15 replies and 1 post a day, 5 quests a round. Medium: 50 and 2, 10 a round. Hard: 100 and 3, 20 a round. |
 | **Patrons** | Posts aren't a list. Each post window (Easy 1, Medium 2, Hard 3, plus a Sunday Article) a patron drops by at a random minute for 90 minutes and offers a boon. Accept and Claude drafts that one post. Miss them and they move on. |
-| **XP** | Reply 10, original post 20, author replies back 25, new follower 25 to 100 (more when they came from your reply). Pending until verified, dropped after 24 hours. |
+| **XP** | Every reply is a fight with an enemy born from the post (question, call for help, joke, hot take; elites from big posts). Posting is the strike, X decides it: the round's chest stays sealed until your replies have had 12 hours on X, then pays 5 per reply found, +5 at 100 views, +15 at 1,000, 25 when the author replies back, +25% after an hour's rest, +50 for the day's first round. Links, near-repeats and a 3rd reply to one author a day earn 0. Original post 20, new follower 25 to 100. Nothing caps how much you play. |
+| **Trail** | Each zone runs from one boss to the next in 4 equal parts. Only new followers move you along it; at 3 followers to go, every round is a boss round. You rest at the zone's camp between rounds. |
 | **Streaks** | Play days in a row for the 3, 7 and 30-day badges. |
 
 <p align="center">
