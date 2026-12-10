@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://itaibenamram.github.io/xpedition/">
 <meta property="og:title" content="XPedition: grow your X like an RPG">
-<meta property="og:description" content="Your replies are attacks. Every follower milestone is a boss. Pick a class and join the first party.">
+<meta property="og:description" content="Every post you reply to is an enemy. Every follower milestone is a boss. Pick a class and join the first party.">
 <meta property="og:image" content="https://itaibenamram.github.io/xpedition/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@itaibenamram">
@@ -61,6 +61,12 @@ ol.steps { padding: 0; margin: 0; }
 .bosses .nm { display: block; color: var(--ink2); font-size: var(--fs-sm); margin-top: 4px; }
 .bosses .real { margin-top: 8px; }
 ul.bosses { padding: 0; margin: 0; }
+.foes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.foes img { width: 160px; height: 160px; }
+.patrons img { width: 64px; height: 64px; margin: 16px 0 8px; }
+.bosses .zone { display: block; color: var(--mute); font-size: var(--fs-sm); }
+.camp { margin: 14px 0 0; }
+.camp img { display: block; width: 100%; height: auto; }
 .rules { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .rules > div { padding: 18px; }
 .rules img { width: 32px; height: 32px; }
@@ -91,6 +97,7 @@ a.u { text-decoration: underline; text-underline-offset: 3px; }
   section h2 { font-size: 40px; }
   .steps { grid-template-columns: minmax(0, 1fr); }
   .bosses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foes img { width: 80px; height: 80px; }
   .cta .btn { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -108,7 +115,7 @@ a.u { text-decoration: underline; text-underline-offset: 3px; }
       <div>
         <span class="chip acc">Open source · alpha</span>
         <h1 style="margin-top:14px">Grow your X like an <em>RPG</em>.</h1>
-        <p>Your replies are attacks. Every follower milestone is a boss. Claude finds the posts and drafts the replies in your voice. You post them yourself.</p>
+        <p>Every post you reply to is an enemy. Every follower milestone is a boss. Claude finds the posts and drafts the replies in your voice. You post them yourself.</p>
         <div class="cta">
           <a class="btn primary" href="#classes">Pick your class</a>
           <a class="btn" href="#play">Start playing</a>
@@ -124,11 +131,12 @@ a.u { text-decoration: underline; text-underline-offset: 3px; }
       <h2>How a round plays</h2>
       <p class="lede">Small accounts grow by replying, not by posting into the void. XPedition turns that daily grind into a round you can play from your phone.</p>
       <ol class="steps">
-        <li class="surface"><img class="px" src="../art/icons/quests.png" alt=""><b>Open the desk</b><p>Tap Next round. The engine finds posts under an hour old: big accounts for reach, small builders who follow back.</p></li>
-        <li class="surface"><img class="px" src="../art/icons/replies.png" alt=""><b>Get your drafts</b><p>Claude writes one reply per post in your voice, using only facts you gave it.</p></li>
+        <li class="surface"><img class="px" src="../art/icons/quests.png" alt=""><b>Meet the enemies</b><p>Tap Next round. Fresh posts under an hour old show up as enemies: a question, a call for help, a joke or a hot take. Big posts come as elites. Tap one to read it all.</p></li>
+        <li class="surface"><img class="px" src="../art/icons/replies.png" alt=""><b>Play a card</b><p>Pick how to answer: a story, 2-3 steps, a straight answer. Claude drafts it in your voice, using only facts you gave it.</p></li>
         <li class="surface"><img class="px" src="../art/icons/posts.png" alt=""><b>Reply on X</b><p>X opens with the draft filled in. Edit it, post it. Posting is always yours.</p></li>
-        <li class="surface"><img class="px" src="../art/icons/followers.png" alt=""><b>Hit the boss</b><p>XP lands once your reply shows up on X. Every new follower is a hit on the boss.</p></li>
+        <li class="surface"><img class="px" src="../art/icons/loot.png" alt=""><b>Loot later</b><p>Rest at camp while X has its say. Next visit your fights replay from real numbers, the chest opens, and new followers hit the boss.</p></li>
       </ol>
+      <figure class="surface screen camp"><img src="../docs/img/camp.png" width="1440" height="900" alt="Camp between rounds: the Builder sits by the fire while the round's chest stays sealed until X has had its say"></figure>
     </section>
 
     <section id="classes">
@@ -171,11 +179,31 @@ a.u { text-decoration: underline; text-underline-offset: 3px; }
       </ul>
     </section>
 
+    <section id="foes">
+      <h2>Enemies and patrons</h2>
+      <p class="lede">Each zone has four enemies, one per kind of post. Views are damage, and an author's reply is a Critical.</p>
+      <ul class="bosses foes">
+        <li class="surface"><img class="px" src="../art/enemies/1_quizzle.png" alt=""><span class="nm">Quizzle</span><span class="zone">Question</span></li>
+        <li class="surface"><img class="px" src="../art/enemies/1_knotroot.png" alt=""><span class="nm">Knotroot</span><span class="zone">Call for help</span></li>
+        <li class="surface"><img class="px" src="../art/enemies/1_gigglecap.png" alt=""><span class="nm">Gigglecap</span><span class="zone">Joke</span></li>
+        <li class="surface"><img class="px" src="../art/enemies/1_soapbox_toad.png" alt=""><span class="nm">Soapbox Toad</span><span class="zone">Hot take</span></li>
+      </ul>
+      <p class="lede" style="margin-top:28px">Patrons drop by at a random minute and stay 90 minutes. Accept their boon and Claude drafts that post. Miss them and they move on.</p>
+      <ul class="bosses patrons">
+        <li class="surface"><img class="px" src="../art/patrons/inkwell_ama_icon.png" alt=""><span class="nm">Inkwell Ama</span><span class="zone">Text</span></li>
+        <li class="surface"><img class="px" src="../art/patrons/lumen_okk_icon.png" alt=""><span class="nm">Lumen Okk</span><span class="zone">Image</span></li>
+        <li class="surface"><img class="px" src="../art/patrons/twin_wren_icon.png" alt=""><span class="nm">Twin Wren</span><span class="zone">Quote</span></li>
+        <li class="surface"><img class="px" src="../art/patrons/reel_ranger_juno_icon.png" alt=""><span class="nm">Reel Ranger Juno</span><span class="zone">Video</span></li>
+        <li class="surface"><img class="px" src="../art/patrons/old_thalor_icon.png" alt=""><span class="nm">Old Thalor</span><span class="zone">Article</span></li>
+        <li class="surface"><img class="px" src="../art/patrons/cinder_moth_icon.png" alt=""><span class="nm">Cinder Moth</span><span class="zone">Repurpose</span></li>
+      </ul>
+    </section>
+
     <section id="honest">
       <h2>An honest score</h2>
       <p class="lede">No vanity points. The game only counts what actually happened on X.</p>
       <div class="rules">
-        <div class="surface"><img class="px" src="../art/icons/xp.png" alt=""><b>XP is verified</b><p>A reply earns XP once it's found on X. An author replying back is worth more. Unverified XP drops after 24 hours.</p></div>
+        <div class="surface"><img class="px" src="../art/icons/xp.png" alt=""><b>X decides the loot</b><p>The round's chest stays sealed until your replies have had 12 hours on X. It pays only for replies found there, more for views and most when the author replies back.</p></div>
         <div class="surface"><img class="px" src="../art/icons/streak.png" alt=""><b>Pick a pace</b><p>Easy is 15 replies and 1 post a day. Medium is 50 and 2. Hard is 100 and 3. Streaks earn badges at 3, 7 and 30 days.</p></div>
         <div class="surface"><img class="px" src="../art/icons/loot.png" alt=""><b>Cheap to run</b><p>About $0.006 of X data a round and one short Claude call of about 1k tokens. A round with nothing fresh is free.</p></div>
       </div>
@@ -183,7 +211,7 @@ a.u { text-decoration: underline; text-underline-offset: 3px; }
 
     <section id="play">
       <h2>Start playing</h2>
-      <p class="lede">Setup takes one paste into Claude Code. The first-open setup screen is coming next.</p>
+      <p class="lede">Setup takes one paste into Claude Code.</p>
       <div class="setup">
         <ol>
           <li><b>Claude Code with artifacts.</b> The desk is a Claude artifact you open on desktop or phone.</li>
