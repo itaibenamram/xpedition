@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { assignSkills, brief } from './brief.mjs';
+import { drafted } from './fixtures/drafted.mjs';
+import { dealRound } from './journal.mjs';
 import { normalize, rank } from './rank.mjs';
-import { compact, intentUrl, lintDraft, lintSkill, openQuests, overlap, settle, startRound } from './round.mjs';
+import {
+  compact,
+  intentUrl,
+  lintDraft,
+  lintSkill,
+  openQuests,
+  overlap,
+  setDraft,
+  settle,
+  startRound,
+} from './round.mjs';
 import { skill } from './rules.mjs';
 import { newSave, pendingXp } from './score.mjs';
 import { unlockedSkills } from './stats.mjs';
@@ -28,14 +39,11 @@ test('Q1.3 every draft shown passed lint', () => {
   assert.ok(lintDraft({ ...drafts[0], confidence: 60 }).some((w) => w.startsWith('confidence')));
   assert.ok(lintDraft({ ...drafts[0], draft: 'Same here, honestly this is the way to ship it.' }).length);
   assert.ok(lintDraft(drafts[0], ['claude code']).some((w) => w.startsWith('opener')));
-  const { round, rejected } = startRound(newSave(), {
-    posts,
-    drafts: [...drafts, good('999', 'A post the engine never ranked gets dropped here.')],
-    size: 10,
-    now,
-  });
-  assert.equal(round.quests.length, 3);
-  assert.deepEqual(rejected, [{ postId: '999', why: ['unknown post'] }]);
+  const { save } = startRound(newSave(), { posts: [{ ...posts[0], skills: [{ skill: 'answer' }] }], size: 10, now });
+  assert.deepEqual(setDraft(save, '999', 0, drafts[0].draft).why, ['unknown quest']);
+  const bad = setDraft(save, posts[0].id, 0, 'Yes!');
+  assert.match(bad.why[0], /length/);
+  assert.equal(bad.save.rounds[0].quests[0].moves[0].draft, undefined, 'a draft that fails lint is never shown');
 });
 
 test('Q1.4 Reply on X is an intent link carrying the draft', () => {
@@ -46,7 +54,7 @@ test('Q1.4 Reply on X is an intent link carrying the draft', () => {
 });
 
 test('Q1.5 Posted is a strike with XP promised at the return, Skip earns nothing and is kept', () => {
-  let { save } = startRound(newSave(), { posts, drafts, size: 10, now });
+  let { save } = drafted(newSave(), { posts, drafts, size: 10, now });
   save = settle(save, '101', 'posted', now);
   save = settle(save, '102', 'skipped', now);
   save = settle(save, '101', 'posted', now);
@@ -60,9 +68,9 @@ test('Q1.5 Posted is a strike with XP promised at the return, Skip earns nothing
 });
 
 test('open quests carry into the next round and count toward its size', () => {
-  let { save } = startRound(newSave(), { posts, drafts, size: 10, now });
+  let { save } = drafted(newSave(), { posts, drafts, size: 10, now });
   save = settle(save, '101', 'posted', now);
-  const next = startRound(save, {
+  const next = drafted(save, {
     posts,
     drafts: [good('109', 'Shorter contract, clear goal. My agent stopped ignoring me after that.')],
     size: 3,
@@ -73,7 +81,7 @@ test('open quests carry into the next round and count toward its size', () => {
     ['102', '103', '109'],
   );
   assert.equal(openQuests(next.save).length, 3);
-  const full = startRound(save, {
+  const full = drafted(save, {
     posts,
     drafts: [good('109', 'Shorter contract, clear goal, fewer misses.')],
     size: 2,
@@ -86,19 +94,15 @@ test('open quests carry into the next round and count toward its size', () => {
   assert.equal(next.save.rounds[0].quests.length, 1);
 });
 
-test('Q1.6 the round records its cost and Claude calls', () => {
-  const { round } = startRound(newSave(), { posts, drafts, size: 10, now, costUsd: 0.002, searches: 0 });
-  assert.deepEqual([round.costUsd, round.claudeCalls, round.searches], [0.002, 1, 0]);
-});
-
-test('the brief lists every post with its pool, and only three learnings', () => {
-  const md = brief({
-    posts: assignSkills(posts, unlockedSkills('builder', 1, {})),
-    voice: 'Short, casual.',
-    learnings: ['a', 'b', 'c', 'd'],
-  });
-  for (const p of posts) assert.ok(md.includes(`- ${p.id} @${p.author}`));
-  assert.ok(md.includes('- c') && !md.includes('- d'));
+test('Q1.6 Q6.2 the round records its cost; building it makes no Claude call, each drafted card one', () => {
+  const hand = [{ ...posts[0], skills: [{ skill: 'answer' }, { skill: 'add' }] }];
+  const { save, round } = startRound(newSave(), { posts: hand, size: 10, now, costUsd: 0.002, searches: 0 });
+  assert.deepEqual([round.costUsd, round.claudeCalls, round.searches], [0.002, 0, 0]);
+  assert.ok(round.quests[0].moves.every((m) => m.draft === undefined));
+  const one = setDraft(save, posts[0].id, 0, drafts[0].draft);
+  assert.deepEqual(one.why, []);
+  assert.equal(one.save.rounds[0].claudeCalls, 1);
+  assert.equal(one.save.rounds[0].quests[0].moves[0].draft, drafts[0].draft, 'the draft is stored for the next lift');
 });
 
 test('compact keeps the latest rounds only', () => {
@@ -116,40 +120,31 @@ test('round numbers keep counting after compact', () => {
 
 const builder = (level, st = {}) => unlockedSkills('builder', level, st);
 
-test('Q1.8 each quest offers up to 3 unlocked skills, one from the class, all in one brief', () => {
+test('Q1.8 each quest is dealt up to 3 unlocked skills at round build, the ultimate on one post', () => {
   const lv5 = builder(5, { GRIT: 40, PULL: 0 });
-  const offered = assignSkills(posts, lv5);
+  const offered = dealRound(posts, lv5, newSave(), now);
   for (const p of offered) {
     assert.ok(p.skills.length <= 3 && p.skills.length > 0);
-    assert.ok(p.skills.every((id) => lv5.some((s) => s.id === id)));
-    assert.ok(p.skills.some((id) => skill(id).cls === 'builder'));
+    assert.ok(p.skills.every((m) => lv5.some((s) => s.id === m.skill)));
   }
-  const ult = assignSkills(posts, builder(10, { GRIT: 40, PULL: 50 })).filter((p) => p.skills.includes('ship-log'));
-  assert.equal(ult.length, 1, 'the ultimate is offered on one post per round');
-  const md = brief({ posts: offered, voice: 'v' });
-  assert.equal(md.match(/^- workshop-tale:/gm).length, 1, 'each used rule is listed once');
-  assert.ok(!md.includes('ship-log'), 'locked skills cost no tokens');
-  const [p] = offered;
-  const { round, rejected } = startRound(newSave(), {
-    posts: offered,
-    drafts: [
-      {
-        postId: p.id,
-        why: 'w',
-        moves: [
-          { skill: p.skills[0], draft: 'I built a tiny agent that rewrote my tests in 3 steps.', confidence: 85 },
-          { skill: 'ship-log', draft: 'Shipped 4 releases this week with 2 agents in a loop.', confidence: 85 },
-        ],
-      },
-    ],
-    size: 10,
-    now,
-  });
-  assert.deepEqual(
-    round.quests[0].moves.map((m) => m.skill),
-    [p.skills[0]],
+  const journal = [
+    {
+      id: 'j1',
+      text: 'Shipped 3 agents on claude code this week',
+      kind: 'project',
+      topics: ['claude', 'code', 'cursor', 'agent'],
+      at: now.toISOString(),
+    },
+  ];
+  const ult = dealRound(posts, builder(10, { GRIT: 40, PULL: 50 }), { ...newSave(), journal }, now);
+  assert.ok(
+    ult.filter((p) => p.skills.some((m) => m.skill === 'ship-log')).length <= 1,
+    'the ultimate is dealt on one post per round',
   );
-  assert.match(rejected[0].why[0], /ship-log: skill not offered/);
+  const { save } = startRound(newSave(), { posts: offered, size: 10, now });
+  assert.deepEqual(setDraft(save, offered[0].id, 7, 'Shipped 4 releases this week with 2 agents.').why, [
+    'skill not offered',
+  ]);
 });
 
 test('Q1.12 every draft passes its skill rule, and near-duplicate moves are dropped', () => {
@@ -168,25 +163,13 @@ test('Q1.12 every draft passes its skill rule, and near-duplicate moves are drop
     [],
   );
   assert.ok(overlap('Claude plans and Sol builds my code', 'Claude plans and Sol builds the code') > 0.5);
-  const [p] = assignSkills(posts, builder(3));
-  const { round, rejected } = startRound(newSave(), {
-    posts: [p],
-    drafts: [
-      {
-        postId: p.id,
-        why: 'w',
-        moves: [
-          { skill: 'workshop-tale', draft: 'I gave my agent one goal and it stopped wandering.', confidence: 85 },
-          { skill: 'answer', draft: 'Gave my agent one goal and it stopped wandering off.', confidence: 85 },
-          { skill: 'blueprint', draft: 'No steps in this one at all.', confidence: 85 },
-        ],
-      },
-    ],
-    size: 10,
-    now,
-  });
-  assert.equal(round.quests[0].moves.length, 1);
-  assert.deepEqual(rejected[0].why, ['answer: too close to another move', 'blueprint: needs 2 steps']);
+  const hand = [{ ...posts[0], skills: ['workshop-tale', 'answer', 'blueprint'].map((skill) => ({ skill })) }];
+  let { save } = startRound(newSave(), { posts: hand, size: 10, now });
+  save = setDraft(save, posts[0].id, 0, 'I gave my agent one goal and it stopped wandering.').save;
+  assert.deepEqual(setDraft(save, posts[0].id, 1, 'Gave my agent one goal and it stopped wandering off.').why, [
+    'too close to another move',
+  ]);
+  assert.deepEqual(setDraft(save, posts[0].id, 2, 'No steps in this one at all.').why, ['needs 2 steps']);
 });
 
 test('Q5.3 a draft with a link fails lint', () => {

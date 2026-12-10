@@ -12,13 +12,14 @@ import {
   roundSettled,
   unsettledTaps,
 } from './desk.mjs';
-import { settle, startRound } from './round.mjs';
+import { drafted } from './fixtures/drafted.mjs';
+import { settle } from './round.mjs';
 import { newSave, replyXp } from './score.mjs';
 
 const now = new Date('2026-12-09T10:00:00Z');
 const post = (id) => ({ id, author: `a${id}`, followers: 4000, ageMin: 20, replies: 3, text: 't', pool: 'reach' });
 const d = (postId, draft) => ({ postId, draft, confidence: 80, why: 'w', shape: 's' });
-const { save } = startRound(newSave(), {
+const { save } = drafted(newSave(), {
   posts: [post('1'), post('2')],
   drafts: [d('1', 'One clear take on the first post here.'), d('2', 'Another angle for the second post entirely.')],
   size: 5,
@@ -47,7 +48,7 @@ test('only taps on still-open quests are settled, once', () => {
 
 test('Q1.10 the chest opens only when every quest is settled, with XP, best combo and cost', () => {
   const moved = (postId, skill, draft) => ({ postId, why: 'w', moves: [{ skill, draft, confidence: 80 }] });
-  let r = startRound(newSave(), {
+  let r = drafted(newSave(), {
     posts: [post('1'), post('2'), post('3')],
     drafts: [
       moved('1', 'workshop-tale', 'I shipped my first agent loop at 2am and it broke everything.'),
@@ -87,7 +88,7 @@ const kinds = [
   { id: '13', author: 'lena', text: 'my deploy at 3am lol', pool: 'follow' },
 ].map((p) => ({ followers: 2000, ageMin: 20, replies: 3, ...p }));
 const fresh = (opts = {}) =>
-  startRound(newSave(), {
+  drafted(newSave(), {
     posts: kinds,
     drafts: [
       {
@@ -152,7 +153,7 @@ test('Q5.3 a link, a near-repeat of the last 20 or a 3rd reply to one author tha
   save = settle(save, '11', 'posted', later(0.1));
   assert.equal(save.rounds[0].quests[0].zero, 'link');
   save.rounds[0].quests[1].moves[0].draft = 'Settings pages, nobody opens them in week one.';
-  save.rounds[0].quests[0].moves[0].draft = 'Settings pages, nobody opens them in week one.';
+  save.rounds[0].quests[0].final = 'Settings pages, nobody opens them in week one.';
   save = settle(save, '12', 'posted', later(0.2));
   assert.equal(save.rounds[0].quests[1].zero, 'repeat');
   const same = fresh().save;

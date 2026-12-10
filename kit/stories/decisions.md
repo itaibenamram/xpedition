@@ -14,3 +14,10 @@
 - **D-12** (2026-12-09) Itai: desktop uses Wide hand, the phone screen made wide (card hand, speech bubbles, command bar docked under the cards), no sidebar. Replaces the Arena of D-11. play-a-round v7.
 - **D-13** (2026-12-10) Itai: Fable's game loop proposal is the approved brief for flow 5, "Post now, loot later": no daily caps (pace only nudges), XP follows results and skips links, near-repeats and a 3rd reply to one author a day, every reply is a fight with an enemy typed from the post. Kit 1.10 adds enemy type, weakness, pace meter, flame, sealed chest and return rows.
 - **D-14** (2026-12-10) Itai approved Fable's proposal "Reply drafts that sound like Itai" as the brief for flow 6, "Draft on the spot, from my journal": runs only find posts, a journal of the player's real material loads the skill cards, the draft is written on card lift from the post, one entry and the player's own replies, and editing moves into the desk. Kit 1.14 adds the bubble load line, the editable bubble, the one-line input and journal rows.
+- **D-15** (2026-12-10) Itai, story 6: the "What happened today?" box lives in the Journal and at camp between rounds. Itai approved story 6 with the proposed answers: "lets do it - we'll change if it doesn't work out."
+- **D-16** (2026-12-10) Itai, story 6: a draft on lift shows the skeleton; the build measures it, and the next encounter's first card is pre-drafted only if a draft takes over 4 seconds.
+- **D-17** (2026-12-10) Itai, story 6: a reply posted exactly as drafted is never used as an example.
+- **D-18** (2026-12-10) Itai, story 6: the rule "at most 4 of the last 10 posted replies use a journal entry" is built with that starting value and gets its own check (Q6.13) once the number is confirmed in play.
+- **D-19** (2026-12-10) Itai, story 6: the journal page opens on a tap, not by itself, so a good draft still posts in one tap.
+- **D-20** (2026-12-10) Itai, story 6: the journal page ships drawn with kit colours; a paper texture from the artist can come later.
+- **D-21** (2026-12-10) Itai, story 6: a rough-line or hand-written reply earns no class bonus; it counts as a basic move.

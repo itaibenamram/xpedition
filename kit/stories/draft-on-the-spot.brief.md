@@ -10,8 +10,8 @@ sources: [Itai 2026-12-10 "our replies are really overfitted, too similar, not p
 depends_on: [play-a-round, loot-later]
 stores_data: yes
 epic: v1 loop
-status: for approval
-prs: []
+status: in development
+prs: [31]
 version: 3
 ---
 
@@ -82,16 +82,15 @@ Weekly journal suggestions from the player's repos. Patron post drafts on the qu
 ## Decided
 
 - D-14 (2026-12-10) Itai approved Fable's proposal "Reply drafts that sound like Itai" as this brief: runs only find posts, a journal loads the skill cards, drafts are written on card lift, and editing moves into the desk.
+- D-15 (2026-12-10) Itai: the "What happened today?" box lives in the Journal and at camp between rounds.
+- D-16 (2026-12-10) Itai: a draft on lift shows the skeleton; the build measures it, and the next encounter's first card is pre-drafted only if a draft takes over 4 seconds.
+- D-17 (2026-12-10) Itai: a reply posted exactly as drafted is never used as an example.
+- D-18 (2026-12-10) Itai: the rule "at most 4 of the last 10 posted replies use a journal entry" is built with that starting value and gets its own check (Q6.13) once the number is confirmed in play.
+- D-19 (2026-12-10) Itai: the journal page opens on a tap, not by itself, so a good draft still posts in one tap.
+- D-20 (2026-12-10) Itai: the journal page ships drawn with kit colours; a paper texture from the artist can come later.
+- D-21 (2026-12-10) Itai: a rough-line or hand-written reply earns no class bonus; it counts as a basic move.
 
 ## Open
-
-- Where does the "What happened today?" box live? Proposed: in the Journal and at camp between rounds, since camp is where the player rests.
-- A draft on lift takes a few seconds. Proposed: show the skeleton, measure in the build, and pre-draft the first card of the next encounter only if a draft takes over 4 seconds.
-- Should a reply posted exactly as drafted ever be an example? Proposed: no, so the writer never learns from its own text.
-- (added while drawing) Does the rule "at most 4 of the last 10 posted replies use a journal entry" need its own check? Proposed: yes, as Q6.13 at build, once the number is confirmed in play.
-- (v2) Should the journal page open by itself as soon as the draft is ready? Proposed: no, on a tap, so a good draft still posts in one tap.
-- (v2) Should the page get its own art from the artist (paper, spine, ribbon)? Proposed: ship v1 drawn with kit colours, and ask the artist for a paper texture later.
-- (added while drawing) Does a rough-line or hand-written reply earn a class bonus? Proposed: no, it counts as a basic move.
 
 ## History
 

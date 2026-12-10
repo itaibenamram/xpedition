@@ -119,6 +119,24 @@ export const unlockedClasses = (counters = {}) =>
 /** Extra pending XP for the skill a Posted reply used (Q1.9). Basics earn none. */
 export const BONUS = Object.freeze({ classSkill: 5, ultimate: 15 });
 
+/**
+ * The journal (flow 6): the player's own lines that load the skill cards. Starting values.
+ * An entry used in a posted reply rests for `restReplies` posted replies or `restH` hours, whichever comes first;
+ * it stops matching after `ageDays` unless it is a keeper. Under `thin` entries the Journal asks for more.
+ * A draft reads up to `examples` of the player's own replies; at most `selfShare.max` of the last `selfShare.of`
+ * posted replies use an entry; a reply sharing under `saveBelowOverlap` of its words with its draft may be saved.
+ */
+export const JOURNAL = Object.freeze({
+  kinds: ['challenge', 'take', 'tried-it', 'story', 'prompt', 'idea', 'project'],
+  restReplies: 15,
+  restH: 24,
+  ageDays: 30,
+  thin: 5,
+  examples: 3,
+  selfShare: { of: 10, max: 4 },
+  saveBelowOverlap: 0.5,
+});
+
 /** Skills offered per quest, and the most two drafts of one post may share (Q1.8, Q1.12). */
 export const SKILL_SLOTS = 3;
 export const DIVERGE = 0.5;
