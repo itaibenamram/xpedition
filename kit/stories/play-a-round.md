@@ -5,7 +5,7 @@ Status: in development · version 8 · preset blueprint
 
 Epic: #v1 loop
 
-Proof: 0 of 12 proven · 12 unproven
+Proof: 4 of 12 proven · 8 unproven
 
 ## Story
 
@@ -16,10 +16,10 @@ As a player, I tap Next round and get a round of fresh posts worth replying to (
 Starts from: Desk › Battle › Next round
 
 1. **Next round.** Next round is the main button of the battle when no encounter is open. While the engine builds the round, the boss's speech bubble and the three cards show skeletons. Round 2 of 5, Medium, 10 encounters.
-   - [ ] `Q1.1` A round spends no Claude call until a card is lifted, and no new X searches when the pool is under 1 hour old (unproven)
+   - [x] `Q1.1` A round spends no Claude call until a card is lifted, and no new X searches when the pool is under 1 hour old
 2. **The boss says the post.** The battle fills the phone. The round's encounters come one at a time (pips on top, D-10): the boss speaks the post in a speech bubble with the author, followers and age. Your skills are a hand of cards: the three unlocked skills that fit this post, class skills marked +5, and the next locked skill face down with its lock. Swipe the bubble sideways to move between encounters. A long post shows 4 lines; tap the bubble for the rest.
    - [ ] `Q1.2` No quest targets a follower, a post from a past round, or a post older than 60 minutes (unproven)
-   - [ ] `Q1.8` Each quest is dealt up to 3 unlocked skills when the round is built; each is drafted when its card is lifted (unproven)
+   - [x] `Q1.8` Each quest is dealt up to 3 unlocked skills when the round is built; each is drafted when its card is lifted
 3. **Lift a card, the hero answers.** Tapping a card lifts it, the boss's bubble shrinks to one line so long posts never crowd the stage, and the hero says that skill's draft (40 words at most, by lint) in a mint bubble; another card swaps the line (no confidence, no why). Swipe the lifted card up, or tap Reply on X, to open X with the draft; the player edits and posts there. Back on the desk the bubble asks Posted or Skip.
    - [ ] `Q1.3` Every move shown passed the engine's lint (3 to 40 words, no repeated opener in the last 20, confidence 75+); a quest with no move left is dropped (unproven)
    - [ ] `Q1.4` Reply on X is an intent link with the chosen move's draft; nothing ever posts for the player (unproven)
@@ -27,16 +27,16 @@ Starts from: Desk › Battle › Next round
    - [ ] `Q1.5` Posted adds a pending action shown as "checking", never confirmed XP; Skip earns nothing and is kept for learning (unproven)
    - [ ] `Q1.9` A class skill adds a pending +5 (ultimate +15, once per round); the combo counts Posted in a row and a Skip resets it (unproven)
 5. **Round chest.** When the last encounter is settled a chest drops and opens: the round's XP (all still checking), best combo, the skills used, and the cost. Next round is the only main action.
-   - [ ] `Q1.6` The round end shows the round's data cost and Claude calls (unproven)
+   - [x] `Q1.6` The round end shows the round's data cost and Claude calls
    - [ ] `Q1.10` The round chest opens only when every encounter is settled and shows pending XP, best combo and cost (unproven)
 6. **No fresh posts.** An empty pool says when the next one is ready and makes no Claude call. A short pool (say 6 posts on Medium) plays a round of 6.
-   - [ ] `Q1.7` A short pool shows what it has; an empty pool adds no round and makes no Claude call (unproven)
+   - [x] `Q1.7` A short pool shows what it has; an empty pool adds no round and makes no Claude call
 7. **Your hero: info, skills, chronicle.** The hero button in the middle of the bottom bar opens the character: face, level, XP to the next level and the boss's HP, the six stats (tap for what each means), then Skills (the class tree, locked ones as silhouettes) and Chronicle (the analytics of flow 4). Nothing about the hero sits on the battle screen.
    - [ ] `Q1.11` A locked skill is never drafted and unlocks exactly at its level or stat; an untracked stat keeps its skills locked and says so (unproven)
    - [ ] `Q1.12` Every draft passes its skill's own rule; two drafts for one post sharing over half their words are dropped (unproven)
 8. **Desktop: Wide hand.** The phone game made wide, nothing else (D-12): the same stage and card hand, bigger cards with number keys 1-4, the boss says the post and the hero says the chosen draft. Reply on X and Skip sit small on the hero's bubble; Enter replies, arrows move between encounters. The phone's command bar docks under the cards, hero crest in the middle. No sidebar: the hero, loot and chronicle open as windows over the paused stage.
    - [ ] `Q1.3` Every move shown passed the engine's lint (3 to 40 words, no repeated opener in the last 20, confidence 75+); a quest with no move left is dropped (unproven)
-   - [ ] `Q1.8` Each quest is dealt up to 3 unlocked skills when the round is built; each is drafted when its card is lifted (unproven)
+   - [x] `Q1.8` Each quest is dealt up to 3 unlocked skills when the round is built; each is drafted when its card is lifted
 
 ## Architecture
 
