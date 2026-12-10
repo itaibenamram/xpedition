@@ -36,6 +36,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 .x-plate{position:absolute;top:10px;z-index:3;min-width:150px;padding:6px 10px;border-radius:var(--r);background:color-mix(in srgb,var(--bg) 85%,transparent);border:1px solid var(--track-edge);box-shadow:inset 0 1px 0 var(--line2)}
 .x-plate b{font:700 17px var(--font-display)}.x-plate small{margin-left:6px;color:var(--mute)}.x-plate .x-track{margin-top:4px;height:10px}
 .x-plate.me{left:12px}.x-plate.foe{right:12px}
+.x-plate.foe.pic{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding-left:6px}.x-plate.foe.pic b{display:block;line-height:1.1}.x-plate.foe.pic small{display:block;margin-left:0;line-height:1.2}
+.x-face{display:block;width:48px;height:48px;box-sizing:content-box;border:2px solid var(--boss);border-radius:var(--r-sm);background:var(--sunk);image-rendering:pixelated}.x-face[hidden]{display:none}
 .hero{position:absolute;z-index:2;left:var(--hx,-14px);bottom:calc(var(--ground) - 12px)}
 .sp-foe{position:absolute;z-index:1;right:var(--fx,-60px);width:256px;bottom:calc(var(--ground) - (var(--pad,8) - var(--hover,0)) * 2px)}
 .shadow-box{position:absolute;right:var(--fx,-60px);width:256px;bottom:calc(var(--ground) - 5px);height:10px;z-index:0;pointer-events:none}
@@ -185,6 +187,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
  .x-tabbar{left:50%;right:auto;width:420px;transform:translateX(-50%)}
  .over{left:50%;right:auto;width:min(760px,calc(100% - 24px));transform:translateX(-50%);top:16px;bottom:96px;border:1px solid var(--track-edge);border-radius:var(--r-lg);box-shadow:inset 0 1px 0 var(--line2),0 6px 0 rgba(0,0,0,.35);padding:20px}
 }
+/* Very large screens (4K at 1x): the whole game at 2x, so sprites, bubbles and cards keep their size together. */
+@media (min-width:2400px) and (min-height:1300px){.x-field{zoom:2;height:50dvh;min-height:0}}
 /* Tall screens: the ground sits higher so the fight clears the card hand. */
 @media (min-height:800px){.x-field{--ground:calc(var(--floor) + 96px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -192,7 +196,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 <main class="x-field" id="field" aria-label="Battle">
   <div class="layer" id="lfar"></div><div class="layer" id="lmid"></div><div class="layer" id="lground"></div>
   <div class="x-plate me" id="heroPlate"><b id="heroName"></b><small id="heroLv"></small></div>
-  <div class="x-plate foe" id="bossPlate"><b id="bossPlateName"></b><small id="bossHpTxt"></small><div class="x-track"><i id="bossHp" style="--c:var(--boss)"></i></div></div>
+  <div class="x-plate foe pic" id="bossPlate"><img class="x-face" id="bossFace" alt=""><div><b id="bossPlateName"></b><small id="bossHpTxt"></small><div class="x-track"><i id="bossHp" style="--c:var(--boss)"></i></div></div></div>
   <div class="top" id="top"></div>
   <div class="hero" id="hero" role="img" aria-label="Your character"></div>
   <div class="shadow-box" id="foeShadow" aria-hidden="true"><i></i></div>
@@ -257,15 +261,19 @@ function stage(){const c=cls(),lv=lvOf(S.xp),b=curBoss(),f=$('foe');
  {const k=heroStrip('idle'),h=$('hero');if(h.dataset.k!==k){h.dataset.k=k;h.innerHTML=heroAnim()}}
  f.hidden=!BOSS_ART[b[0]];if(BOSS_ART[b[0]]&&!f.dataset.busy){f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;f.className='sp-foe anim-boss';f.setAttribute('aria-label',b[1])}
  const prev=(BOSSES[BOSSES.indexOf(b)-1]?.[0])??0,hp=Math.max(0,b[0]-S.followers);
- $('bossPlateName').textContent=b[1];stageArt(b[0]);foot(b[0]);
+ $('bossPlateName').textContent=b[1];face(b[0]);stageArt(b[0]);foot(b[0]);
  $('bossHpTxt').innerHTML=`${icon('hp','s')} ${hp}`;$('bossHp').style.width=Math.min(100,hp/(b[0]-prev)*100)+'%';
  $('heroName').textContent=S.handle;$('heroLv').textContent='Lv '+lv}
+/* Boss portrait: the artist's 24x24 boss-<rung>.png at 2x on the boss plate. */
+function face(n){const i=$('bossFace');i.hidden=!BOSS_ART[n];if(BOSS_ART[n])i.src=`../art/bosses/portraits/boss-${n}.png`}
 function foot(n){const ft=BOSS_FOOT[n],f=$('foe'),sh=$('foeShadow');sh.hidden=!ft;if(!ft)return;f.style.setProperty('--pad',ft[0]);f.style.setProperty('--hover',ft[3]||0);const i=sh.firstChild;i.style.left=(ft[1]-4)/1.28+'%';i.style.width=(ft[2]-ft[1]+8)/1.28+'%'}
 /* Stage art: native size and walkable ground line y. v1 art is 320x160 (ground 136), 4K-ready v2 art is 640x360 (ground 300); the far layer's height tells them apart. */
 const GROUND={160:136,360:300};let STAGE={w:320,h:160,g:136};
 /* Smallest scale whose art covers the field from the feet to the top, in whole device pixels (crisp at 1.5x and 2x displays too). */
 function fitStage(){const f=$('field'),h=$('hero'),d=devicePixelRatio||1,gr=f.clientHeight-h.offsetTop-h.offsetHeight+12,k=Math.max(2,Math.ceil((f.clientHeight-gr)*d/STAGE.g)),s=k/d;
- f.style.setProperty('--sw',`${STAGE.w*s}px`);f.style.setProperty('--sh',`${STAGE.h*s}px`);f.style.setProperty('--sb',`${gr-(STAGE.h-STAGE.g)*s}px`)}
+ f.style.setProperty('--sw',`${STAGE.w*s}px`);f.style.setProperty('--sh',`${STAGE.h*s}px`);f.style.setProperty('--sb',`${gr-(STAGE.h-STAGE.g)*s}px`);placeSays()}
+/* Wide screens: the bubbles sit just above the tallest head on stage (measured, so any sprite, patron or bubble height fits), never higher than under the plates. Field-local px, so the 4K zoom below needs no extra math. */
+function placeSays(){const s=$('say');s.style.top='';if(!matchMedia('(min-width:900px)').matches)return;let head=1/0;for(const e of $('field').querySelectorAll('#hero,#foe,#enemy,#patron'))if(e.offsetHeight)head=Math.min(head,e.offsetTop);if(head<1/0)s.style.top=Math.max(s.offsetTop,head-s.offsetHeight-16)+'px'}
 function stageArt(n){for(const l of ['far','mid','ground'])$('l'+l).style.backgroundImage=BOSS_ART[n]?`url(../art/stages/stage_${n}_${l}.png)`:'';
  if(!BOSS_ART[n])return;const im=new Image();im.onload=()=>{if(GROUND[im.height]){STAGE={w:im.width,h:im.height,g:GROUND[im.height]};fitStage()}};im.src=`../art/stages/stage_${n}_far.png`}
 
@@ -282,7 +290,7 @@ function battle(){const Q=S.quests,D=DIFF[S.diff],R=S.today,B=boardNow(),vw=visi
  else if(cur&&(S.cur||Q.some(q=>!st(q))))[say,hand]=encounter(cur,fresh);
  else if(Q.length)say=chest(Q);
  else{const b=curBoss();say=`<div class="x-say foe"><b>${esc(b[1])}<small>${b[0]-S.followers} followers to go</small></b><span class="t">${S.nextPoolMin!=null?`No fresh posts right now. Next pool in ${S.nextPoolMin} min.`:'Bring me fresh posts. Every reply you land brings followers closer.'}</span></div>`;hand=nextBtn()}
- $('top').innerHTML=top;$('say').innerHTML=say;$('hand').innerHTML=hand;
+ $('top').innerHTML=top;$('say').innerHTML=say;$('hand').innerHTML=hand;placeSays();
  if(fresh&&vw==null){const s=$('say');s.classList.remove('x-enc-in','back');void s.offsetWidth;s.classList.add('x-enc-in');if(S.dir<0)s.classList.add('back')}}
 function nextBtn(){const D=DIFF[S.diff],T=S.today;return `<div class="nr"><button class="btn pri" data-round="1">Next round</button><small>${T.round?`Round ${T.round+1} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} encounters</small></div>`}
 function encounter(q,fresh){const d=st(q),lift=S.lift===q.id&&!d,ask=S.asked[q.id],P=pick(q),W=wide();
@@ -375,7 +383,7 @@ const bossDo=k=>{const f=$('foe'),a=f.dataset.art;return a?play(f,`../art/anim/b
 /* Since your last visit: each new follower is a hit on the boss; a crossed milestone is fought on its own stage before the desk moves on. */
 async function awayReport(prev){if(prev==null||S.followers<=prev)return;try{localStorage.setItem('xp.seenFollowers',String(S.followers))}catch{}
  const gained=S.followers-prev,b=BOSSES.filter(x=>x[0]>prev&&x[0]<=S.followers&&BOSS_ART[x[0]]).at(-1),won=!!b;
- if(won){const f=$('foe');f.dataset.busy='1';f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;foot(b[0]);$('bossPlateName').textContent=b[1];stageArt(b[0])}fx($('foe'),`+${gained} follower${gained>1?'s':''}`);
+ if(won){const f=$('foe');f.dataset.busy='1';f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;foot(b[0]);$('bossPlateName').textContent=b[1];face(b[0]);stageArt(b[0])}fx($('foe'),`+${gained} follower${gained>1?'s':''}`);
  await heroDo('attack');await bossDo('hit');if(won){await bossDo('defeat');await heroDo('victory');setTimeout(()=>{delete $('foe').dataset.busy;render()},1200)}}
 window.xpAway=awayReport;
 function render(){$('field').classList.toggle('wide',wide());stage();battle();bar();over();fitStage()}
