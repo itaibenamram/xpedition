@@ -638,7 +638,6 @@ button.x-stat { position: relative; }
 /* kit 1.14: drafting on the spot and the journal (story 6) */
 .x-say .x-load { display: block; margin-bottom: 4px; font-size: 12px; opacity: .7; }  /* the journal entry this draft is written from */
 .x-say .x-count { float: right; font: 400 14px var(--font-display); opacity: .7; }  /* word count while editing; counts, never blocks */
-.x-say.edit { outline: 2px dashed var(--say-ink); outline-offset: -6px; padding: 12px 14px; }  /* the bubble is editable */
 .x-caret { display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: -2px; background: currentColor; animation: x-caret 1s steps(2) infinite; }
 .x-say .sk { margin: 6px 0; background: color-mix(in srgb, var(--say-ink) 14%, transparent); }  /* the draft is being written */
 .x-line { display: flex; align-items: center; gap: 8px; }  /* one line in: typed or dictated */
@@ -646,5 +645,20 @@ button.x-stat { position: relative; }
 .x-say .x-line { margin-top: 6px; }
 .x-say .x-line .input { background: var(--say); color: var(--say-ink); border-color: var(--say-ink); height: auto; min-height: 32px; padding: 4px 8px; }
 .x-say .x-line .btn { height: 32px; padding: 0 10px; font-size: 13px; }
+/* the journal page: where a reply is written before it is posted */
+.x-page { position: absolute; z-index: 6; left: 8px; right: 8px; padding: 10px 12px 12px 34px; background: var(--say); color: var(--say-ink); border: 2px solid var(--say-ink); border-radius: var(--r-sm) var(--r) var(--r) var(--r-sm); box-shadow: 4px 4px 0 var(--say-ink), 0 0 0 999px var(--shade); font-size: 16px; }  /* the battle dims behind it */
+.x-page::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; border-right: 2px solid var(--say-ink); background: radial-gradient(circle, var(--say) 4px, transparent 4.5px) center 6px / 22px 28px repeat-y, var(--say-ink); }  /* ring spine */
+.x-page .x-pin { margin: 0 0 8px; padding: 6px 8px; border: 2px dashed var(--say-ink); border-radius: var(--r-sm); font-size: 13px; line-height: 1.35; }  /* the post, pinned on top so it stays in view */
+.x-page .x-pagehd { display: block; font: 400 20px var(--font-display); }
+.x-page .x-pagehd small { font: inherit; opacity: .7; }
+.x-page .x-count { float: right; font: 400 14px var(--font-display); opacity: .7; }
+.x-ribbon { display: inline-block; margin: 2px 0 6px -12px; padding: 2px 16px 2px 12px; background: var(--acc); color: var(--acc-ink); font-size: 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); }  /* gold ribbon: the journal entry, or the player's own words, the text comes from */
+.x-write { min-height: 168px; line-height: 28px; background: repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--say-ink) 18%, transparent) 27px 28px); }  /* ruled lines; the text sits on them */
+.x-page .x-line { margin-top: 8px; }
+.x-page .x-line .input { background: var(--say); color: var(--say-ink); border-color: var(--say-ink); height: auto; min-height: 36px; padding: 4px 8px; font-size: 13px; }
+.x-page .x-line .btn { height: 36px; padding: 0 10px; font-size: 13px; }
+.x-pageacts { display: flex; gap: 8px; margin-top: 10px; }
+.x-pageacts .btn { flex: 0 0 auto; }
+.x-pageacts .btn.x-go { flex: 1; }
 @keyframes x-caret { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .x-caret { animation: none; } }

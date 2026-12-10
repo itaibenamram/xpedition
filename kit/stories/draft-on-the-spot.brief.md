@@ -12,7 +12,7 @@ stores_data: yes
 epic: v1 loop
 status: for approval
 prs: []
-version: 1
+version: 2
 ---
 
 ## Story
@@ -25,25 +25,25 @@ Starts from: Desk › Battle › an encounter (the enemy or boss has said the po
 
 1. A loaded hand: each card names the journal entry it carries; a class skill with no matching entry is not dealt; basic cards are always there (Q6.1)
 2. Lift a card, the draft is written now: the hero's bubble shows a skeleton, then the draft; lifting the card again shows the same draft (Q6.2, Q6.3)
-3. Edit in the bubble: tap the draft to change it, the word count shows; Reply on X opens X with the edited text (Q6.4)
-4. Say it rough: a button on the bubble takes a few typed or dictated words and the desk tidies only those; the bubble shows the result with the words it came from (Q6.5)
+3. Write on the journal page: tapping the draft or Edit opens the hero's journal page over the battle (ruled paper, the post pinned on top, a ribbon naming the entry, word count); Reply on X opens X with the page's text (Q6.4)
+4. Say it rough: a one-line box on the journal page takes a few typed or dictated words and the desk tidies only those; the result lands on the page with the words it came from (Q6.5)
 5. Posted keeps my words: the strike plays as today; for a rough or hand-written reply, or a heavily edited draft, the bubble asks once "Save to journal?" (Q6.4, Q6.7)
 6. The Journal: Hero › Journal lists my entries with kind, level and who is resting; a "What happened today?" box adds a line, typed or dictated (Q6.6, Q6.8, Q6.9)
 7. A thin journal: under 5 entries the Journal asks for more; class cards are dealt only where an entry matches and basics always play; nothing blocks the round (Q6.10)
-8. The draft could not be written: the bubble says so, with Retry and an empty bubble to write my own (Q6.11)
+8. The draft could not be written: the bubble says so, with Retry and a blank journal page to write my own (Q6.11)
 
 Checks:
 - Q6.1 A class skill is dealt only when a journal entry that is not resting or aged out matches the post, and the card names that entry; basic skills (Answer, Add) need no entry. Proof: match test.
 - Q6.2 Building a round makes no Claude call for drafts; lifting a card makes exactly one call for that card, and lifting it again reuses the stored draft. Proof: run log test.
 - Q6.3 The draft call's brief holds the full post text, the skill's rule, the one entry word for word and up to 3 of the player's own replies, chosen by post kind and topic; a reply posted exactly as drafted is never used as an example. Proof: brief test.
-- Q6.4 Reply on X is an intent link carrying the bubble's text as edited; Posted stores that final text beside the draft it came from; nothing ever posts for the player. Proof: round test.
+- Q6.4 Reply on X is an intent link carrying the journal page's text as written; Posted stores that final text beside the draft it came from; nothing ever posts for the player. Proof: round test.
 - Q6.5 A rough line makes one call whose brief holds the post and the player's words and no journal entry; the result passes the same lint. Proof: brief test.
 - Q6.6 An entry used in a posted reply rests until 15 more replies are posted or 24 hours pass, whichever comes first; an entry older than 30 days stops matching unless marked a keeper; numbers in `engine/rules.mjs`. Proof: journal test.
 - Q6.7 After Posted, a reply written from a rough line or by hand, or whose final text shares under half its words with its card draft, gets "Save to journal?" once; one tap saves it as an entry, and ignoring it saves nothing. Proof: journal test.
 - Q6.8 Adding a line (typed or dictated) creates an entry with a kind and topic words and makes no Claude call. Proof: journal test.
 - Q6.9 An entry's level comes only from fetched outcomes of replies that used it (author replies and follows); before any outcome it shows "checking". Proof: journal test.
 - Q6.10 With fewer than 5 entries the Journal asks for more; a round still plays with the cards that can be dealt. Proof: desk test.
-- Q6.11 When the draft call fails, the bubble offers Retry and an empty editable bubble; a reply written by hand earns the same as any other. Proof: desk test.
+- Q6.11 When the draft call fails, the bubble offers Retry and a blank journal page; a reply written by hand earns the same as any other. Proof: desk test.
 
 ## Data model
 
@@ -72,6 +72,8 @@ Weekly journal suggestions from the player's repos. Patron post drafts on the qu
 - A draft stays at most 40 words and passes today's lint; an edited text is not linted, only shown its word count.
 - Rules about what a player never says (for Itai: no bedtime trope, family only on family posts) stay in the player's voice file, not in the engine.
 - Desktop Wide hand shows the same parts; no separate desktop screen here.
+- The journal page opens on a tap (the draft or Edit), not by itself; a draft can still be posted straight from the bubble.
+- The journal page takes the top half of the phone so the keyboard fits under it; on Desktop Wide it sits beside the hero.
 - The thin-journal number (5) only decides when the Journal asks for more; it never gates a card.
 
 ## Decided
@@ -84,9 +86,12 @@ Weekly journal suggestions from the player's repos. Patron post drafts on the qu
 - A draft on lift takes a few seconds. Proposed: show the skeleton, measure in the build, and pre-draft the first card of the next encounter only if a draft takes over 4 seconds.
 - Should a reply posted exactly as drafted ever be an example? Proposed: no, so the writer never learns from its own text.
 - (added while drawing) Does the rule "at most 4 of the last 10 posted replies use a journal entry" need its own check? Proposed: yes, as Q6.12 at build, once the number is confirmed in play.
+- (v2) Should the journal page open by itself as soon as the draft is ready? Proposed: no, on a tap, so a good draft still posts in one tap.
+- (v2) Should the page get its own art from the artist (paper, spine, ribbon)? Proposed: ship v1 drawn with kit colours, and ask the artist for a paper texture later.
 - (added while drawing) Does a rough-line or hand-written reply earn a class bonus? Proposed: no, it counts as a basic move.
 
 ## History
 
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
+| v1 | 2026-12-10 | for approval | Itai: "where does the user edits? seems like it's not editable... I envisioned a stylized editor (like journal for writing) before posting... something unique" | |

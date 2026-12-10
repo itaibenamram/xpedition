@@ -649,7 +649,6 @@ button.x-stat { position: relative; }
 /* kit 1.14: drafting on the spot and the journal (story 6) */
 .x-say .x-load { display: block; margin-bottom: 4px; font-size: 12px; opacity: .7; }  /* the journal entry this draft is written from */
 .x-say .x-count { float: right; font: 400 14px var(--font-display); opacity: .7; }  /* word count while editing; counts, never blocks */
-.x-say.edit { outline: 2px dashed var(--say-ink); outline-offset: -6px; padding: 12px 14px; }  /* the bubble is editable */
 .x-caret { display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: -2px; background: currentColor; animation: x-caret 1s steps(2) infinite; }
 .x-say .sk { margin: 6px 0; background: color-mix(in srgb, var(--say-ink) 14%, transparent); }  /* the draft is being written */
 .x-line { display: flex; align-items: center; gap: 8px; }  /* one line in: typed or dictated */
@@ -657,6 +656,21 @@ button.x-stat { position: relative; }
 .x-say .x-line { margin-top: 6px; }
 .x-say .x-line .input { background: var(--say); color: var(--say-ink); border-color: var(--say-ink); height: auto; min-height: 32px; padding: 4px 8px; }
 .x-say .x-line .btn { height: 32px; padding: 0 10px; font-size: 13px; }
+/* the journal page: where a reply is written before it is posted */
+.x-page { position: absolute; z-index: 6; left: 8px; right: 8px; padding: 10px 12px 12px 34px; background: var(--say); color: var(--say-ink); border: 2px solid var(--say-ink); border-radius: var(--r-sm) var(--r) var(--r) var(--r-sm); box-shadow: 4px 4px 0 var(--say-ink), 0 0 0 999px var(--shade); font-size: 16px; }  /* the battle dims behind it */
+.x-page::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; border-right: 2px solid var(--say-ink); background: radial-gradient(circle, var(--say) 4px, transparent 4.5px) center 6px / 22px 28px repeat-y, var(--say-ink); }  /* ring spine */
+.x-page .x-pin { margin: 0 0 8px; padding: 6px 8px; border: 2px dashed var(--say-ink); border-radius: var(--r-sm); font-size: 13px; line-height: 1.35; }  /* the post, pinned on top so it stays in view */
+.x-page .x-pagehd { display: block; font: 400 20px var(--font-display); }
+.x-page .x-pagehd small { font: inherit; opacity: .7; }
+.x-page .x-count { float: right; font: 400 14px var(--font-display); opacity: .7; }
+.x-ribbon { display: inline-block; margin: 2px 0 6px -12px; padding: 2px 16px 2px 12px; background: var(--acc); color: var(--acc-ink); font-size: 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); }  /* gold ribbon: the journal entry, or the player's own words, the text comes from */
+.x-write { min-height: 168px; line-height: 28px; background: repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--say-ink) 18%, transparent) 27px 28px); }  /* ruled lines; the text sits on them */
+.x-page .x-line { margin-top: 8px; }
+.x-page .x-line .input { background: var(--say); color: var(--say-ink); border-color: var(--say-ink); height: auto; min-height: 36px; padding: 4px 8px; font-size: 13px; }
+.x-page .x-line .btn { height: 36px; padding: 0 10px; font-size: 13px; }
+.x-pageacts { display: flex; gap: 8px; margin-top: 10px; }
+.x-pageacts .btn { flex: 0 0 auto; }
+.x-pageacts .btn.x-go { flex: 1; }
 @keyframes x-caret { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .x-caret { animation: none; } }
 </style>
@@ -984,8 +998,8 @@ button.x-stat { position: relative; }
       <figcaption><span class="new">new</span> A draft is <b>written when its card is lifted</b>. The hero's bubble <b>names the journal entry</b> the draft comes from and shows a skeleton until the text arrives; the status under it reuses the bubble's hint line. A card with no entry shows no load line.</figcaption>
     </figure>
     <figure class="surface pad">
-      <div style="position:relative;height:190px"><div class="x-say me edit" style="left:0;right:0;top:0"><b>Workshop Tale <small>+5</small><span class="x-count">30 words</span></b><span class="x-load">Journal entry: 20,000 lines of tests</span>Mine went the other way. It once wrote 20,000 lines of tests because it thought that was "a good idea"<i class="x-caret"></i><div class="x-sayacts"><span class="btn x-go">Reply on X</span><span class="btn">Say it rough</span><span class="btn">Skip</span></div></div></div>
-      <figcaption><span class="new">new</span> Tapping the draft makes the bubble <b>editable: dashed edge, caret, word count</b>. The count informs and never blocks. <b>Reply on X is the one primary action</b> and carries the text as edited.</figcaption>
+      <div class="x-field" style="height:420px;background:var(--sunk)"><div class="x-page" style="top:10px"><div class="x-pin"><b>@dev_maya</b> My agent rewrote half my app instead of asking me one question. How do you keep yours on a leash?</div><b class="x-pagehd">Workshop Tale <small>+5</small><span class="x-count">30 words</span></b><span class="x-ribbon">From your journal: 20,000 lines of tests</span><div class="x-write">Mine went the other way. It once wrote 20,000 lines of tests because it thought that was "a good idea"<i class="x-caret"></i></div><div class="x-pageacts"><span class="btn x-go">Reply on X</span><span class="btn">Say it rough</span><span class="btn">Close</span></div></div></div>
+      <figcaption><span class="new">new</span> <b>The journal page is where a reply is written.</b> It opens over the battle and dims it: <b>ring spine, the post pinned on top, a gold ribbon for the source, the text on ruled lines</b> with a caret and a word count. The count informs and never blocks. <b>Reply on X is the one primary action</b> and carries the text as written. The page is drawn with kit colours only, no art file.</figcaption>
     </figure>
     <figure class="surface pad">
       <div class="col" style="gap:8px"><div class="x-line"><span class="input"><span class="ph">What happened today?</span></span><span class="btn">Speak</span><span class="btn x-go">Add</span></div><div class="x-tree"><div class="x-skill"><img class="x-ic" src="../art/icons/shape-side.png" alt=""><div><b>Short contract, clear goal</b><p>I stopped writing giant specs I never read.</p></div><span class="tag">Lv 2</span></div><div class="x-skill lock"><img class="x-ic" src="../art/icons/shape-story.png" alt=""><div><b>20,000 lines of tests</b><p>An agent once wrote me 20,000 lines of tests.</p></div><span class="tag">rests 14</span></div></div></div>

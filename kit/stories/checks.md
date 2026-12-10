@@ -44,11 +44,11 @@
 | Q6.1 | A class skill is dealt only when a journal entry that is not resting or aged out matches the post, and the card names that entry; basic skills need no entry | not started | draft-on-the-spot |  |  |
 | Q6.2 | Building a round makes no Claude call for drafts; lifting a card makes exactly one call for that card, and lifting it again reuses the stored draft | not started | draft-on-the-spot |  |  |
 | Q6.3 | The draft call's brief holds the full post, the skill's rule, the one entry word for word and up to 3 of the player's own replies; a reply posted exactly as drafted is never an example | not started | draft-on-the-spot |  |  |
-| Q6.4 | Reply on X is an intent link carrying the bubble's text as edited; Posted stores that final text beside its draft; nothing posts for the player | not started | draft-on-the-spot |  |  |
+| Q6.4 | Reply on X is an intent link carrying the journal page's text as written; Posted stores that final text beside its draft; nothing posts for the player | not started | draft-on-the-spot |  |  |
 | Q6.5 | A rough line makes one call whose brief holds the post and the player's words and no journal entry; the result passes the same lint | not started | draft-on-the-spot |  |  |
 | Q6.6 | An entry used in a posted reply rests until 15 more replies are posted or 24 hours pass; an entry older than 30 days stops matching unless a keeper; numbers in engine/rules.mjs | not started | draft-on-the-spot |  |  |
 | Q6.7 | After Posted, a reply written from a rough line or by hand, or whose final text shares under half its words with its card draft, gets "Save to journal?" once; one tap saves it, ignoring it saves nothing | not started | draft-on-the-spot |  |  |
 | Q6.8 | Adding a line (typed or dictated) creates an entry with a kind and topic words and makes no Claude call | not started | draft-on-the-spot |  |  |
 | Q6.9 | An entry's level comes only from fetched outcomes of replies that used it; before any outcome it shows "checking" | not started | draft-on-the-spot |  |  |
 | Q6.10 | With fewer than 5 entries the Journal asks for more; a round still plays with the cards that can be dealt | not started | draft-on-the-spot |  |  |
-| Q6.11 | When the draft call fails, the bubble offers Retry and an empty editable bubble; a reply written by hand earns the same | not started | draft-on-the-spot |  |  |
+| Q6.11 | When the draft call fails, the bubble offers Retry and a blank journal page; a reply written by hand earns the same | not started | draft-on-the-spot |  |  |
