@@ -38,3 +38,38 @@ export const followerHandles = (response) =>
 
 /** The real follower count (the list can be a page short of it). */
 export const followerCount = (response) => response?.data?.followers_count ?? response?.followers_count ?? null;
+
+/** Post detail by id ($0.001): only for reply links the player pasted (Q5.9). */
+export const DETAIL = 'tikhub.x.twitter-web-fetch-tweet-detail';
+
+/**
+ * The one results search (Q4.5, Q5.1): the player's replies and replies to them since the oldest reply still
+ * waiting. Latest, so the player's own small replies are not filtered out as low-reach.
+ */
+export const resultsCall = (handle, since) => ({
+  endpoint_id: SEARCH,
+  params: {
+    keyword: `from:${handle} OR to:${handle} since_time:${Math.floor(since.getTime() / 1000)}`,
+    search_type: 'Latest',
+  },
+});
+
+const tweet = (t, author) => ({
+  id: String(t.tweet_id ?? t.id),
+  author,
+  conv: String(t.conversation_id ?? t.tweet_id ?? t.id),
+  at: new Date(t.created_at).toISOString(),
+  views: Number(t.views ?? 0),
+  text: String(t.text ?? ''),
+});
+
+/** Tweets of a search response, as the engine's results check reads them. */
+export const tweets = (response) =>
+  (response?.data?.timeline ?? []).filter((t) => t.type === 'tweet' && t.tweet_id).map((t) => tweet(t, t.screen_name));
+
+/** One pasted reply's detail; { id, gone: true } when X says it is no longer there, null when the call failed. */
+export const detailTweet = (response, id) => {
+  const d = response?.data;
+  if (!d?.status) return null;
+  return d.status === 'active' ? tweet(d, d.author?.screen_name) : { id, gone: true };
+};

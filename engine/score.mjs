@@ -1,5 +1,5 @@
 // Pure scoring: every function takes a save and returns a new one. No I/O.
-import { PENDING_TTL_H, XP } from './rules.mjs';
+import { PENDING_TTL_H, VIEW_MARKS, XP } from './rules.mjs';
 
 const HOUR = 3_600_000;
 
@@ -39,3 +39,14 @@ export function verify(save, foundIds, now = new Date()) {
 }
 
 export const pendingXp = (save) => save.pending.reduce((sum, p) => sum + p.xp, 0);
+
+/**
+ * What a posted reply has earned from X's real numbers (Q5.2): 5 once found, +5 at 100 views, +15 at 1,000,
+ * 25 for an author reply, plus its skill bonus and boon. A zero-XP reply (Q5.3), a lost one or an unfound one earns 0.
+ */
+export function replyXp(q) {
+  const o = q.out;
+  if (!o?.reply || o.gone || q.zero) return 0;
+  const marks = VIEW_MARKS.filter(([v]) => (o.views ?? 0) >= v).reduce((sum, [, k]) => sum + XP[k], 0);
+  return XP.questReply + (q.bonus ?? 0) + (q.boost ?? 0) + marks + (o.back ? XP.authorReply : 0);
+}

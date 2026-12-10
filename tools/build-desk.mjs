@@ -27,6 +27,7 @@ for (const dir of [
   'art/anim',
   'art/patrons',
   'art/enemies',
+  'art/camp',
 ])
   cpSync(dir, join(out, dir), { recursive: true });
 console.log(`desk built: ${out}`);

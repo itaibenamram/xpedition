@@ -45,13 +45,14 @@ test('Q1.4 Reply on X is an intent link carrying the draft', () => {
   assert.equal(url.searchParams.get('text'), 'Hi & bye');
 });
 
-test('Q1.5 Posted adds pending XP, Skip earns nothing and is kept', () => {
+test('Q1.5 Posted is a strike with XP promised at the return, Skip earns nothing and is kept', () => {
   let { save } = startRound(newSave(), { posts, drafts, size: 10, now });
   save = settle(save, '101', 'posted', now);
   save = settle(save, '102', 'skipped', now);
   save = settle(save, '101', 'posted', now);
   assert.equal(save.xp, 0);
-  assert.equal(pendingXp(save), 10);
+  assert.equal(pendingXp(save), 0);
+  assert.equal(save.rounds[0].quests[0].xp, 5);
   assert.deepEqual(
     save.rounds[0].quests.map((q) => q.status),
     ['posted', 'skipped', 'open'],
@@ -186,4 +187,11 @@ test('Q1.12 every draft passes its skill rule, and near-duplicate moves are drop
   });
   assert.equal(round.quests[0].moves.length, 1);
   assert.deepEqual(rejected[0].why, ['answer: too close to another move', 'blueprint: needs 2 steps']);
+});
+
+test('Q5.3 a draft with a link fails lint', () => {
+  const d = (draft) => lintDraft({ postId: '1', draft, confidence: 90 });
+  assert.deepEqual(d('Try my tool at https://example.com for this.'), ['link']);
+  assert.deepEqual(d('I wrote it up on xpedition.dev last week.'), ['link']);
+  assert.deepEqual(d('Ship the smallest working slice tonight.'), []);
 });

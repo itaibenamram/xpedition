@@ -1,6 +1,8 @@
 // Pure: lint Claude's drafts, build intent links, and keep the round in the save.
-import { BONUS, DIVERGE, LINT, STATS, skill, XP } from './rules.mjs';
-import { claim } from './score.mjs';
+import { enemyOf, weakTo } from './enemy.mjs';
+import { isRested } from './pace.mjs';
+import { BONUS, DIVERGE, LINT, QUALITY, STATS, skill, XP } from './rules.mjs';
+import { trail } from './trail.mjs';
 
 const words = (s) => s.trim().split(/\s+/).filter(Boolean);
 const opener = (s) => (s.toLowerCase().match(/[a-z0-9']+/g) ?? []).slice(0, LINT.openerWords).join(' ');
@@ -18,8 +20,13 @@ export function lintDraft(d, pastOpeners = []) {
   if (filler.length) why.push(`filler: ${filler.join(', ')}`);
   if (pastOpeners.includes(opener(d.draft))) why.push(`opener reused: ${opener(d.draft)}`);
   if (/[—#]/.test(d.draft)) why.push('em dash or hashtag');
+  if (hasLink(d.draft)) why.push('link');
   return why;
 }
+
+/** A link in a reply, written out or shortened by X (Q5.3). */
+export const hasLink = (s = '') =>
+  /https?:\/\/|\bwww\.|\b[a-z0-9-]+\.(com|io|dev|ai|app|co|so|net|org|xyz|ly|gg|me)\b/i.test(s);
 
 const lower = (s) => s.toLowerCase().match(/[a-z0-9']+/g) ?? [];
 const pairs = (s) => {
@@ -59,6 +66,28 @@ export function overlap(a, b) {
   return shared / Math.max(1, Math.min(A.size, B.size));
 }
 
+/** The draft a posted quest went out with. */
+const sent = (q) => q.moves?.[q.chosen ?? 0]?.draft ?? q.draft ?? '';
+
+/**
+ * Why a reply earns 0 XP, or null (Q5.3): it has a link, it shares over half its words with one of the
+ * last 20 posted replies, or it is the 3rd reply to one author that day.
+ */
+export function zeroWhy(save, q, text, at) {
+  if (hasLink(text)) return 'link';
+  const body = text.replace(/^(@\w+\s+)+/, '');
+  const posted = (save.rounds ?? [])
+    .flatMap((r) => r.quests)
+    .filter((x) => x.status === 'posted' && x.postId !== q.postId && x.settledAt)
+    .sort((a, b) => Date.parse(a.settledAt) - Date.parse(b.settledAt));
+  if (posted.slice(-QUALITY.repeatOf).some((x) => overlap(sent(x), body) > QUALITY.repeatShare)) return 'repeat';
+  const day = at.toISOString().slice(0, 10);
+  const same = posted.filter(
+    (x) => x.author?.toLowerCase() === q.author?.toLowerCase() && x.settledAt.startsWith(day) && !x.zero,
+  ).length;
+  return same >= QUALITY.sameAuthorPerDay ? 'author' : null;
+}
+
 /** X intent link that opens the composer with the draft (Q1.4). Posting stays with the player. */
 export const intentUrl = (postId, text) =>
   `https://x.com/intent/post?in_reply_to=${encodeURIComponent(postId)}&text=${encodeURIComponent(text)}`;
@@ -79,7 +108,24 @@ const movesOf = (d) => (Array.isArray(d.moves) ? d.moves : [{ skill: null, draft
  * Add a round to the save. Open quests carry over and count toward its size.
  * @returns {{ save: object, round: object, rejected: { postId: string, why: string[] }[] }}
  */
-export function startRound(save, { posts, drafts, size, now, costUsd = 0, searches = 0, claudeCalls = 1 }) {
+export function startRound(
+  save,
+  {
+    posts,
+    drafts,
+    size,
+    now,
+    costUsd = 0,
+    searches = 0,
+    claudeCalls = 1,
+    followers = 0,
+    day = now.toISOString().slice(0, 10),
+  },
+) {
+  // The zone and its gate decide the encounters (Q5.11, Q5.14); the day's first round lights the flame (Q5.8).
+  const zone = trail(followers);
+  const gate = !!zone?.gate;
+  const lit = !(save.rounds ?? []).some((r) => r.day === day);
   const byId = new Map(posts.map((p) => [p.id, p]));
   const carried = openQuests(save);
   const openers = pastOpeners(save);
@@ -128,6 +174,8 @@ export function startRound(save, { posts, drafts, size, now, costUsd = 0, search
       replies: post.replies,
       text: post.text,
       pool: post.pool,
+      kind: enemyOf(post).type,
+      enemy: gate ? null : enemyOf(post),
       moves,
       draft: moves[0].draft,
       intentUrl: moves[0].intentUrl,
@@ -149,18 +197,26 @@ export function startRound(save, { posts, drafts, size, now, costUsd = 0, search
     claudeCalls,
     combo: 0,
     bestCombo: 0,
+    day,
+    zone: zone?.to ?? null,
+    gate,
+    rested: isRested(save, now),
+    lit,
     quests: [...carried, ...quests],
   };
-  return { save: { ...save, rounds: [...rounds, round] }, round, rejected };
+  const playDays = [...new Set([...(save.playDays ?? []), day])].slice(-60);
+  return { save: { ...save, playDays, rounds: [...rounds, round] }, round, rejected };
 }
 
 /**
- * Posted or Skip on a quest (Q1.5, Q1.9). Posted claims pending XP plus the chosen move's bonus
- * (the ultimate pays once per round) and grows the round's combo; Skip earns nothing and resets it.
+ * Posted or Skip on a quest (Q1.5, Q5.6). Posted is the strike: it records the move, its bonus (the ultimate
+ * once per round), a weakness hit and any zero-XP reason, and grows the combo. Nothing is earned until the
+ * return (Q5.2). Skip earns nothing and resets the combo. When the round settles, its chest seals (Q5.4).
  */
 export function settle(save, postId, status, at = new Date(), move = 0) {
   if (status !== 'posted' && status !== 'skipped') throw new Error(`bad status: ${status}`);
   const posted = status === 'posted';
+  const boost = save.boost?.left ? save.boost : null;
   let hit = null;
   const rounds = (save.rounds ?? []).map((r) => {
     const i = r.quests.findIndex((q) => q.postId === postId && q.status === 'open');
@@ -169,21 +225,32 @@ export function settle(save, postId, status, at = new Date(), move = 0) {
     const m = q.moves?.[move] ?? q.moves?.[0];
     const ult = m && skill(m.skill)?.ult;
     const bonus = posted && m && !(ult && r.ultUsed) ? m.bonus : 0;
-    hit = { bonus, fresh: q.ageMin < STATS.freshMin };
+    hit = { fresh: q.ageMin < STATS.freshMin };
     const combo = posted ? (r.combo ?? 0) + 1 : 0;
+    const strike = posted
+      ? {
+          xp: XP.questReply + bonus + (boost?.xp ?? 0),
+          bonus,
+          ...(boost ? { boost: boost.xp } : {}),
+          weak: !!(q.enemy && m && weakTo(m.skill, q.enemy.type)),
+          zero: zeroWhy(save, q, m?.draft ?? q.draft ?? '', at),
+        }
+      : {};
     const quests = r.quests.with(i, {
       ...q,
       status,
       settledAt: at.toISOString(),
       ...(q.moves ? { chosen: move } : {}),
-      ...(posted ? { xp: XP.questReply + bonus } : {}),
+      ...strike,
     });
+    const settled = quests.every((x) => x.status !== 'open');
     return {
       ...r,
       quests,
       combo,
       bestCombo: Math.max(r.bestCombo ?? 0, combo),
       ...(posted && ult ? { ultUsed: true } : {}),
+      ...(settled ? { sealedAt: at.toISOString() } : {}),
     };
   });
   if (!hit) return save;
@@ -197,17 +264,24 @@ export function settle(save, postId, status, at = new Date(), move = 0) {
     days: [...new Set([...(save.days ?? []), today])].slice(-30),
   };
   // A patron's next-replies boon adds to each Posted reply while it lasts (flow 3).
-  const boost = save.boost?.left ? save.boost : null;
   if (boost && boost.left > 1) counted.boost = { ...boost, left: boost.left - 1 };
   else if (boost) delete counted.boost;
-  const bonus = hit.bonus + (boost ? boost.xp : 0);
-  return claim(counted, { id: postId, kind: 'questReply', at: at.toISOString(), bonus });
+  return counted;
 }
 
 /** Keep the save under the database's document cap: the latest rounds and pending actions only. */
 export const KEEP_ROUNDS = 10;
-export const compact = (save) => ({
-  ...save,
-  rounds: (save.rounds ?? []).slice(-KEEP_ROUNDS),
-  seen: save.seen.slice(-500),
+/** A round whose chest is still sealed is kept too, without the parts only an open round shows. */
+const slim = (r) => ({
+  ...r,
+  quests: r.quests.map(({ moves, text, intentUrl, why, confidence, ...q }) => ({ ...q, draft: sent({ moves, ...q }) })),
 });
+export const compact = (save) => {
+  const rounds = save.rounds ?? [];
+  const keep = rounds.filter((r, i) => i >= rounds.length - KEEP_ROUNDS || (r.sealedAt && !r.chest));
+  return {
+    ...save,
+    rounds: keep.map((r, i) => (i < keep.length - KEEP_ROUNDS ? slim(r) : r)),
+    seen: save.seen.slice(-500),
+  };
+};
