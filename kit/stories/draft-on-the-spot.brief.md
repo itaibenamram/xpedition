@@ -76,6 +76,7 @@ Weekly journal suggestions from the player's repos. Patron post drafts on the qu
 - Desktop Wide hand shows the same parts; no separate desktop screen here.
 - The journal page opens on a tap (the draft or Edit), not by itself; a draft can still be posted straight from the bubble.
 - The journal page takes the top half of the phone so the keyboard fits under it; on Desktop Wide it sits beside the hero.
+- The desk already opens the post bubble in place, with line breaks kept (PR 32). Step 9 moves that view onto the journal page and reuses PR 32's text handling; the pinned post is lower than the bubble's box so the writing lines fit.
 - The thin-journal number (5) only decides when the Journal asks for more; it never gates a card.
 
 ## Decided
