@@ -182,6 +182,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 }
 /* Tall screens: the ground sits higher so the fight clears the card hand. */
 @media (min-height:800px){.x-field{--ground:calc(var(--floor) + 96px)}}
+/* Big screens: the bubbles sit just over the heads they belong to, not pinned to the top of a tall sky. */
+@media (min-width:900px) and (min-height:960px){.says{top:auto;bottom:calc(var(--ground) + 272px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main class="x-field" id="field" aria-label="Battle">
