@@ -45,3 +45,20 @@ test('skip words match whole words and cashtags only', () => {
   assert.equal(pass.length, 1);
   assert.equal(skip.length, 0);
 });
+
+test('normalize keeps the post as written: line breaks stay, runs of spaces fold', () => {
+  const r = {
+    data: {
+      timeline: [
+        {
+          type: 'tweet',
+          tweet_id: '1',
+          screen_name: 'a',
+          created_at: 'Wed Dec 09 09:40:00 +0000 2026',
+          text: 'Line one  here\n\n\n\nLine   two\n',
+        },
+      ],
+    },
+  };
+  assert.equal(normalize(r)[0].text, 'Line one here\n\nLine two');
+});
