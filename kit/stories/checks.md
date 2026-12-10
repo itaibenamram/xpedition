@@ -52,3 +52,4 @@
 | Q6.9 | An entry's level comes only from fetched outcomes of replies that used it; before any outcome it shows "checking" | not started | draft-on-the-spot |  |  |
 | Q6.10 | With fewer than 5 entries the Journal asks for more; a round still plays with the cards that can be dealt | not started | draft-on-the-spot |  |  |
 | Q6.11 | When the draft call fails, the bubble offers Retry and a blank journal page; a reply written by hand earns the same | not started | draft-on-the-spot |  |  |
+| Q6.12 | Tapping the post bubble (enemy or boss) opens the journal page with the whole post as written: line breaks, links and a note for media kept, in a box of set height that scrolls; a draft for that post is written on the same page | not started | draft-on-the-spot |  |  |

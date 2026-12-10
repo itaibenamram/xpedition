@@ -649,6 +649,9 @@ button.x-stat { position: relative; }
 .x-page { position: absolute; z-index: 6; left: 8px; right: 8px; padding: 10px 12px 12px 34px; background: var(--say); color: var(--say-ink); border: 2px solid var(--say-ink); border-radius: var(--r-sm) var(--r) var(--r) var(--r-sm); box-shadow: 4px 4px 0 var(--say-ink), 0 0 0 999px var(--shade); font-size: 16px; }  /* the battle dims behind it */
 .x-page::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; border-right: 2px solid var(--say-ink); background: radial-gradient(circle, var(--say) 4px, transparent 4.5px) center 6px / 22px 28px repeat-y, var(--say-ink); }  /* ring spine */
 .x-page .x-pin { margin: 0 0 8px; padding: 6px 8px; border: 2px dashed var(--say-ink); border-radius: var(--r-sm); font-size: 13px; line-height: 1.35; }  /* the post, pinned on top so it stays in view */
+.x-page .x-pin.open { max-height: 216px; overflow-y: auto; white-space: pre-line; font-size: 15px; line-height: 1.45; }  /* the whole post, as written; set height, scrolls */
+.x-pin .x-meta { display: block; font-size: 12px; opacity: .7; white-space: normal; }
+.x-write .ph { opacity: .55; }
 .x-page .x-pagehd { display: block; font: 400 20px var(--font-display); }
 .x-page .x-pagehd small { font: inherit; opacity: .7; }
 .x-page .x-count { float: right; font: 400 14px var(--font-display); opacity: .7; }

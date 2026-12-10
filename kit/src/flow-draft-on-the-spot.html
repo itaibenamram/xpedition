@@ -7,7 +7,7 @@
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
 <meta name="kit:status" content="for approval">
-<meta name="kit:version" content="2">
+<meta name="kit:version" content="3">
 <meta name="kit:epic" content="v1 loop">
 <title>Flow · Draft on the spot, from my journal</title>
 <style>/*KIT_CSS*/</style>
@@ -144,6 +144,23 @@ roughBrief(post, words): same, with "rough" and no "entry"</pre>
         <div class="checks"><span class="check" data-check="Q6.11">Q6.11 a failed draft offers Retry and a blank journal page; a hand-written reply earns the same · not started</span></div>
       </div></div>
     </section>
+    <section class="step">
+      <div class="frame phone" style="height:754px"><div class="status"><span>9:41</span><span>XPedition</span></div><div class="x-field hand" style="height:720px"><div class="layer" style="background-image:url(../art/stages/stage_25_far.png)"></div><div class="layer" style="background-image:url(../art/stages/stage_25_mid.png)"></div><div class="layer" style="background-image:url(../art/stages/stage_25_ground.png)"></div><div class="x-plate me"><b>@yourhandle</b><small>Lv 5</small></div><div class="x-plate foe pic"><span class="x-portrait" style="background-image:url(../art/bosses/25_echo_wisp.png)" role="img" aria-label="Echo Wisp portrait"></span><div><b>Echo Wisp</b><small>10 HP</small><div class="x-track"><i class="boss" style="width:40%"></i></div></div></div><div class="x-trail" style="top:66px"><b class="on"></b><i class="on"></i><b class="on"></b><b class="me"></b><i></i><b></b><i></i><b></b><i></i><img src="../art/icons/bosses.png" alt="Echo Wisp at the end of the trail"></div><div class="sp-hero" style="left:-14px;bottom:200px;background-image:url(../art/anim/builder/male/idle.png)"></div><div class="x-pips" style="position:absolute;left:12px;right:12px;top:104px;z-index:3;justify-content:center"><i class="done"></i><i class="done"></i><i class="now"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><div class="x-enemy" style="right:40px;bottom:260px"><img src="../art/icons/shape-help.png" alt="Help enemy"><span class="x-type"><img class="x-ic" src="../art/icons/shape-help.png" alt="">Help</span><div class="x-track" style="width:96px;height:8px"><i class="boss" style="width:100%"></i></div><small class="xs">100 HP</small></div><div class="x-say foe short" style="left:96px;right:12px;top:128px"><b>@sam_builds<small>8.2k · 9 min</small></b><span class="t">3 things I learned shipping my first paid app: 1. Nobody reads the landing page</span></div><div class="x-page" style="top:56px"><div class="x-pin open"><b>@sam_builds</b><span class="x-meta">8.2k followers · 9 min · 14 replies</span>3 things I learned shipping my first paid app:
+
+1. Nobody reads the landing page
+2. My first 10 users came from replies, not posts
+3. The pricing page took longer than the product
+
+Most of what I planned for never mattered. The boring parts did.
+
+What did your first launch teach you?
+<span class="x-meta">1 image · see it on X</span></div><div class="x-write" style="min-height:84px"><span class="ph">Lift a card to draft here, or just write.</span></div><div class="x-pageacts"><span class="btn x-go">Write my own</span><span class="btn">Open on X</span><span class="btn">Close</span></div></div><div class="x-hand"><div class="x-skillcard"><span class="x-bonus">+5</span><img class="x-ic" src="../art/icons/shape-story.png" alt="">Workshop Tale<small>20k tests</small></div><div class="x-skillcard"><span class="x-bonus">+5</span><span class="x-weak">x2</span><img class="x-ic" src="../art/icons/shape-help.png" alt="">Blueprint<small>plan first</small></div><div class="x-skillcard"><img class="x-ic" src="../art/icons/replies.png" alt="">Answer<small>straight</small></div><div class="x-skillcard lock"><img class="x-ic" src="../art/icons/posts.png" alt="">Show the Build<small>GRIT 30</small></div></div><div class="x-tabbar"><span class="on"><img class="x-ic" src="../art/icons/quests.png" alt="quests"></span><span class=""><img class="x-ic" src="../art/icons/loot.png" alt="loot"></span><span class=""><span class="x-herobtn"><img src="../art/logo/xp_icon.png" alt="Hero"></span></span><span class=""><img class="x-ic" src="../art/icons/achievements.png" alt="achievements"></span><span class=""><img class="x-ic" src="../art/icons/settings.png" alt="settings"></span></div></div></div>
+      <div class="cap"><span class="num">9</span><div>
+        <h3>Read the whole post</h3>
+        <p>A bubble only fits a few lines. Tapping the post bubble, an enemy's or the boss's, opens the journal page with the whole post pinned on top <b>as it was written</b>: line breaks and lists kept, links shown, media named with a way to see it on X. The pinned post has a set height and scrolls, so even a long post leaves room to write on a phone. From here the player can lift a card (the draft lands on the lines under the post), write their own, or close. When the page is opened from a draft, as in step 3, tapping the pinned post opens it the same way.</p>
+        <div class="checks"><span class="check" data-check="Q6.12">Q6.12 tapping the post bubble opens the journal page with the whole post as written, in a box of set height that scrolls; the draft is written on the same page · not started</span></div>
+      </div></div>
+    </section>
   </div>
 
   <table class="needs">
@@ -201,6 +218,7 @@ changed kit/kit.css, kit/src/kit.html  kit 1.14: bubble load line, journal page,
   <section id="changed">
     <h2 class="sec-hd">Changed</h2>
     <table class="tbl"><tr><th>Was</th><th>Now</th><th>Why</th></tr>
+      <tr><td>v2: a long post was cut short in the bubble, with no way to read the rest</td><td>v3: tapping the post bubble opens the journal page with the whole post, formatted, in a box of set height that scrolls (new step 9, new check Q6.12)</td><td>Itai, on the live desk: "This needs to be a set height and scrollable so I can read it on mobile. Better yet, pressable so it opens and I see the formatted message... Will work with the changes we're doing to the reply message edits."</td></tr>
       <tr><td>v1: the draft was edited inside the hero's bubble (dashed edge, caret)</td><td>v2: tapping the draft or Edit opens the journal page, a ruled paper page with a ring spine, the post pinned on top and a ribbon naming the entry (step 3, Q6.4 reworded)</td><td>Itai: "where does the user edits? seems like it's not editable... I envisioned a stylized editor (like journal for writing) before posting... something unique"</td></tr>
       <tr><td>v1: Say it rough and Write my own used the bubble</td><td>v2: both write on the same journal page (steps 4 and 8, Q6.11 reworded)</td><td>Same comment: one place to write before posting</td></tr>
     </table>
@@ -218,7 +236,7 @@ changed kit/kit.css, kit/src/kit.html  kit 1.14: bubble load line, journal page,
       <li>Where does the "What happened today?" box live? Proposed: in the Journal and at camp between rounds, since camp is where the player rests.</li>
       <li>A draft on lift takes a few seconds. Proposed: show the skeleton, measure in the build, and pre-draft the first card of the next encounter only if a draft takes over 4 seconds.</li>
       <li>Should a reply posted exactly as drafted ever be an example? Proposed: no, so the writer never learns from its own text.</li>
-      <li>(added while drawing) Does the rule "at most 4 of the last 10 posted replies use a journal entry" need its own check? Proposed: yes, as Q6.12 at build, once the number is confirmed in play.</li>
+      <li>(added while drawing) Does the rule "at most 4 of the last 10 posted replies use a journal entry" need its own check? Proposed: yes, as Q6.13 at build, once the number is confirmed in play.</li>
       <li>(added while drawing) Does a rough-line or hand-written reply earn a class bonus? Proposed: no, it counts as a basic move.</li>
       <li>(v2) Should the journal page open by itself as soon as the draft is ready? Proposed: no, on a tap, so a good draft still posts in one tap.</li>
       <li>(v2) Should the page get its own art from the artist (paper, spine, ribbon)? Proposed: ship v1 drawn with kit colours, and ask the artist for a paper texture later.</li>

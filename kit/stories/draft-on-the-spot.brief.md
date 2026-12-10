@@ -12,7 +12,7 @@ stores_data: yes
 epic: v1 loop
 status: for approval
 prs: []
-version: 2
+version: 3
 ---
 
 ## Story
@@ -31,6 +31,7 @@ Starts from: Desk › Battle › an encounter (the enemy or boss has said the po
 6. The Journal: Hero › Journal lists my entries with kind, level and who is resting; a "What happened today?" box adds a line, typed or dictated (Q6.6, Q6.8, Q6.9)
 7. A thin journal: under 5 entries the Journal asks for more; class cards are dealt only where an entry matches and basics always play; nothing blocks the round (Q6.10)
 8. The draft could not be written: the bubble says so, with Retry and a blank journal page to write my own (Q6.11)
+9. Read the whole post: tapping the post bubble opens the journal page with the post in full and formatted, in a box of set height that scrolls; the reply is written under it (Q6.12)
 
 Checks:
 - Q6.1 A class skill is dealt only when a journal entry that is not resting or aged out matches the post, and the card names that entry; basic skills (Answer, Add) need no entry. Proof: match test.
@@ -44,6 +45,7 @@ Checks:
 - Q6.9 An entry's level comes only from fetched outcomes of replies that used it (author replies and follows); before any outcome it shows "checking". Proof: journal test.
 - Q6.10 With fewer than 5 entries the Journal asks for more; a round still plays with the cards that can be dealt. Proof: desk test.
 - Q6.11 When the draft call fails, the bubble offers Retry and a blank journal page; a reply written by hand earns the same as any other. Proof: desk test.
+- Q6.12 Tapping the post bubble (enemy or boss) opens the journal page with the whole post as written: line breaks, links and a note for media kept, in a box of set height that scrolls; a draft for that post is written on the same page. Proof: desk test.
 
 ## Data model
 
@@ -85,7 +87,7 @@ Weekly journal suggestions from the player's repos. Patron post drafts on the qu
 - Where does the "What happened today?" box live? Proposed: in the Journal and at camp between rounds, since camp is where the player rests.
 - A draft on lift takes a few seconds. Proposed: show the skeleton, measure in the build, and pre-draft the first card of the next encounter only if a draft takes over 4 seconds.
 - Should a reply posted exactly as drafted ever be an example? Proposed: no, so the writer never learns from its own text.
-- (added while drawing) Does the rule "at most 4 of the last 10 posted replies use a journal entry" need its own check? Proposed: yes, as Q6.12 at build, once the number is confirmed in play.
+- (added while drawing) Does the rule "at most 4 of the last 10 posted replies use a journal entry" need its own check? Proposed: yes, as Q6.13 at build, once the number is confirmed in play.
 - (v2) Should the journal page open by itself as soon as the draft is ready? Proposed: no, on a tap, so a good draft still posts in one tap.
 - (v2) Should the page get its own art from the artist (paper, spine, ribbon)? Proposed: ship v1 drawn with kit colours, and ask the artist for a paper texture later.
 - (added while drawing) Does a rough-line or hand-written reply earn a class bonus? Proposed: no, it counts as a basic move.
@@ -95,3 +97,4 @@ Weekly journal suggestions from the player's repos. Patron post drafts on the qu
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
 | v1 | 2026-12-10 | for approval | Itai: "where does the user edits? seems like it's not editable... I envisioned a stylized editor (like journal for writing) before posting... something unique" | |
+| v2 | 2026-12-10 | for approval | Itai, on the live desk's post bubble: "This needs to be a set height and scrollable so I can read it on mobile. Better yet, pressable so it opens and I see the formatted message... Will work with the changes we're doing to the reply message edits." | |
