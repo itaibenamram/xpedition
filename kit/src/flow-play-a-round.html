@@ -7,7 +7,7 @@
 <meta name="kit:type" content="flow">
 <meta name="kit:preset" content="blueprint">
 <meta name="kit:status" content="in development">
-<meta name="kit:version" content="7">
+<meta name="kit:version" content="8">
 <meta name="kit:epic" content="v1 loop">
 <title>Flow · Play a round of replies</title>
 <style>/*KIT_CSS*/</style>
@@ -117,7 +117,7 @@ Player -> Stats : earns
       <div class="cap"><span class="num">1</span><div>
         <h3>Next round</h3>
         <p>Next round is the main button of the battle when no encounter is open. While the engine builds the round, the boss's speech bubble and the three cards show skeletons. Round 2 of 5, Medium, 10 encounters.</p>
-        <div class="checks"><span class="check" data-check="Q1.1">Q1.1 a round spends one Claude call and no new searches when the pool is under an hour old · done</span></div>
+        <div class="checks"><span class="check" data-check="Q1.1">Q1.1 a round spends no Claude call until a card is lifted, and no new searches when the pool is under an hour old · done</span></div>
       </div></div>
     </section>
 
@@ -126,7 +126,7 @@ Player -> Stats : earns
       <div class="cap"><span class="num">2</span><div>
         <h3>The boss says the post</h3>
         <p>The battle fills the phone. The round's encounters come one at a time (pips on top, D-10): the boss speaks the post in a speech bubble with the author, followers and age. Your skills are a hand of cards: the three unlocked skills that fit this post, class skills marked +5, and the next locked skill face down with its lock. Swipe the bubble sideways to move between encounters. A long post shows 4 lines; tap the bubble for the rest.</p>
-        <div class="checks"><span class="check" data-check="Q1.2">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · done</span><span class="check" data-check="Q1.8">Q1.8 up to 3 unlocked skills, at least one from the class, from the one call · done</span></div>
+        <div class="checks"><span class="check" data-check="Q1.2">Q1.2 no quest targets a follower, a past round's post, or a post older than 60 minutes · done</span><span class="check" data-check="Q1.8">Q1.8 up to 3 unlocked skills dealt when the round is built; each is drafted when its card is lifted · done</span></div>
       </div></div>
     </section>
 
@@ -195,7 +195,7 @@ Player -> Stats : earns
       <div class="cap"><span class="num">8</span><div>
         <h3>Desktop: Wide hand</h3>
         <p>The phone game made wide, nothing else (D-12): the same stage and card hand, bigger cards with number keys 1-4, the boss says the post and the hero says the chosen draft. Reply on X and Skip sit small on the hero's bubble; Enter replies, arrows move between encounters. The phone's command bar docks under the cards, hero crest in the middle. No sidebar: the hero, loot and chronicle open as windows over the paused stage.</p>
-        <div class="checks"><span class="check" data-check="Q1.3">Q1.3 every draft shown passed the engine's lint · done</span><span class="check" data-check="Q1.8">Q1.8 up to 3 unlocked skills, at least one from the class, from the one call · done</span></div>
+        <div class="checks"><span class="check" data-check="Q1.3">Q1.3 every draft shown passed the engine's lint · done</span><span class="check" data-check="Q1.8">Q1.8 up to 3 unlocked skills dealt when the round is built; each is drafted when its card is lifted · done</span></div>
       </div></div>
     </section>
   </div>
@@ -239,7 +239,7 @@ kit/kit.css, kit/src/kit.html  changed  kit 1.4: .x-moves, .x-move(.lock), .x-bo
   <h2 class="sec-hd">What this flow needs</h2>
   <table class="needs">
     <tr><th>Check</th><th>What the screen shows</th><th>Today</th></tr>
-    <tr><td class="mono">Q1.1, Q1.6, Q1.7</td><td>One Claude call per round, its cost, and no call on an empty pool</td><td><span class="chip ok">done</span></td></tr>
+    <tr><td class="mono">Q1.1, Q1.6, Q1.7</td><td>No Claude call to build a round, its cost, and no call on an empty pool</td><td><span class="chip ok">done</span></td></tr>
     <tr><td class="mono">Q1.2, Q1.3</td><td>Only fresh, new, linted quests reach the desk</td><td><span class="chip ok">done</span></td></tr>
     <tr><td class="mono">Q1.4, Q1.5</td><td>Intent links, Posted or Skip, "checking" XP</td><td><span class="chip ok">done</span></td></tr>
     <tr><td class="mono">Q1.8 to Q1.12</td><td>Skills, locks, class bonus, combo, round chest, distinct drafts</td><td><span class="chip">not started</span></td></tr>
@@ -247,6 +247,11 @@ kit/kit.css, kit/src/kit.html  changed  kit 1.4: .x-moves, .x-move(.lock), .x-bo
 
   <section id="changed">
     <h2 class="sec-hd">Changed</h2>
+    <table class="tbl"><tr><th>Was (v7)</th><th>Now (v8)</th><th>Why</th></tr>
+      <tr><td>A round spends one Claude call that drafts every move (Q1.1)</td><td>Building a round spends no Claude call; a draft is written when its card is lifted, one call per card (Q1.1, flow 6 Q6.2)</td><td>Itai approved flow 6 "Draft on the spot, from my journal": "lets do it - we'll change if it doesn't work out." Code: the brief is per card, <span class="mono">xp apply</span> and the round brief are gone</td></tr>
+      <tr><td>Up to 3 skills, at least one from the class, all drafted in the one call (Q1.8)</td><td>Up to 3 unlocked skills dealt when the round is built; a class skill is dealt only with a matching journal entry (flow 6 Q6.1), so a hand can be basics only</td><td>Same approval. The class card now needs real material from the journal</td></tr>
+      <tr><td>The draft is edited on X</td><td>The draft is edited on the journal page in the desk before Reply on X (flow 6, steps 4 and 5)</td><td>Itai: "I envisioned a stylized editor (like journal for writing) before posting"</td></tr>
+    </table>
     <table class="tbl"><tr><th>Was (v6)</th><th>Now (v7)</th><th>Why</th></tr>
       <tr><td>Stage on top, the encounter as a card below it</td><td>Phone: the battle fills the screen; the boss says the post in a speech bubble, the hero says the draft (D-11)</td><td>Itai: "something in the screen layout is missing the main game and interaction between the characters and the posting action"; "making the boss talk the post is kinda genius"</td></tr>
       <tr><td>Skill buttons inside the card</td><td>Skills are a hand of cards; lift one to read its draft, swipe it up to reply on X; the locked skill lies face down</td><td>Itai: "lets optimize Card hand for mobile"</td></tr>

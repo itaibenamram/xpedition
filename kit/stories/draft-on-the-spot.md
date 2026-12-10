@@ -5,7 +5,7 @@ Status: in development · version 3 · preset blueprint
 
 Epic: #v1 loop
 
-Proof: 0 of 12 proven · 12 not started
+Proof: 0 of 12 proven · 12 unproven
 
 ## Story
 
@@ -16,27 +16,27 @@ As a player, my replies come from what I really know and did, not from a guess a
 Starts from: Desk › Battle › an encounter (the enemy or boss has said the post)
 
 1. **A loaded hand.** The enemy says the post. Each class card now names the journal entry it carries under the skill name: Workshop Tale carries "20k tests", Blueprint carries "plan first". Ship Log has no entry that fits this post, so it is not dealt. Answer is a basic card and needs no entry. Nothing has been written yet: the round was built with no draft call.
-   - [ ] `Q6.1` A class skill is dealt only when a journal entry that is not resting or aged out matches the post, and the card names that entry; basic skills need no entry
+   - [ ] `Q6.1` A class skill is dealt only when a journal entry that is not resting or aged out matches the post, and the card names that entry; basic skills need no entry (unproven)
 2. **Lift a card, the draft is written now.** Lifting Workshop Tale makes one Claude call for this card only. The hero's bubble names the entry and shows a skeleton while the draft is written from the full post, the skill's rule, the entry word for word and up to 3 replies the player really posted. Lifting Blueprint makes its own call; coming back to Workshop Tale shows the stored draft, with no new call.
-   - [ ] `Q6.2` Building a round makes no Claude call for drafts; lifting a card makes exactly one call for that card, and lifting it again reuses the stored draft
-   - [ ] `Q6.3` The draft call's brief holds the full post, the skill's rule, the one entry word for word and up to 3 of the player's own replies; a reply posted exactly as drafted is never an example
+   - [ ] `Q6.2` Building a round makes no Claude call for drafts; lifting a card makes exactly one call for that card, and lifting it again reuses the stored draft (unproven)
+   - [ ] `Q6.3` The draft call's brief holds the full post, the skill's rule, the one entry word for word and up to 3 of the player's own replies; a reply posted exactly as drafted is never an example (unproven)
 3. **Write on the journal page.** Once the draft is there, the bubble shows it with Reply on X, Edit and Skip. Tapping the draft or Edit opens the hero's journal page over the battle: ruled paper with a ring spine, the post pinned on top so it stays in view, a gold ribbon naming the journal entry the draft came from, and the draft on the lines with a caret and a word count. This is where the player writes. Here they added "once" and the quote marks. The page sits in the top half so the phone keyboard fits under it. Reply on X opens X with exactly this text; Close goes back to the battle and keeps what was written. A draft stays at 40 words by lint; the player's own text is only counted, never blocked.
-   - [ ] `Q6.4` Reply on X is an intent link carrying the journal page's text as written; Posted stores that final text beside its draft; nothing posts for the player
+   - [ ] `Q6.4` Reply on X is an intent link carrying the journal page's text as written; Posted stores that final text beside its draft; nothing posts for the player (unproven)
 4. **Say it rough.** The Workshop Tale draft is not what the player means here, so they tap Say it rough on the journal page. A one-line box under the paper takes a few typed or dictated words: "short contract, clear goal, no giant specs". Tidy makes one call that turns only those words into a reply to this post; no journal entry goes into it. The result lands on the lines, the ribbon says it came from the player's words, and it passed the same lint as any draft. The player can keep writing on it, or change the words and tap Tidy again. A rough reply belongs to no skill, so no card is lifted and it earns no class bonus.
-   - [ ] `Q6.5` A rough line makes one call whose brief holds the post and the player's words and no journal entry; the result passes the same lint
+   - [ ] `Q6.5` A rough line makes one call whose brief holds the post and the player's words and no journal entry; the result passes the same lint (unproven)
 5. **Posted keeps my words.** After Reply on X the bubble asks Posted or Skip, as in play-a-round. Posted plays the strike as in story 5 and stores the final text beside the draft it came from. This reply came from a rough line and the journal has nothing on this topic, so the bubble asks once whether to save it as a journal entry. Save adds it (the player can trim it later); Not now, or just moving on, saves nothing and never asks again for this reply.
-   - [ ] `Q6.4` Reply on X is an intent link carrying the journal page's text as written; Posted stores that final text beside its draft; nothing posts for the player
-   - [ ] `Q6.7` After Posted, a reply written from a rough line or by hand, or whose final text shares under half its words with its card draft, gets "Save to journal?" once; one tap saves it, ignoring it saves nothing
+   - [ ] `Q6.4` Reply on X is an intent link carrying the journal page's text as written; Posted stores that final text beside its draft; nothing posts for the player (unproven)
+   - [ ] `Q6.7` After Posted, a reply written from a rough line or by hand, or whose final text shares under half its words with its card draft, gets "Save to journal?" once; one tap saves it, ignoring it saves nothing (unproven)
 6. **The Journal.** Hero › Journal sits between Skills and Chronicle. The box on top adds a line, typed or dictated. The first row was saved a moment ago from the reply in step 5: the script gave it a kind (Take) and topic words with no Claude call, and it says "checking" until an outcome is fetched. Each journal entry shows its kind, the player's words and its state. A level comes only from author replies and follows on replies that used the entry. "rests 9" was used and waits for 9 more posted replies or 24 hours. "aged out" is over 30 days old and no longer matches posts; a keeper never ages out. Tapping an entry opens it to edit its words or kind.
-   - [ ] `Q6.6` An entry used in a posted reply rests until 15 more replies are posted or 24 hours pass; an entry older than 30 days stops matching unless a keeper; numbers in engine/rules.mjs
-   - [ ] `Q6.8` Adding a line (typed or dictated) creates an entry with a kind and topic words and makes no Claude call
-   - [ ] `Q6.9` An entry's level comes only from fetched outcomes of replies that used it; before any outcome it shows "checking"
+   - [ ] `Q6.6` An entry used in a posted reply rests until 15 more replies are posted or 24 hours pass; an entry older than 30 days stops matching unless a keeper; numbers in engine/rules.mjs (unproven)
+   - [ ] `Q6.8` Adding a line (typed or dictated) creates an entry with a kind and topic words and makes no Claude call (unproven)
+   - [ ] `Q6.9` An entry's level comes only from fetched outcomes of replies that used it; before any outcome it shows "checking" (unproven)
 7. **A thin journal.** With fewer than 5 entries the Journal shows how many are missing and what kind of line helps. The number gates nothing: a round still plays, a class card is dealt wherever one of the few entries matches the post, and every post keeps its basic cards.
-   - [ ] `Q6.10` With fewer than 5 entries the Journal asks for more; a round still plays with the cards that can be dealt
+   - [ ] `Q6.10` With fewer than 5 entries the Journal asks for more; a round still plays with the cards that can be dealt (unproven)
 8. **The draft could not be written.** When the Claude call fails or times out, the bubble says so. Retry makes the call again; Write my own opens a blank journal page with the same Reply on X. A reply written by hand counts like any other, and it becomes one of the player's examples.
-   - [ ] `Q6.11` When the draft call fails, the bubble offers Retry and a blank journal page; a reply written by hand earns the same
+   - [ ] `Q6.11` When the draft call fails, the bubble offers Retry and a blank journal page; a reply written by hand earns the same (unproven)
 9. **Read the whole post.** A bubble only fits a few lines. Tapping the post bubble, an enemy's or the boss's, opens the journal page with the whole post pinned on top as it was written: line breaks and lists kept, links shown, media named with a way to see it on X. The pinned post has a set height and scrolls, so even a long post leaves room to write on a phone. From here the player can lift a card (the draft lands on the lines under the post), write their own, or close. When the page is opened from a draft, as in step 3, tapping the pinned post opens it the same way. Today the desk already opens the bubble in place with line breaks kept (PR 32); this step moves that reading view onto the journal page and reuses its text handling, with a lower box so the writing lines still fit.
-   - [ ] `Q6.12` Tapping the post bubble (enemy or boss) opens the journal page with the whole post as written: line breaks, links and a note for media kept, in a box of set height that scrolls; a draft for that post is written on the same page
+   - [ ] `Q6.12` Tapping the post bubble (enemy or boss) opens the journal page with the whole post as written: line breaks, links and a note for media kept, in a box of set height that scrolls; a draft for that post is written on the same page (unproven)
 
 ## Data model
 
