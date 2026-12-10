@@ -314,7 +314,9 @@ function bar(){const unc=S.loot.filter(l=>!S.claimed.includes(l.id)).length;
 function over(){const o=$('over');o.hidden=tab==='quests';if(o.hidden)return;
  const title={loot:['loot','Loot'],hero:['classes',S.handle],achievements:['achievements','Badges'],settings:['settings','Settings']}[tab];
  o.innerHTML=`<h2>${icon(title[0])}${esc(title[1])}</h2>`+({loot,hero:heroView,achievements:badges,settings:setView})[tab]()}
-function loot(){return !S.loot.length?'<div class="box empty"><b>No loot yet</b>New followers show up here after a round checks your replies.</div>':'<div class="list">'+S.loot.map(l=>{const c=S.claimed.includes(l.id),col=l.conf==='direct'?'var(--xp)':l.conf==='likely'?'var(--acc)':'var(--mute)',xp=l.conf==='other'?25:100;
+function loot(){if(!S.loot.length)return '<div class="box empty"><b>No loot yet</b>New followers drop here when Next round refreshes your follower list.</div>';
+ if(S.live)return '<div class="list">'+S.loot.map(l=>`<div class="loot">${CH}<div><div class="who">@${esc(l.h)} followed you</div><p>${esc(new Date(l.at).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</p></div><a class="btn" href="https://x.com/${esc(l.h)}" target="_blank" rel="noopener">Profile</a></div>`).join('')+'</div>';
+ return '<div class="list">'+S.loot.map(l=>{const c=S.claimed.includes(l.id),col=l.conf==='direct'?'var(--xp)':l.conf==='likely'?'var(--acc)':'var(--mute)',xp=l.conf==='other'?25:100;
  return `<div class="loot">${CH}<div><div class="who">@${esc(l.h)} followed you<span class="conf" style="color:${col}">${l.conf}</span></div><p>${esc(l.how)}</p></div>${c?`<span class="meta">+${xp} XP claimed</span>`:`<button class="btn gold" data-claim="${l.id}" data-xp="${xp}">Claim +${xp}</button>`}</div>`}).join('')+'</div>'}
 function badges(){const lv=lvOf(S.xp),tile=(got,img,name,rule,have,need)=>`<div class="ach ${got?'got':''}">${img}<b>${name}</b><p>${rule}</p>${got?'<span class="meta" style="color:var(--acc)">Earned</span>':`<div class="x-track"><i style="width:${Math.min(100,have/need*100)}%;--c:var(--acc)"></i></div><span class="meta">${have} / ${need}</span>`}</div>`;
  return '<div class="achs">'+GEAR.map(g=>{const have=g[2]==='lv'?lv:S.followers;return tile(have>=g[0],icon(g[3],'l'),g[1],g[2]==='lv'?`Reach level ${g[0]}`:`${g[0]} followers`,have,g[0])}).join('')
@@ -345,13 +347,16 @@ function chronicle(){const cur=curBoss()[0];
 const ANIM_CLS={builder:'builder',scout:'archer',sage:'wizard',jester:'jester',duelist:'knight'};
 const heroStrip=k=>`../art/anim/${ANIM_CLS[cls().id]||'builder'}/${S.look||'male'}/${k}.png`;
 function heroAnim(){return `<div class="anim-hero" id="heroSpr" style="background-image:url(${heroStrip('idle')})"></div>`}
-/* Play one strip once, then return to idle (or hold the last frame). */
-function play(el,url,idle,mode='once'){if(!el)return Promise.resolve();return new Promise(res=>{el.dataset.busy='1';const base=el.className.replace(/ (once|hold)/g,'');el.className=base;void el.offsetWidth;el.style.backgroundImage=`url(${url})`;el.className=base+' '+mode;
- el.addEventListener('animationend',()=>{if(mode==='once'){el.className=base;el.style.backgroundImage=`url(${idle})`}delete el.dataset.busy;res()},{once:true})})}
+/* Play one strip once, then return to idle (or hold the last frame). It always settles: with reduced motion or a hidden tab
+   no animationend comes, and a sprite left busy kept the old boss and stage on screen for good. */
+function play(el,url,idle,mode='once'){if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return Promise.resolve();return new Promise(res=>{el.dataset.busy='1';const base=el.className.replace(/ (once|hold)/g,'');el.className=base;void el.offsetWidth;el.style.backgroundImage=`url(${url})`;el.className=base+' '+mode;
+ let t=0;const end=()=>{if(t<0)return;clearTimeout(t);t=-1;if(mode==='once'){el.className=base;el.style.backgroundImage=`url(${idle})`}delete el.dataset.busy;res()};
+ el.addEventListener('animationend',end,{once:true});t=setTimeout(end,1500)})}
 const heroDo=k=>play($('heroSpr'),heroStrip(k),heroStrip('idle'),k==='victory'?'hold':'once');
 const bossDo=k=>{const f=$('foe'),a=f.dataset.art;return a?play(f,`../art/anim/bosses/${a}_${k}.png`,`../art/anim/bosses/${a}_idle.png`,k==='defeat'?'hold':'once'):Promise.resolve()};
 /* Since your last visit: each new follower is a hit on the boss; a crossed milestone is fought on its own stage before the desk moves on. */
-async function awayReport(prev){if(prev==null||S.followers<=prev)return;const gained=S.followers-prev,b=BOSSES.find(x=>x[0]>prev),won=b&&S.followers>=b[0]&&BOSS_ART[b[0]];
+async function awayReport(prev){if(prev==null||S.followers<=prev)return;try{localStorage.setItem('xp.seenFollowers',String(S.followers))}catch{}
+ const gained=S.followers-prev,b=BOSSES.filter(x=>x[0]>prev&&x[0]<=S.followers&&BOSS_ART[x[0]]).at(-1),won=!!b;
  if(won){const f=$('foe');f.dataset.busy='1';f.dataset.art=BOSS_ART[b[0]];f.style.backgroundImage=`url(../art/anim/bosses/${BOSS_ART[b[0]]}_idle.png)`;foot(b[0]);$('bossPlateName').textContent=b[1];stageArt(b[0])}fx($('foe'),`+${gained} follower${gained>1?'s':''}`);
  await heroDo('attack');await bossDo('hit');if(won){await bossDo('defeat');await heroDo('victory');setTimeout(()=>{delete $('foe').dataset.busy;render()},1200)}}
 window.xpAway=awayReport;
@@ -383,7 +388,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
 document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(i){const b=$('statsBox');i.setAttribute('aria-expanded',b.classList.toggle('info'));return}
  const s=e.target.closest('button.st');if(s){const o=!s.classList.contains('open');document.querySelectorAll('button.st.open').forEach(x=>{x.classList.remove('open');x.setAttribute('aria-expanded','false')});if(o){s.classList.add('open');s.setAttribute('aria-expanded','true')}return}
  const t=e.target.closest('[data-diff],[data-round],[data-t],[data-hv],[data-more],[data-cur],[data-move],[data-ask],[data-posted],[data-skip],[data-undo],[data-claim],[data-cls],[data-visit],[data-boon],[data-accept],[data-vposted]');if(!t)return;
- if(t.dataset.t){tab=tab===t.dataset.t?'quests':t.dataset.t}
+ if(t.dataset.t){tab=tab===t.dataset.t?'quests':t.dataset.t;if(tab==='loot'&&S.live)S.claimed=S.loot.map(l=>l.id)}
  else if(t.dataset.hv){S.hv=t.dataset.hv}
  else if(t.dataset.more){S.more=S.more===t.dataset.more?null:t.dataset.more}
  else if(t.dataset.cur){S.dir=S.quests.findIndex(q=>q.id===t.dataset.cur)-S.quests.findIndex(q=>q.id===S.shown);S.cur=t.dataset.cur;S.lift=null}
@@ -400,7 +405,7 @@ document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(
   const done=sv=>{const p=sv.pending.at(-1);if(sv.pending.length>before){S.pending+=p.xp;S.today.posts++;setTimeout(()=>{heroDo('attack');fx($('hero'),`+${p.xp} XP checking`)},50)}S.save=sv;S.visit=undefined;render()};
   if(window.xpLive?.posted){window.xpLive.posted(day,n).then(done).catch(()=>{});return}done(E.postVisit(S.save,day,n));return}
  else if(t.dataset.diff){S.diff=t.dataset.diff}
- else if(t.dataset.round){tab='quests';S.lift=null;if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render()}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';t.insertAdjacentHTML('afterend',`<small>Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</small>`)});return}
+ else if(t.dataset.round){tab='quests';S.lift=null;if(window.xpLive){t.disabled=true;t.textContent='Drafting…';window.xpLive.next().then(r=>{if(r.empty){const prev=S.followers;if(r.player)live(r.player,{rounds:S.round?[S.round]:[]});S.quests=[];S.nextPoolMin=r.nextPoolMin;render();if(S.followers>prev)awayReport(prev)}else show(r.save,r.player)}).catch(err=>{t.disabled=false;t.textContent='Next round';t.insertAdjacentHTML('afterend',`<small>Round failed: ${esc(err?.code||err?.message||'error')}. Try again.</small>`)});return}
   S.today.round++;S.quests=S.quests.filter(q=>!S.done[q.id]);S.done={};S.asked={};S.combo=0;S.best=0}
  else if(t.dataset.undo){const q=S.quests.find(x=>x.id===t.dataset.undo);if(S.done[q.id]==='posted'){S.pending=Math.max(0,S.pending-q.xp);S.today.replies--}delete S.done[q.id];delete S.asked[q.id];S.cur=q.id;tap(q.id,'open')}
  else if(t.dataset.claim){S.claimed.push(t.dataset.claim);gain(t,+t.dataset.xp)}
@@ -409,12 +414,12 @@ document.addEventListener('click',e=>{const i=e.target.closest('#statsInfo');if(
 /* Live play (D-7): desk/round.js sets window.xpLive when the page runs as the player's artifact. Without it the desk shows sample data. */
 const kf=n=>n>=1000?(Math.round(n/100)/10)+'k':String(n);
 function tap(id,status,move){window.xpLive?.tap(id,status,move).then(show).catch(()=>{})}
-function show(save,player){if(!save)return;S.save=save;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,draft:q.draft,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves}));
- S.done={};for(const q of r?.quests??[]){if(q.status!=='open')S.done[q.postId]=q.status;if(q.chosen!=null)S.sel[q.postId]=q.chosen}S.combo=r?.combo??0;S.best=r?.bestCombo??0;S.pending=(save.pending??[]).reduce((a,x)=>a+x.xp,0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render()}
+function show(save,player){if(!save)return;S.save=save;const prev=S.live?S.followers:null;if(player)live(player,save);const r=save.rounds?.at(-1);S.round=r;S.quests=(r?.quests??[]).map(q=>({id:q.postId,a:q.author,h:q.author,f:kf(q.followers),age:q.ageMin,draft:q.draft,xp:q.xp??10,url:q.intentUrl,text:q.text,moves:q.moves}));
+ S.done={};for(const q of r?.quests??[]){if(q.status!=='open')S.done[q.postId]=q.status;if(q.chosen!=null)S.sel[q.postId]=q.chosen}S.combo=r?.combo??0;S.best=r?.bestCombo??0;S.pending=(save.pending??[]).reduce((a,x)=>a+x.xp,0);S.xp=save.xp??S.xp;if(r)S.today.round=r.n;render();if(prev!=null&&S.followers>prev)awayReport(prev)}
 /* The live player: real handle, followers, XP and learnings replace every sample number. Parts that later stories fill (loot, stats) show as empty. */
 function live(player,save){const day=new Date().toISOString().slice(0,10),rounds=save.rounds??[],todays=rounds.filter(r=>String(r.at).startsWith(day));
  const days=new Set(rounds.map(r=>String(r.at).slice(0,10)));let streak=0;for(let d=new Date();days.has(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-1))streak++;
- Object.assign(S,{live:true,handle:'@'+player.handle,followers:player.followerCount??player.followers?.length??0,startFollowers:player.startFollowers??0,cls:player.cls||S.cls,streak,loot:[],stats:E?E.sheet(save,player).stats:null,
+ Object.assign(S,{live:true,handle:'@'+player.handle,followers:player.followerCount??player.followers?.length??0,startFollowers:player.startFollowers??0,cls:player.cls||S.cls,streak,loot:(player.loot??[]).map(l=>({id:l.h,h:l.h,at:l.at})),stats:E?E.sheet(save,player).stats:null,
   log:(player.learnings??[]).map(t=>['Voice',t]),today:{round:todays.at(-1)?.n??0,replies:todays.flatMap(r=>r.quests).filter(q=>q.status==='posted').length,posts:0}});
  CLASSES.forEach(c=>{if(!c.starter)c.have=0})}
 window.xpShow=show;
