@@ -172,12 +172,14 @@ const changed = (q, now) => {
  * Each is { quest, author, draft, enemy, xp, crit, camp, zero }.
  */
 export function returnQueue(save, now = new Date()) {
+  const roundOf = new Map((save.rounds ?? []).flatMap((r) => r.quests.map((q) => [q.postId, r.n])));
   return quests(save)
     .filter((q) => changed(q, now))
     .sort((a, b) => Date.parse(b.settledAt) - Date.parse(a.settledAt))
     .slice(0, TRAIL.returnMax)
     .map((q) => ({
       quest: q.postId,
+      round: roundOf.get(q.postId),
       author: q.author,
       draft: q.moves?.[q.chosen ?? 0]?.draft ?? q.draft,
       enemy: fight(q, now),

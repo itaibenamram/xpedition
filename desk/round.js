@@ -67,7 +67,9 @@ const localDate = (d) =>
  * plus one detail call per pasted link. No Claude call. Runs at most once an hour unless `force`.
  */
 export async function checkResults({ db, mcp }, now = new Date(), { force = false } = {}) {
-  const [save, player] = await Promise.all([loadSave(db), loadPlayer(db)]);
+  const [save, stored] = await Promise.all([loadSave(db), loadPlayer(db)]);
+  // The database can hand back a frozen object: work on a copy.
+  const player = { ...stored };
   if (!player.handle || !mcp) return { save, player, calls: 0 };
   const wait = awaiting(save, now);
   // Replies Itai posted without tapping Posted are still open quests: look for them too.
