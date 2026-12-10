@@ -152,7 +152,7 @@ NEW     art/camps/            one camp backdrop per zone from the artist (reques
 | Q5.7 | Pace meter amber on a burst, nothing blocked; rested chest +25% | not started |
 | Q5.8 | The flame, its gold state, streak marks and rest day | not started |
 | Q5.10 | The zone trail in 4 equal parts and where you stand, by followers only | not started |
-| Q5.11 | Only the enemy on stage in trail fights; the boss as its portrait on the strip | not started |
+| Q5.11 | Only the enemy on stage in trail fights; the boss icon at the end of the strip | not started |
 | Q5.12 | The bestiary of felled enemies by type | not started |
 | Q5.13 | The zone camp between rounds: sealed chest, flame, rest timer, Leave camp | not started |
 | Q5.14 | Boss rounds at the gate: the boss speaks the posts, no enemies | not started |
