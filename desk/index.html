@@ -126,7 +126,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 .x-say.foe{margin-left:72px;cursor:pointer;touch-action:pan-y}.x-say.foe::after{right:40px}
 .x-say.me{margin-right:48px;background:var(--say-me)}.x-say.me::after{left:40px}
 .x-say .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.x-say.foe.short .t{-webkit-line-clamp:1}.x-say.open .t{display:block}
+.x-say.foe.short .t{-webkit-line-clamp:1}
+/* Tap the post to read it all, as written: a set height that scrolls on its own, so a long post never pushes the fight off screen. */
+.x-say.open .t{display:block;max-height:min(40vh,320px);overflow-y:auto;white-space:pre-line;overscroll-behavior:contain;padding-right:4px}
 .x-say .x-swipe{display:block;margin-top:6px;font-size:12px;opacity:.7}
 .x-say .x-sayacts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .x-say .x-sayacts .btn{min-height:32px;height:32px;padding:0 10px;font-size:15px;box-shadow:none;border-color:var(--say-ink)}
@@ -359,7 +361,7 @@ function battle(){const Q=S.quests,D=DIFF[S.diff],R=S.today,B=boardNow(),vw=S.re
  if(fresh&&vw==null){const s=$('say');s.classList.remove('x-enc-in','back');void s.offsetWidth;s.classList.add('x-enc-in');if(S.dir<0)s.classList.add('back')}}
 function nextBtn(label='Next round'){const D=DIFF[S.diff],T=S.today;return `<div class="nr"><button class="btn pri" data-round="1">${label}</button><small>${T.round?`Round ${T.round+1} of ${Math.ceil(D.r/D.size)}`:'First round'} · ${D.size} encounters</small></div>`}
 function encounter(q,fresh){const d=st(q),lift=S.lift===q.id&&!d,ask=S.asked[q.id],P=pick(q),W=wide();
- const foe=`<div class="x-say foe${(lift||d)&&S.more!==q.id?' short':''}${S.more===q.id?' open':''}" id="foeSay" data-more="${q.id}" tabindex="0" role="button" aria-label="Post by @${esc(q.h)}. Tap for the whole post"><b>@${esc(q.h)}<small>${esc(q.f)} · ${q.age} min</small> ${enemyOf(q)?typeChip(enemyOf(q)):''}</b><span class="t">${esc(q.text||q.post)}</span>${!d&&!lift?`<span class="x-swipe">${W?'Pick a card: keys 1 to 4. Arrows move between posts.':'Pick a card. Swipe here for another post.'}</span>`:''}</div>`;
+ const foe=`<div class="x-say foe${(lift||d)&&S.more!==q.id?' short':''}${S.more===q.id?' open':''}" id="foeSay" data-more="${q.id}" tabindex="0" role="button" aria-label="Post by @${esc(q.h)}. Tap for the whole post"><b>@${esc(q.h)}<small>${esc(q.f)} · ${q.age} min</small> ${enemyOf(q)?typeChip(enemyOf(q)):''}</b><span class="t">${esc(q.text||q.post)}</span>${!d&&!lift?`<span class="x-swipe">${W?'Pick a card: keys 1 to 4. Arrows move between posts.':`${S.more===q.id?'Tap to fold the post.':'Tap to read the whole post.'} Swipe for another.`}</span>`:''}</div>`;
  const name=P.k?`${esc(P.k.name)}${P.m.bonus?` <small>+${P.m.bonus}</small>`:''}`:'Your reply';
  let hero='';
  if(d==='posted')hero=`<div class="x-say me"><b>Posted <small>${q.zero?`0 XP: ${ZERO[q.zero](q.h)}`:`+${q.xp} at the return`}</small></b><span class="t">${esc(P.draft)}</span><div class="x-sayacts"><a class="btn" href="https://x.com/i/status/${esc(q.id)}" target="_blank" rel="noopener">View post</a><button class="btn" data-undo="${q.id}">Undo</button></div></div>`;
