@@ -163,6 +163,7 @@ NEW     art/camps/            one camp backdrop per zone from the artist (reques
 | Was | Now | Why |
 | --- | --- | --- |
 | v2: the boss stood small in the sky behind the enemy | v3: only the enemy on stage; the boss icon stays at the end of the trail strip, and a boss portrait for the plate comes from the artist (steps 1, 5, Q5.11) | Itai: "a portrait of each boss at the top (we can't see the boss... not all of them are flying, it needs to match the lore)" |
+| v2: the boss plate had a name and HP only | v3: the boss plate carries the boss portrait beside its name and HP; the trail strip keeps the boss icon | Itai: "we need to redesign the boss place to include the portrait"; "return the previous boss icon at the end of the trail and we'll generate a boss portrait" |
 | v2: a waypoint every 5 followers | v3: every zone in 4 equal parts, rounded up (step 4, Q5.10) | Itai: "how do you decide the 4 parts?" |
 | v2: a round ended on a chest panel | v3: a round ends at the zone's camp: sealed chest, flame, rest timer, Leave camp (step 7, Q5.13) | Itai: "Between rounds maybe we need to be at camp (different camps for each zone)" |
 | v2: trail enemies kept coming at the gate | v3: at 3 HP every round is a boss round; the boss speaks the posts, no enemies (step 8, Q5.14) | Itai: "we need to think when we're facing the boss"; "why is there an enemy here?" |

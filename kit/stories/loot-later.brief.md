@@ -78,7 +78,7 @@ Weekly Trial and its share card, the camp screen itself, skill mastery stars, re
 - "Help users paste without overburdening": the engine finds replies itself; only a reply not found at its first check asks once, optionally, for its link.
 - The zone's enemy art comes from art/enemies/ (PR 24); the page shows type icons where that art is not on main yet.
 - Waypoints split each zone in 4 equal parts, rounded up; the gate (boss rounds) starts at 3 boss HP or less.
-- The trail strip ends with the boss icon (Itai). Boss portraits (`art/icons/boss-<rung>.png`) are being generated for the boss plate. Camp backdrops per zone are also an artist request; the stage layers stand in.
+- The trail strip ends with the boss icon (Itai). The boss plate carries the boss portrait beside name and HP (Itai: "redesign the boss place to include the portrait"); portraits `art/icons/boss-<rung>.png` are being generated, the page crops the boss still at 1x until then. Camp backdrops per zone are also an artist request; the stage layers stand in.
 - Waypoints are markers only in v2: no reward, so progress stays honest. (Proposed rewards are an open question.)
 
 ## Decided
